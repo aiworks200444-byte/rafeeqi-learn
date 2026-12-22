@@ -7,7 +7,10 @@
 <script>/* لون التطبيق المحفوظ (الأساسي: ٢ الأزرق الهادي) قبل ما الصفحة ترسم */
 try{var _t=localStorage.getItem("rafeeqi_theme");
 document.documentElement.dataset.theme=(/^(?:[1-9]|10)$/.test(_t||"")?_t:"2");}catch(e){
-document.documentElement.dataset.theme="2";}</script>
+document.documentElement.dataset.theme="2";}
+try{document.documentElement.dataset.explain=
+localStorage.getItem("rafeeqi_explain")==="1"?"on":"off";}catch(e){
+document.documentElement.dataset.explain="off";}</script>
 <!-- تطبيق مستقل قابل للتثبيت من كروم: الأيقونة تفتح الصفحة نفسها
      كتطبيق لوحده (standalone)، مش رابط البوت على تيليجرام -->
 <!-- الأيقونة اللي عليها اسم My companion (assets/icon-*.png)
@@ -246,6 +249,88 @@ document.documentElement.dataset.theme="2";}</script>
     stroke:currentColor; stroke-width:2; stroke-linecap:round;
     stroke-linejoin:round}
   .cheer-actions .btn[disabled]{opacity:.45; cursor:default}
+
+  /* ---------- نسبة إنجاز الأسبوع بشريط تقدم ----------
+     النسبة من مهام الأسبوع الحقيقية (اللي خلص من كل مهام الأيام
+     السبعة)، والعلامة اللي على الشريط هي المفروض تكون وصلتله لحد
+     نهاية النهاردة، وتحت الشريط كل يوم بشريطه الصغير بلون مهارته */
+  .week-progress-card{margin-top:14px; scroll-margin-top:84px}
+  .panel .week-progress-card{margin:0 0 14px}
+  .wp-head{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px}
+  .wp-ic{flex:none; width:42px; height:42px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; color:#fff;
+    background:linear-gradient(150deg,var(--hero-b),var(--hero-a))}
+  .wp-card-complete .wp-ic{background:linear-gradient(150deg,#f59e0b,#ea580c)}
+  .wp-ic svg{width:23px; height:23px; fill:none; stroke:currentColor;
+    stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+  .wp-head h2{margin:0; font-size:1.2rem}
+  .wp-range{margin-inline-start:auto; color:var(--muted); font-size:.88rem;
+    font-weight:700; white-space:nowrap}
+  .wp-main{display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; margin-top:10px}
+  .wp-pct{font-family:Rubik,sans-serif; font-weight:800; line-height:1;
+    font-size:clamp(2.6rem,7vw,3.6rem); color:var(--accent);
+    font-variant-numeric:tabular-nums}
+  .wp-card-complete .wp-pct{color:#d97706}
+  @media (prefers-color-scheme: dark){ .wp-card-complete .wp-pct{color:#fbbf24} }
+  .wp-counts{flex:1 1 230px; min-width:min(230px,100%)}
+  .wp-counts .wp-done-line{font-weight:800; font-size:1.05rem; line-height:1.5}
+  .wp-counts .wp-status{color:var(--muted); line-height:1.55}
+  .wp-counts .wp-status strong{color:var(--ink)}
+  .wp-bar-wrap{position:relative; margin-top:14px}
+  .wp-bar{position:relative; height:20px; background:var(--accent-soft);
+    border:1px solid var(--line); border-radius:99px; overflow:hidden}
+  .wp-bar i{display:block; height:100%; border-radius:99px;
+    background:linear-gradient(90deg,var(--hero-a),var(--hero-b));
+    transition:width .5s ease}
+  html[dir="rtl"] .wp-bar i{background:linear-gradient(270deg,var(--hero-a),var(--hero-b))}
+  .wp-card-complete .wp-bar i{background:linear-gradient(90deg,#f59e0b,#ea580c)}
+  html[dir="rtl"] .wp-card-complete .wp-bar i{background:linear-gradient(270deg,#f59e0b,#ea580c)}
+  @media (prefers-reduced-motion: reduce){ .wp-bar i{transition:none} }
+  .wp-pace{position:absolute; top:-4px; bottom:-4px; width:3px; border-radius:3px;
+    background:var(--warn); box-shadow:0 0 0 1.5px var(--card);
+    transform:translateX(50%)}
+  html[dir="ltr"] .wp-pace{transform:translateX(-50%)}
+  .wp-ticks{display:flex; justify-content:space-between; color:var(--muted);
+    font-family:Rubik,sans-serif; font-size:.74rem; font-weight:700;
+    margin-top:5px; font-variant-numeric:tabular-nums}
+  .wp-legend{display:flex; flex-wrap:wrap; gap:4px 16px; color:var(--muted);
+    font-size:.88rem; margin-top:6px}
+  .wp-legend .wp-pace-key{display:inline-flex; align-items:center; gap:7px}
+  .wp-legend .wp-pace-key::before{content:""; width:3px; height:15px;
+    border-radius:3px; background:var(--warn)}
+  .wp-days{display:grid; grid-template-columns:repeat(7,minmax(0,1fr));
+    gap:8px; margin-top:14px}
+  .wp-day{--dc:var(--accent); border:1px solid var(--line); background:var(--card2);
+    border-radius:13px; padding:9px 10px; text-align:start; color:var(--ink);
+    min-width:0; min-height:44px}
+  .wp-day:hover{border-color:var(--dc)}
+  .wp-day:focus-visible{outline:3px solid var(--dc); outline-offset:2px}
+  .wp-day.is-today{border:2px solid var(--dc); background:var(--card)}
+  .wp-day .wp-dtop{display:flex; align-items:center; gap:6px; font-weight:800;
+    font-size:.9rem; line-height:1.35; white-space:nowrap}
+  .wp-day .dot{width:10px; height:10px}
+  .wp-day .wp-dpct{margin-inline-start:auto; font-family:Rubik,sans-serif;
+    font-weight:800; font-size:.84rem; color:var(--muted);
+    font-variant-numeric:tabular-nums}
+  .wp-day.complete .wp-dpct{color:#d97706}
+  .wp-day .wp-dcount{color:var(--muted); font-size:.8rem; line-height:1.4;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .wp-dbar{height:7px; background:var(--accent-soft); border-radius:99px;
+    overflow:hidden; margin-top:6px}
+  .wp-dbar i{display:block; height:100%; border-radius:99px; background:var(--dc);
+    transition:width .4s ease}
+  .wp-day.complete .wp-dbar i{background:linear-gradient(90deg,#f59e0b,#ea580c)}
+  @media (prefers-reduced-motion: reduce){ .wp-dbar i{transition:none} }
+  .wp-empty{color:var(--muted); margin:12px 0 0}
+  .wp-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+  @media (max-width:760px){
+    .wp-days{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  @media (max-width:480px){
+    .wp-days{grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
+    .wp-day{padding:8px}
+    .wp-range{margin-inline-start:0; width:100%}
+  }
 
   /* ---------- Streak & badges (سلسلة الالتزام والشارات) ---------- */
   .streak-card{margin-top:14px; background:var(--card); border:1px solid var(--line);
@@ -518,6 +603,74 @@ document.documentElement.dataset.theme="2";}</script>
     .drag-day-chip.is-source .dd-skill{display:block; font-size:.62rem}
   }
   .today-drag-hint{color:rgba(255,255,255,.88); font-size:.88rem; margin:10px 0 0}
+
+  /* ---------- مفتاح الكتاب: الشروح التوضيحية ----------
+     مفتاح بكتاب/معلومات أعلى كارت مهارة النهاردة (ونفسه في القائمة):
+     مفتوح = كل الشروح والكلام التوضيحي ظاهر، مقفول = مخفي والشكل
+     أنضف وأهدى. الاختيار بيتحفظ ويتفتكر. اللي بيختفي هو الشرح بس:
+     ملاحظات المستخدم وبياناته وحالات التنبيه والأخطاء والتأكيدات
+     وصفحة الدخول وشرح التثبيت اللي المستخدم فتحه بنفسه بتفضل ظاهرة. */
+  .explain-toggle{display:inline-flex; align-items:center; gap:8px; flex:none;
+    border:1px solid rgba(255,255,255,.5); background:rgba(255,255,255,.14);
+    color:#fff; border-radius:999px; padding:6px 8px 6px 12px; min-height:42px;
+    font-size:.92rem; font-weight:700; line-height:1.2}
+  html[dir="ltr"] .explain-toggle{padding:6px 12px 6px 8px}
+  .explain-toggle:hover{background:rgba(255,255,255,.26)}
+  .explain-toggle .et-ic{position:relative; display:inline-flex; flex:none}
+  .explain-toggle .et-ic svg{width:21px; height:21px; fill:none;
+    stroke:currentColor; stroke-width:1.8; stroke-linecap:round;
+    stroke-linejoin:round}
+  .explain-toggle[aria-checked="false"] .et-ic{opacity:.75}
+  .explain-toggle[aria-checked="false"] .et-ic::after{content:"";
+    position:absolute; inset-inline:-2px; top:50%; height:2px; border-radius:2px;
+    background:currentColor; transform:rotate(-32deg)}
+  .explain-switch{position:relative; flex:none; width:44px; height:24px;
+    border-radius:99px; background:rgba(255,255,255,.35);
+    transition:background .2s}
+  .explain-switch::after{content:""; position:absolute; top:3px;
+    inset-inline-start:3px; width:18px; height:18px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.28);
+    transition:transform .2s}
+  .explain-toggle[aria-checked="true"]{background:#fff; border-color:#fff;
+    color:var(--hero-a)}
+  .explain-toggle[aria-checked="true"]:hover{background:rgba(255,255,255,.88)}
+  .explain-toggle[aria-checked="true"] .explain-switch{background:var(--accent)}
+  html[dir="rtl"] .explain-toggle[aria-checked="true"] .explain-switch::after{
+    transform:translateX(-20px)}
+  html[dir="ltr"] .explain-toggle[aria-checked="true"] .explain-switch::after{
+    transform:translateX(20px)}
+  .explain-toggle:focus-visible{outline:3px solid var(--accent);
+    outline-offset:2px}
+  .today .explain-toggle:focus-visible{outline-color:#fff}
+  .explain-toggle-drawer{display:flex; width:100%; text-align:start;
+    background:var(--card2); border-color:var(--line); color:var(--ink);
+    border-radius:14px; padding:10px 12px; min-height:52px}
+  html[dir="ltr"] .explain-toggle-drawer{padding:10px 12px}
+  .explain-toggle-drawer:hover{background:var(--accent-soft)}
+  .explain-toggle-drawer .et-ic{color:var(--accent)}
+  .explain-toggle-drawer .et-text{flex:1; min-width:0}
+  .explain-toggle-drawer .et-text strong{display:block; font-size:.98rem}
+  .explain-toggle-drawer .et-text small{display:block; color:var(--muted);
+    font-weight:500; font-size:.86rem; line-height:1.55; margin-top:2px}
+  .explain-toggle-drawer .explain-switch{background:var(--line)}
+  .explain-toggle-drawer[aria-checked="true"]{background:var(--accent-soft);
+    border-color:var(--accent); color:var(--ink)}
+  .explain-toggle-drawer[aria-checked="true"]:hover{background:var(--accent-soft)}
+  @media (prefers-reduced-motion: reduce){
+    .explain-switch,.explain-switch::after{transition:none}}
+  html[data-explain="off"] :is(
+    .explain,[class*="-sub"],[class*="-hint"],[class*="-desc"],
+    [class*="-intro"],[class*="-note"],.hint,.sub,.empty,[class*="-empty"],
+    .today-focus-quick>span,.gb-text>p,.wp-legend,.blog-next-card .bd,
+    .badge-card .bd,.deep-mode>span,label small,.dnd-opt-main small,
+    .ev-cat-field small,.td-attach-opt small
+  ):not(
+    .ds-sub,.db-sub,.cal-month-sub,.chat-sub,.login-sub,
+    .ev-note,.cd-note,.hist-note,.hist-note-lbl,.cal-dnote,.cal-dnote-lbl,
+    .ma-note,.wg-note,.td-note-wrap,.task-note-mark,.att-pick-note,
+    .hx-scope-note,.login-note,.deep-dnd-note,.deep-note,.vr-note,
+    #noteStats,.fg-empty,.tools-empty
+  ){display:none !important}
   .empty{color:var(--muted); font-size:.92rem; margin:0}
   .addrow{display:flex; gap:8px}
   .addrow input{flex:1; min-width:0; border:1px solid var(--line); border-radius:10px;
@@ -1732,6 +1885,14 @@ document.documentElement.dataset.theme="2";}</script>
     stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-2px}
   .today-tasks .remind-mark{background:rgba(255,255,255,.22); color:#fff}
   .remind-custom[hidden]{display:none}
+  /* شارة وقت ومدة المهمة: «17:00–18:30 · ساعة ونص» على المهمة في
+     النهاردة والأسبوع والتقويم، وجنبها التنبيه قبلها لو موجود */
+  .task-note-mark.schedule-mark{display:inline-flex; align-items:center; gap:4px;
+    line-height:1.7; white-space:nowrap}
+  .schedule-mark svg{width:13px; height:13px; flex:none; fill:none; stroke:currentColor;
+    stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .today-tasks .schedule-mark{background:rgba(255,255,255,.22); color:#fff}
+  .duration-custom[hidden]{display:none}
   @media (prefers-reduced-motion: reduce){ .notify-card.flash{animation:none} }
   /* ---------- مشاركة يوم/أسبوع مع الصحاب ---------- */
   .share-card{scroll-margin-top:84px}
@@ -3182,6 +3343,92 @@ document.documentElement.dataset.theme="2";}</script>
   .ma-repeat input[type="checkbox"]{width:21px; height:21px; accent-color:var(--dc,var(--accent)); flex:none}
   .ma-until{margin-top:9px}
   .ma-until[hidden]{display:none}
+  /* ---------- أولويات ونجوم المهام ----------
+     الأولوية: عادية / مهمة / عاجلة، والنجمة للمفضلة. الشارة والنجمة
+     بيظهروا على المهمة في كل حتة: النهاردة والأسبوع والتقويم والملخص */
+  .task-star{flex:none; align-self:center; width:38px; min-height:38px; border:0;
+    background:transparent; color:var(--muted); border-radius:50%; padding:0;
+    display:inline-flex; align-items:center; justify-content:center}
+  .task-star svg{width:21px; height:21px; fill:none; stroke:currentColor;
+    stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+  .task-star:hover{color:#d97706; background:#fef3c7}
+  .task-star.on{color:#d97706}
+  .task-star.on svg{fill:#f59e0b; stroke:#d97706}
+  .today-tasks .task-star{color:rgba(255,255,255,.8)}
+  .today-tasks .task-star:hover{background:rgba(255,255,255,.2); color:#fff}
+  .today-tasks .task-star.on{color:#fde68a}
+  .today-tasks .task-star.on svg{fill:#fbbf24; stroke:#fde68a}
+  @media (prefers-color-scheme: dark){
+    .task-star:hover{background:#3a2a10}
+    .task-star.on{color:#fbbf24}
+    .task-star.on svg{fill:#f59e0b; stroke:#fbbf24}
+  }
+  .prio-mark{display:inline-block; border-radius:999px; padding:0 9px;
+    font-size:.78rem; font-weight:800; line-height:1.7; margin-inline-start:7px;
+    vertical-align:middle; white-space:nowrap}
+  .prio-mark.p1{background:#fef3c7; color:#92400e; border:1px solid #d97706}
+  .prio-mark.p2{background:#fee2e2; color:#991b1b; border:1px solid #dc2626}
+  .prio-mark.star-mark{background:#fef3c7; color:#92400e; border:1px solid #d97706}
+  @media (prefers-color-scheme: dark){
+    .prio-mark.p1,.prio-mark.star-mark{background:#3a2a10; color:#fbbf24; border-color:#92600f}
+    .prio-mark.p2{background:#3b1414; color:#fca5a5; border-color:#991b1b}
+  }
+  .task.prio-1{border-color:#d97706}
+  .task.prio-2{border-color:#dc2626; background:#fef2f2}
+  .task.starred{box-shadow:inset 0 0 0 1px #d97706}
+  @media (prefers-color-scheme: dark){ .task.prio-2{background:#2a1215} }
+  .today-prio-line{margin:12px 0 0; font-weight:700; color:#fff;
+    background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.4);
+    border-radius:12px; padding:9px 14px}
+  .prio-card{margin-bottom:14px}
+  .prio-head{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px}
+  .prio-head h3{margin:0; font-size:1.15rem; display:inline-flex; align-items:center; gap:8px}
+  .prio-head h3 svg{width:21px; height:21px; fill:#f59e0b; stroke:#d97706;
+    stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+  .prio-counts{display:flex; flex-wrap:wrap; gap:7px; margin-inline-start:auto}
+  .prio-count{border-radius:999px; padding:2px 12px; font-size:.85rem;
+    font-weight:800; line-height:1.75; border:1px solid var(--line);
+    background:var(--card2); color:var(--muted); white-space:nowrap}
+  .prio-count b{font-family:Rubik,sans-serif; color:var(--ink)}
+  .prio-count.urgent{border-color:#dc2626; background:#fee2e2; color:#991b1b}
+  .prio-count.important,.prio-count.starred{border-color:#d97706; background:#fef3c7; color:#92400e}
+  @media (prefers-color-scheme: dark){
+    .prio-count.urgent{background:#3b1414; color:#fca5a5}
+    .prio-count.important,.prio-count.starred{background:#3a2a10; color:#fbbf24}
+    .prio-count b{color:inherit}
+  }
+  .prio-sub{color:var(--muted); margin:6px 0 0}
+  .prio-filters{display:flex; flex-wrap:wrap; gap:7px; margin:13px 0 4px}
+  .prio-filters button{border:1px solid var(--line); background:var(--card2);
+    color:var(--muted); border-radius:999px; padding:5px 16px; font-weight:800;
+    min-height:38px; font-size:.94rem}
+  .prio-filters button[aria-pressed="true"]{background:var(--accent);
+    border-color:var(--accent); color:var(--accent-ink)}
+  .prio-list{list-style:none; margin:10px 0 0; padding:0;
+    display:flex; flex-direction:column; gap:8px}
+  .prio-item{display:flex; align-items:center; gap:8px; border:1px solid var(--line);
+    border-radius:13px; padding:7px 12px; background:var(--card2)}
+  .prio-item.prio-2{border-color:#dc2626}
+  .prio-item.prio-1{border-color:#d97706}
+  .prio-item .prio-main{flex:1; min-width:0; background:none; border:0;
+    color:inherit; font:inherit; text-align:start; padding:4px 0; min-height:38px;
+    font-weight:700; line-height:1.5; word-break:break-word}
+  .prio-item .prio-main:hover{color:var(--accent)}
+  .prio-item .prio-when{flex:none; color:var(--muted); font-size:.86rem;
+    font-weight:700; white-space:nowrap; display:inline-flex; align-items:center; gap:6px}
+  .prio-item .prio-when .dot{width:10px; height:10px}
+  .prio-empty{color:var(--muted); margin:12px 0 2px}
+  .prio-actions{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:14px}
+  .td-prio{background:#fffbeb; border:1px solid #d97706; border-radius:14px;
+    padding:13px 14px 11px; margin-bottom:13px}
+  @media (prefers-color-scheme: dark){ .td-prio{background:#2a1f0d} }
+  .td-prio-head{display:flex; align-items:center; gap:8px; font-weight:800; margin-bottom:10px}
+  .td-prio-head svg{width:19px; height:19px; flex:none; fill:#f59e0b; stroke:#d97706;
+    stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+  .td-prio-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:10px}
+  .td-prio-grid .td-field{margin-bottom:0}
+  .td-prio .td-done{margin-bottom:0; background:var(--card)}
+  .td-prio-preview{margin:10px 0 0; color:var(--muted); font-size:.92rem}
   .recur-card{margin-bottom:14px}
   .recur-head{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px}
   .recur-head h3{margin:0; font-size:1.15rem; display:inline-flex; align-items:center; gap:8px}
@@ -3201,6 +3448,175 @@ document.documentElement.dataset.theme="2";}</script>
   .recur-meta{color:var(--muted); font-size:.91rem; line-height:1.6}
   .recur-meta strong{color:var(--ink)}
   .recur-actions{display:flex; flex-wrap:wrap; gap:8px}
+  /* ---------- نسخ أسبوع فات بضغطة ----------
+     كل أسبوع فات ليه مهام منجزة في السجل يظهر هنا بملخصه ومعاينة
+     مهامه، ودوسة واحدة تنسخها لأيام مهاراتها في الأسبوع الحالي —
+     اللي موجود أصلاً بيعدّي من غير تكرار، وفيه تراجع بعد النسخ */
+  .copyweek-card{margin-bottom:14px}
+  .cw-head{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px}
+  .cw-head h3{margin:0; font-size:1.15rem; display:inline-flex; align-items:center; gap:8px}
+  .cw-head h3 svg{width:21px; height:21px; fill:none; stroke:var(--accent);
+    stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .cw-sub{color:var(--muted); margin:6px 0 0}
+  .cw-undo{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px;
+    margin-top:12px; background:var(--accent-soft); border:1px solid var(--accent);
+    border-radius:14px; padding:10px 14px; font-weight:700; line-height:1.6}
+  .cw-undo .cw-undo-text{flex:1 1 220px; min-width:min(220px,100%)}
+  .cw-list{list-style:none; margin:13px 0 0; padding:0;
+    display:flex; flex-direction:column; gap:10px}
+  .cw-item{border:1px solid var(--line); border-radius:14px;
+    padding:13px 14px; background:var(--card2)}
+  .cw-item.is-last{border-color:var(--accent)}
+  .cw-item-top{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px}
+  .cw-range{font-weight:800; font-size:1.05rem; line-height:1.45}
+  .cw-badge{border-radius:999px; padding:1px 12px; font-size:.82rem;
+    font-weight:800; line-height:1.75; background:var(--accent);
+    color:var(--accent-ink); white-space:nowrap}
+  .cw-rel{color:var(--muted); font-size:.9rem; font-weight:700; white-space:nowrap}
+  .cw-counts{margin-inline-start:auto; display:flex; flex-wrap:wrap; gap:6px}
+  .cw-count{border-radius:999px; padding:1px 11px; font-size:.82rem;
+    font-weight:800; line-height:1.75; border:1px solid var(--line);
+    background:var(--card); color:var(--muted); white-space:nowrap}
+  .cw-count b{font-family:Rubik,sans-serif; color:var(--ink)}
+  .cw-count.new{border-color:var(--accent); color:var(--accent)}
+  .cw-count.new b{color:var(--accent)}
+  .cw-days{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+  .cw-day{display:inline-flex; align-items:center; gap:6px; border-radius:999px;
+    padding:1px 11px; font-size:.85rem; font-weight:700; line-height:1.75;
+    border:1px solid var(--line); background:var(--card); color:var(--muted);
+    white-space:nowrap}
+  .cw-day .dot{width:9px; height:9px}
+  .cw-day b{font-family:Rubik,sans-serif; color:var(--ink)}
+  .cw-actions{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:12px}
+  .cw-actions .btn{display:inline-flex; align-items:center; gap:7px}
+  .cw-actions .btn svg{width:17px; height:17px; flex:none; fill:none;
+    stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .cw-actions .btn[disabled]{opacity:.55; cursor:default}
+  .cw-preview{flex:1 1 100%}
+  .cw-preview summary{cursor:pointer; font-weight:800; color:var(--accent);
+    min-height:2.25rem; display:inline-flex; align-items:center; gap:6px}
+  .cw-preview ul{list-style:none; margin:6px 0 2px; padding:0;
+    display:flex; flex-direction:column; gap:5px}
+  .cw-preview li{display:flex; flex-wrap:wrap; align-items:center; gap:4px 9px;
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:6px 11px; line-height:1.5}
+  .cw-preview li .dot{width:9px; height:9px; flex:none}
+  .cw-preview .cw-pwhen{color:var(--muted); font-size:.87rem; font-weight:700; white-space:nowrap}
+  .cw-preview .cw-ptext{flex:1 1 160px; min-width:min(160px,100%); font-weight:600; word-break:break-word}
+  .cw-preview .cw-pstate{font-size:.82rem; font-weight:800; white-space:nowrap; color:var(--accent)}
+  .cw-preview li.exists .cw-pstate{color:var(--muted)}
+  .cw-preview li.exists .cw-ptext{color:var(--muted)}
+  .cw-more{display:block; margin:14px auto 2px}
+  .cw-empty{color:var(--muted); margin:10px 0 2px}
+  .week-group-head{display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-bottom:8px}
+  .week-group-head h3{margin:0}
+  .week-group-head .btn{margin-inline-start:auto; display:inline-flex; align-items:center; gap:6px}
+  .week-group-head .btn svg{width:15px; height:15px; flex:none; fill:none;
+    stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .week-group-head .btn[disabled]{opacity:.55; cursor:default}
+  /* ---------- هدف الأسبوع وتقييمه آخر الأسبوع ----------
+     هدف مكتوب لأسبوع السبت–الجمعة (ممكن أكتر من هدف)، ممكن يتربط
+     بمهارة وبهدف رقمي لعدد الإنجازات، وتقدمه بيتحسب من إنجازاتك
+     ودقائق تركيزك الحقيقية. آخر الأسبوع (الجمعة) أو بعده بتقيّمه:
+     حققته / جزئيًا / لسه، وملاحظة للي هتغيّره الأسبوع الجاي،
+     وأهداف الأسابيع اللي فاتت بتفضل تحت بسجلها وتقييمها */
+  .wg-card{margin-bottom:14px}
+  .wg-head{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px}
+  .wg-head h3{margin:0; font-size:1.15rem; display:inline-flex; align-items:center; gap:8px}
+  .wg-head h3 svg{width:22px; height:22px; fill:none; stroke:var(--accent);
+    stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .wg-range{border-radius:999px; padding:1px 12px; font-size:.84rem; font-weight:800;
+    line-height:1.75; background:var(--accent-soft); color:var(--accent); white-space:nowrap}
+  .wg-score{margin-inline-start:auto; border-radius:999px; padding:1px 12px;
+    font-size:.84rem; font-weight:800; line-height:1.75; white-space:nowrap;
+    border:1px solid #d97706; background:#fef3c7; color:#92400e}
+  @media (prefers-color-scheme: dark){
+    .wg-score{background:#3a2a10; color:#fbbf24; border-color:#92600f}
+  }
+  .wg-sub{color:var(--muted); margin:6px 0 0}
+  .wg-banner{display:flex; gap:9px; align-items:flex-start; margin-top:12px;
+    background:var(--accent-soft); border:1px solid var(--accent);
+    border-radius:14px; padding:11px 14px; font-weight:700; line-height:1.6}
+  .wg-banner svg{width:20px; height:20px; flex:none; margin-top:3px; fill:none;
+    stroke:var(--accent); stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .wg-list{list-style:none; margin:13px 0 0; padding:0;
+    display:flex; flex-direction:column; gap:10px}
+  .wg-item{border:1px solid var(--line); border-radius:14px;
+    padding:13px 14px; background:var(--card2)}
+  .wg-item.done{border-color:#0e7c5c}
+  .wg-item.partial{border-color:#d97706}
+  .wg-item.waiting{border-style:dashed; border-color:var(--warn)}
+  .wg-item-top{display:flex; flex-wrap:wrap; align-items:flex-start; gap:8px 12px}
+  .wg-text{flex:1 1 220px; min-width:min(220px,100%); font-weight:800;
+    font-size:1.05rem; line-height:1.55; word-break:break-word}
+  .wg-chips{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+  .wg-chip{display:inline-flex; align-items:center; gap:6px; border-radius:999px;
+    padding:1px 11px; font-size:.82rem; font-weight:800; line-height:1.75;
+    border:1px solid var(--line); background:var(--card); color:var(--muted);
+    white-space:nowrap}
+  .wg-chip .dot{width:10px; height:10px}
+  .wg-chip.out-done{border-color:#0e7c5c; background:#dcf5ea; color:#065f46}
+  .wg-chip.out-partial{border-color:#d97706; background:#fef3c7; color:#92400e}
+  .wg-chip.out-missed{border-color:var(--line); background:var(--card); color:var(--muted)}
+  .wg-chip.out-wait{border-color:var(--warn); color:var(--warn); border-style:dashed}
+  @media (prefers-color-scheme: dark){
+    .wg-chip.out-done{background:#0c2e24; color:#34d399}
+    .wg-chip.out-partial{background:#3a2a10; color:#fbbf24}
+  }
+  .wg-stats{display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:8px;
+    color:var(--muted); font-size:.92rem}
+  .wg-stats strong{color:var(--ink); font-family:Rubik,sans-serif}
+  .wg-bar{height:9px; background:var(--accent-soft); border-radius:99px;
+    overflow:hidden; margin-top:9px}
+  .wg-bar i{display:block; height:100%; border-radius:99px; background:var(--accent);
+    transition:width .4s}
+  .wg-item.done .wg-bar i{background:#0e7c5c}
+  @media (prefers-reduced-motion: reduce){ .wg-bar i{transition:none} }
+  .wg-eval{margin-top:12px; border-top:1px dashed var(--line); padding-top:11px}
+  .wg-eval-lbl{font-weight:800; margin-bottom:8px}
+  .wg-outcomes{display:flex; flex-wrap:wrap; gap:7px}
+  .wg-outcomes button{border:1px solid var(--line); background:var(--card);
+    color:var(--muted); border-radius:999px; padding:6px 16px; font-weight:800;
+    min-height:40px; font-size:.95rem}
+  .wg-outcomes button[aria-pressed="true"][data-wg-out="done"]{
+    background:#0e7c5c; border-color:#0e7c5c; color:#fff}
+  .wg-outcomes button[aria-pressed="true"][data-wg-out="partial"]{
+    background:#d97706; border-color:#d97706; color:#fff}
+  .wg-outcomes button[aria-pressed="true"][data-wg-out="missed"]{
+    background:var(--muted); border-color:var(--muted); color:var(--card)}
+  .wg-note{width:100%; margin-top:10px; border:1px solid var(--line);
+    border-radius:12px; background:var(--card); padding:10px 12px;
+    font-size:1rem; resize:vertical; min-height:62px}
+  .wg-item-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;
+    align-items:center}
+  .wg-item-actions .spacer{flex:1}
+  .wg-empty{color:var(--muted); margin:12px 0 0}
+  .wg-suggest{display:flex; flex-wrap:wrap; gap:7px; margin-top:10px}
+  .wg-form{margin-top:14px; border:1px solid var(--line); border-radius:14px;
+    padding:13px 14px; background:var(--card)}
+  .wg-form.editing{border-color:var(--accent); background:var(--accent-soft)}
+  .wg-form-head{font-weight:800; margin-bottom:10px; display:flex;
+    align-items:center; gap:8px}
+  .wg-form-head svg{width:19px; height:19px; flex:none; fill:none;
+    stroke:var(--accent); stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .wg-fields{display:grid; gap:10px;
+    grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+  .wg-field{display:flex; flex-direction:column; gap:4px; font-weight:700;
+    font-size:.94rem}
+  .wg-field.wide{grid-column:1/-1}
+  .wg-field input,.wg-field select{border:1px solid var(--line); border-radius:10px;
+    background:var(--card); color:var(--ink); padding:9px 12px; font-size:1rem;
+    width:100%; font-weight:400; min-height:44px}
+  .wg-form.editing .wg-field input,.wg-form.editing .wg-field select{background:var(--card)}
+  .wg-field small{color:var(--muted); font-weight:500; font-size:.84rem}
+  .wg-form-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;
+    align-items:center}
+  .wg-past{margin-top:16px; border-top:1px solid var(--line); padding-top:12px}
+  .wg-past h4{margin:0 0 4px; font-size:1.02rem}
+  .wg-past-week{margin-top:12px}
+  .wg-past-week>h5{margin:0; color:var(--accent); font-size:.96rem}
+  .wg-past .wg-list{margin-top:8px}
+  .wg-more{margin-top:12px}
   .td-actions{display:flex; flex-wrap:wrap; gap:8px}
   .td-actions .spacer{flex:1}
   /* ---------- مرفقات ملاحظة المهمة: مشبك يفتح صورة / فيديو / صوت ---------- */
@@ -3384,6 +3800,15 @@ document.documentElement.dataset.theme="2";}</script>
   </div>
 
   <div class="drawer-sec">
+    <h3>الشروح التوضيحية</h3>
+    <button class="explain-toggle explain-toggle-drawer" type="button" role="switch" aria-checked="false" data-explain-toggle aria-label="الشروح التوضيحية">
+      <span class="et-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.4 5.2 8 4.5 4.5 4.5v13c3.5 0 5.9.7 7.5 2 1.6-1.3 4-2 7.5-2v-13c-3.5 0-5.9.7-7.5 2z"/><path d="M12 10.2v3.6"/><circle cx="12" cy="8.2" r="1" fill="currentColor" stroke="none"/></svg></span>
+      <span class="et-text"><strong>شروح الأقسام والمهام</strong><small>افتحها عشان الكلام التوضيحي يظهر في التطبيق كله، واقفلها عشان الشكل يبقى أنضف وأهدى.</small></span>
+      <span class="explain-switch" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div class="drawer-sec">
     <h3>الحساب وإجراءات سريعة</h3>
     <div class="drawer-actions">
       <a class="btn tg wide" id="drawerBotLogin" href="https://t.me/rafeeqi_learn_bot?start=login" target="_blank" rel="noopener noreferrer">تسجيل الدخول عبر البوت</a>
@@ -3516,6 +3941,8 @@ document.documentElement.dataset.theme="2";}</script>
 
   <div class="stats" id="stats"></div>
 
+  <section class="card week-progress-card" data-wp-host aria-label="نسبة إنجاز الأسبوع بشريط تقدم"></section>
+
   <section class="card cheer-card" id="cheerCard" aria-label="كلمة تشجيع ذكية من أرقامك"></section>
 
   <section class="card home-countdowns" aria-label="العد التنازلي للأحداث المهمة">
@@ -3551,9 +3978,13 @@ document.documentElement.dataset.theme="2";}</script>
       <h2>مهام ومهارات الأسبوع</h2>
       <button class="pin-btn" type="button" data-pin-target="tab:week" data-pin-label="الأسبوع" aria-pressed="false">+ أضف للرئيسية</button>
     </div>
+    <section class="card week-progress-card" data-wp-host aria-label="نسبة إنجاز الأسبوع بشريط تقدم"></section>
     <section class="week-chain" id="weekChain" aria-label="سلسلة الأسبوع وشارات أيامه"></section>
-    <p class="week-drag-hint">اسحب المهمة من مقبضها وحطها على يوم تاني عشان تنقلها — أو دوس المقبض واختار اليوم. وكل يوم ملوّن بلون مهارته، وخلّص مهامه كلها عشان تاخد شارة إنجازه.</p>
+    <section class="card wg-card" id="weekGoalCard" aria-label="هدف الأسبوع وتقييمه آخر الأسبوع"></section>
+    <p class="week-drag-hint">اسحب المهمة من مقبضها وحطها على يوم تاني عشان تنقلها — أو دوس المقبض واختار اليوم. وكل يوم ملوّن بلون مهارته، وخلّص مهامه كلها عشان تاخد شارة إنجازه. ودوس النجمة على أي مهمة عشان تبقى من المفضلة، وحدّد أولويتها (مهمة أو عاجلة) من تفاصيلها أو وانت بتضيفها.</p>
+    <section class="card prio-card" id="prioCard" aria-label="أولويات ونجوم مهام الأسبوع"></section>
     <section class="card recur-card" id="recurCard" aria-label="مهام بتتكرر كل أسبوع"></section>
+    <section class="card copyweek-card" id="copyWeekCard" aria-label="نسخ أسبوع فات بضغطة"></section>
     <div class="week" id="weekGrid"></div>
   </section>
 
@@ -3701,7 +4132,7 @@ document.documentElement.dataset.theme="2";}</script>
       </div>
       <div class="notify-help" id="notifyHelp"></div>
       <p class="notify-before-note"><strong>تنبيه قبل المهمة أو الحدث بوقت تختاره إنت:</strong>
-        دوس على أي مهمة واختار وقتها و«نبّهني قبلها بـ» (من 5 دقايق لحد أسبوع، أو وقت مخصص بالدقايق)،
+        دوس على أي مهمة واختار وقتها ومدتها و«نبّهني قبلها بـ» (من 5 دقايق لحد أسبوع، أو وقت مخصص بالدقايق) — الوقت والمدة ووقت النهاية هيظهروا على المهمة في التقويم وفي كل تنبيه يوصلّك عنها،
         ونفس الاختيار موجود وانت بتضيف حدث جديد أو على الحدث نفسه في قائمة الأحداث.
         التنبيه هيرن زي المنبه في المعاد اللي اخترته طول ما الصفحة مفتوحة والتنبيهات مفعّلة،
         ولو عايزه يوصلك والتطبيق مقفول فعّل <strong>تنبيهات البوت على تيليجرام</strong> اللي تحت.</p>
@@ -3710,7 +4141,7 @@ document.documentElement.dataset.theme="2";}</script>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
           <strong>تنبيه الليل الذكي عشان السلسلة</strong>
         </div>
-        <p>بيبص على يومك قبل ما يخلص: لو سجّلت إنجاز النهاردة أو النهاردة يوم راحة،
+        <p class="explain">بيبص على يومك قبل ما يخلص: لو سجّلت إنجاز النهاردة أو النهاردة يوم راحة،
           <strong>مش هيرن خالص</strong>. ولو لسه ما خلّصتش، هيرن <strong>مرة واحدة بس</strong>
           في الوقت اللي تختاره ويقولك اللي فاضل وسلسلتك قد إيه، عشان تلحق تخلّص مهمة واحدة
           قبل آخر اليوم. ولو فتحت الجدول بعد وقته ولسه ما خلّصتش، هينبهك على طول.</p>
@@ -3726,7 +4157,7 @@ document.documentElement.dataset.theme="2";}</script>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
           <strong>تنبيه متكرر للعادات — كل كام ساعة</strong>
         </div>
-        <p>للعادات الصغيرة اللي عايز تفتكرها طول اليوم: اكتب العادة واختار
+        <p class="explain">للعادات الصغيرة اللي عايز تفتكرها طول اليوم: اكتب العادة واختار
           <strong>كل كام ساعة</strong> و<strong>من الساعة كام لحد كام</strong>،
           وهينبهك في كل معاد زي المنبه طول ما الصفحة مفتوحة والتنبيهات مفعّلة،
           وبيحترم <strong>وضع عدم الإزعاج</strong> وقت التركيز والنوم.
@@ -3771,7 +4202,7 @@ document.documentElement.dataset.theme="2";}</script>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
           <strong>أصوات التنبيهات — صوت مختلف لكل تنبيه</strong>
         </div>
-        <p>اختار صوت لكل نوع تنبيه عشان تعرفه من صوته من غير ما تبص على الموبايل،
+        <p class="explain">اختار صوت لكل نوع تنبيه عشان تعرفه من صوته من غير ما تبص على الموبايل،
           ودوس <strong>اسمعه</strong> عشان تجربه قبل ما تختاره. الصوت بيكرر نفسه
           لحد ما تقفل المنبه، وكل صوت له اهتزاز مختلف كمان.</p>
         <div class="sd-rows" id="soundRows"></div>
@@ -3788,7 +4219,7 @@ document.documentElement.dataset.theme="2";}</script>
           <strong>وضع عدم الإزعاج — وقت التركيز والنوم</strong>
           <span class="dnd-status" id="dndStatus" aria-live="polite">مش شغال دلوقتي</span>
         </div>
-        <p>وقت عدم الإزعاج التنبيهات <strong>مش هترن ولا هتهتز ولا هتظهر إشعار</strong>،
+        <p class="explain">وقت عدم الإزعاج التنبيهات <strong>مش هترن ولا هتهتز ولا هتظهر إشعار</strong>،
           هتستنى بهدوء وتوصلك <strong>مجمعة في تنبيه واحد</strong> أول ما يخلص.
           نهاية جلسة التركيز والمنبه السريع اللي ظبطته بنفسك بيرنوا عادي دايمًا.</p>
         <div class="dnd-opts">
@@ -3823,7 +4254,7 @@ document.documentElement.dataset.theme="2";}</script>
             <button class="btn small danger" id="dndHeldClear" type="button">امسحهم</button>
           </div>
         </div>
-        <p>تنبيهات البوت على تيليجرام: ابعت جدول تنبيهاتك للبوت من تحت بعد ما تظبط
+        <p class="explain">تنبيهات البوت على تيليجرام: ابعت جدول تنبيهاتك للبوت من تحت بعد ما تظبط
           وقت النوم، عشان هو كمان يوقف رسايله وقت نومك ويبعتها لما تصحى.</p>
       </div>
       <div class="bot-notify" id="botNotifyBox">
@@ -3831,7 +4262,7 @@ document.documentElement.dataset.theme="2";}</script>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.5-6.7c.8-.3 1.5.2 1.1.7z"/></svg>
           <strong>تنبيهات البوت على تيليجرام — حتى والتطبيق مقفول</strong>
         </div>
-        <p>المنبه اللي جوه الجدول بيرن طول ما الصفحة مفتوحة. أما دي فبتبعت
+        <p class="explain">المنبه اللي جوه الجدول بيرن طول ما الصفحة مفتوحة. أما دي فبتبعت
           <strong>جدول تنبيهاتك لبوت My companion♥️</strong>، فيحفظها عنده ويبعتلك هو الرسالة على
           تيليجرام في معادها <strong>حتى لو التطبيق مقفول خالص</strong>، بعد ما يستلم الرسالة ويأكدلك إنه حفظها — مهارة اليوم
           ومهامها، والملخص الصباحي والمسائي، وتنبيه الليل، وتنبيه العادات المتكرر
@@ -3851,7 +4282,7 @@ document.documentElement.dataset.theme="2";}</script>
         </div>
         <p class="bot-notify-status" id="botNotifyStatus" aria-live="polite"></p>
         <ul class="bot-notify-next" id="botNotifyNext" aria-label="أقرب تنبيهات هيبعتها البوت"></ul>
-        <p>الأوقات هي نفس أوقاتك اللي مختارها هنا (وقت التنبيه والملخصين وتنبيه
+        <p class="explain">الأوقات هي نفس أوقاتك اللي مختارها هنا (وقت التنبيه والملخصين وتنبيه
           الليل). ولو غيّرت مهامك أو أوقاتك بعد ما تبعت، دوس الزرار وابعتها تاني
           عشان البوت يحدّث جدوله. ولازم البوت يكون شغال وانت مش كاتم إشعاراته
           على تيليجرام عشان الرسالة توصلك في معادها.</p>
@@ -3888,6 +4319,7 @@ document.documentElement.dataset.theme="2";}</script>
         <span><i class="streak-swatch" aria-hidden="true"></i> يوم داخل سلسلة التزام</span>
         <span><i class="mark rem"></i> فيه تنبيه</span>
         <span><span class="na-mark remind-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></span> فيه تنبيه قبل مهمة أو حدث</span>
+        <span><span class="na-mark remind-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span> وقت ومدة مهام اليوم (إجمالي المدد)</span>
         <span><span class="ev-dots" aria-hidden="true"><i style="background:#7c4dff"></i><i style="background:#0e9c7c"></i></span> أحداث ملوّنة حسب تصنيفها</span>
         <span><span class="ev-star" aria-hidden="true">★</span> حدث مهم مثبّت في الرئيسية</span>
         <span><span class="na-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>1</span><span class="na-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>2</span> ملاحظات ومرفقات على مهام اليوم</span>
@@ -4078,7 +4510,7 @@ document.documentElement.dataset.theme="2";}</script>
       <div class="card">
         <div class="tool-panel-head"><h2>ربط MCP</h2><button class="tool-close" type="button" data-close-tool aria-label="اقفل الأداة">✕</button></div>
         <p class="mcp-status">الربط لسه ما اتفعّلش — محفوظ لبعدين</p>
-        <p>الأداة دي محفوظة عشان نفعّل ربط MCP بعدين، ولينك التطبيق موجود تحت جاهز للنسخ لما نيجي نكمل الربط.</p>
+        <p class="explain">الأداة دي محفوظة عشان نفعّل ربط MCP بعدين، ولينك التطبيق موجود تحت جاهز للنسخ لما نيجي نكمل الربط.</p>
         <label class="field">لينك التطبيق
           <input class="pw-out mcp-link" id="mcpAppLink" type="text" dir="ltr" readonly
             value="https://aiworks200444-byte.github.io/rafeeqi-learn/"
@@ -4469,7 +4901,7 @@ document.documentElement.dataset.theme="2";}</script>
       <div class="card">
         <div class="tool-panel-head"><h2>احفظ جدولك على جيميلك</h2><button class="tool-close" type="button" data-close-tool aria-label="اقفل الأداة">✕</button></div>
         <div class="backup">
-          <p>ابعت نسخة جدولك على <strong>إيميلك</strong>، وارجع بيها من أي جهاز.</p>
+          <p class="explain">ابعت نسخة جدولك على <strong>إيميلك</strong>، وارجع بيها من أي جهاز.</p>
           <label class="backup-field">إيميلك على جيميل
             <input id="backupEmail" type="email" dir="ltr" style="text-align:left" placeholder="example@gmail.com" autocomplete="email">
           </label>
@@ -4478,7 +4910,7 @@ document.documentElement.dataset.theme="2";}</script>
             <span>ابعت النسخة على جيميلي</span>
           </button>
           <button class="btn" id="copyBackupBtn" type="button">انسخ كود النسخة</button>
-          <p>هيتفتح جيميل برسالة جاهزة — دوس «إرسال» بس.</p>
+          <p class="explain">هيتفتح جيميل برسالة جاهزة — دوس «إرسال» بس.</p>
         </div>
         <details class="tool-more">
           <summary>رجّع جدولك من إيميلك</summary>
@@ -4803,14 +5235,37 @@ document.documentElement.dataset.theme="2";}</script>
     <input type="file" id="tdAttachFile" multiple hidden>
     <div class="td-attachments" id="tdAttachments"></div>
     <p class="att-note-hint" id="tdAttachHint" hidden>المرفقات والملاحظة الصوتية بيتحفظوا مع المهمة لما تدوس «احفظ»، وبيروحوا مع نسختك الاحتياطية. تقدر كمان تلصق صورة أو ملف على طول في خانة الملاحظة.</p>
+    <div class="td-prio">
+      <div class="td-prio-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1-5.4-3-5.4 3 1.1-6.1L3.2 9.4l6.1-.8L12 3z"/></svg>
+        الأولوية والنجمة
+      </div>
+      <div class="td-prio-grid">
+        <label class="td-field">أولوية المهمة
+          <select id="tdPriority" aria-label="أولوية المهمة"></select>
+        </label>
+        <label class="td-done">
+          <input type="checkbox" id="tdStarred" aria-label="مهمة مفضلة بالنجمة">
+          <span>مهمة مفضلة بالنجمة ★</span>
+        </label>
+      </div>
+      <p class="td-prio-preview" id="tdPrioPreview" aria-live="polite"></p>
+    </div>
     <div class="td-remind">
       <div class="td-remind-head">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
-        تنبيه قبل المهمة
+        وقت ومدة المهمة والتنبيه قبلها
       </div>
       <div class="td-remind-grid">
         <label class="td-field">وقت المهمة (اختياري)
           <input id="tdTime" type="time" aria-label="وقت المهمة (اختياري)">
+        </label>
+        <label class="td-field">مدة المهمة (اختياري)
+          <select id="tdDuration" aria-label="مدة المهمة (اختياري)"></select>
+        </label>
+        <label class="td-field duration-custom" id="tdDurationCustomField" hidden>مدة المهمة بالدقايق
+          <input id="tdDurationCustom" type="number" min="1" max="1440" step="1" inputmode="numeric"
+            aria-label="مدة المهمة بالدقايق" placeholder="مثال: 40">
         </label>
         <label class="td-field">نبّهني قبلها بـ
           <select id="tdRemind" aria-label="نبّهني قبلها بـ"></select>
@@ -4828,7 +5283,7 @@ document.documentElement.dataset.theme="2";}</script>
         تكرار أسبوعي
       </div>
       <label class="td-done">
-        <input type="checkbox" id="tdRepeat">
+        <input type="checkbox" id="tdRepeat" aria-label="تتكرر كل أسبوع وتتولد لوحدها">
         <span>تتكرر كل أسبوع وتتولد لوحدها</span>
       </label>
       <div class="td-repeat-fields" id="tdRepeatFields" hidden>
@@ -5207,8 +5662,10 @@ function freshState(){
     reminders: [],     /* {id, date, text, time:"HH:MM"|""} — بوقت يرن في معاده */
     events: [],        /* {id, title, date, time, repeat:none|weekly|monthly, until, note, excepts:[iso], pinned, category, remindBefore} */
     habits: [],        /* {id, title, everyMin, from, to, enabled, lastFired, doneDate, doneCount} — تنبيه متكرر كل كام ساعة */
-    recurringTasks: [], /* {id, dayIndex, text, note, attachments, time, remindBefore, until, lastWeek} — مهمة تتولد لوحدها كل أسبوع في يومها */
-    /* مهام اليوم: {id, text, note, attachments, time:"HH:MM"|"", remindBefore:دقايق|null} */
+    recurringTasks: [], /* {id, dayIndex, text, note, attachments, time, durationMin, remindBefore, until, lastWeek} — مهمة تتولد لوحدها كل أسبوع في يومها */
+    /* مهام اليوم: {id, text, note, attachments, time:"HH:MM"|"", durationMin:دقايق|null,
+       priority:0|1|2, starred, remindBefore:دقايق|null} — الوقت والمدة بيظهروا
+       على المهمة في التقويم وفي التنبيهات، ووقت النهاية بيتحسب منهم */
     flashcards: [],    /* {id, front, back} */
     focusSessions: [], /* {date, minutes, skill, goal, mode, completed, escapes, urges, priority, archived, archivedAt} */
     notes: "",
@@ -5218,7 +5675,12 @@ function freshState(){
     /* شات الصحاب الجماعي في My Friend: {name, code, goal, joinedCode,
        members:[{id,name}], messages:[{id,author,text,at,kind,cheers,cheered}]}
        — بيتحمّل من تخزين الجهاز أول ما يترسم، وبيروح مع النسخة الاحتياطية */
-    friendGroup: null
+    friendGroup: null,
+    /* أهداف الأسابيع وتقييمها: {id, week:iso السبت, text, dayIndex:-1|0..6,
+       skill:اسم المهارة وقت الكتابة, target:عدد إنجازات|null,
+       outcome:""|done|partial|missed, note, evaluatedAt:iso|""}
+       — بتتحفظ على الجهاز وبتروح مع النسخة الاحتياطية */
+    weekGoals: []
   };
 }
 var state = freshState();
@@ -5355,20 +5817,279 @@ function remindAnchor(dateIso,timeStr){
 function hhmmOf(d){
   return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
 }
+/* ================= وقت ومدة كل مهمة =================
+   durationMin = مدة المهمة بالدقايق (null = من غير مدة محددة، لحد
+   1440 = يوم كامل). مع وقت المهمة بيتحسب وقت نهايتها، والاتنين
+   بيظهروا على المهمة في النهاردة والأسبوع والتقويم (شهري/أسبوعي/
+   يومي) وفي كل تنبيه: المنبه قبلها، والتنبيه اليومي، والملخصين،
+   ومعاينة تنبيهات البوت ورسالته على تيليجرام. */
+var CLOCK_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
+var DURATION_PRESETS=[15,25,30,45,60,90,120,180,240,360,480];
+function cleanDuration(v){
+  if(v===null||v===undefined||v==="") return null;
+  var n=Number(v);
+  if(!isFinite(n)||n<=0) return null;
+  return Math.min(1440,Math.round(n));
+}
+function durationLabel(min){
+  min=cleanDuration(min);
+  if(min===null) return "";
+  var h=Math.floor(min/60), m=min%60;
+  if(typeof state!=="undefined"&&state.lang==="en"){
+    if(!h) return min+" min";
+    return h+(h===1?" hr":" hrs")+(m?" "+m+" min":"");
+  }
+  function mins(n){
+    if(n===1) return "دقيقة واحدة";
+    if(n===2) return "دقيقتين";
+    if(n<=10) return n+" دقايق";
+    return n+" دقيقة";
+  }
+  if(!h) return mins(min);
+  var hours=h===1?"ساعة":h===2?"ساعتين":h<=10?h+" ساعات":h+" ساعة";
+  if(!m) return hours;
+  if(m===30) return hours+" ونص";
+  return hours+" و"+mins(m);
+}
+function durationOptionsHtml(current){
+  current=cleanDuration(current);
+  var html='<option value="-1"'+(current===null?" selected":"")+'>من غير مدة محددة</option>';
+  var seen={};
+  DURATION_PRESETS.forEach(function(m){
+    seen[m]=true;
+    html+='<option value="'+m+'"'+(current===m?" selected":"")+">"+durationLabel(m)+"</option>";
+  });
+  if(current!==null&&!seen[current])
+    html+='<option value="'+current+'" selected>'+durationLabel(current)+"</option>";
+  html+='<option value="custom">مدة مخصصة بالدقايق…</option>';
+  return html;
+}
+/* بيقرأ اختيار المدة من قائمة + خانة الدقايق المخصصة.
+   بيرجع {ok:true,value:null|دقايق} أو {ok:false} لو المخصص غلط */
+function readDurationControl(selEl,customEl){
+  if(!selEl) return {ok:true,value:null};
+  if(selEl.value==="custom"){
+    var raw=customEl?String(customEl.value).trim():"";
+    if(!/^\d+$/.test(raw)) return {ok:false,value:null};
+    var n=parseInt(raw,10);
+    if(n<1||n>1440) return {ok:false,value:null};
+    return {ok:true,value:n};
+  }
+  var v=parseInt(selEl.value,10);
+  return {ok:true,value:(isNaN(v)||v<=0)?null:cleanDuration(v)};
+}
+function taskTimeStr(t){
+  return (t&&/^\d{2}:\d{2}$/.test(t.time||""))?t.time:"";
+}
+/* وقت نهاية المهمة من وقتها ومدتها، ولو عدى نص الليل بيقول كده */
+function taskEndTime(t){
+  var time=taskTimeStr(t), dur=cleanDuration(t&&t.durationMin);
+  if(!time||dur===null) return null;
+  var p=time.split(":"), total=(+p[0])*60+(+p[1])+dur;
+  var end=total%1440;
+  return {time:String(Math.floor(end/60)).padStart(2,"0")+":"+
+    String(end%60).padStart(2,"0"), nextDay:total>=1440};
+}
+/* «17:00–18:30 · ساعة ونص» أو «المدة: 45 دقيقة» أو «الساعة 17:00» */
+function taskScheduleLabel(t){
+  var time=taskTimeStr(t), dur=cleanDuration(t&&t.durationMin);
+  var en=typeof state!=="undefined"&&state.lang==="en";
+  if(time&&dur!==null){
+    var end=taskEndTime(t);
+    return time+"–"+end.time+(end.nextDay?(en?" (+1 day)":" (+يوم)"):"")+
+      " · "+durationLabel(dur);
+  }
+  if(dur!==null) return (en?"Duration: ":"المدة: ")+durationLabel(dur);
+  if(time) return (en?"at ":"الساعة ")+time;
+  return "";
+}
+/* نفس الكلام كذيل جاهز لرسايل التنبيهات والملخصات والمشاركة */
+function taskScheduleSuffix(t){
+  var label=taskScheduleLabel(t);
+  return label?" ("+label+")":"";
+}
+function dayTasksDuration(day){
+  return (day&&day.tasks||[]).reduce(function(sum,t){
+    return sum+(cleanDuration(t.durationMin)||0);
+  },0);
+}
+function dayDurationText(day){
+  var total=dayTasksDuration(day);
+  if(!total) return "";
+  return (typeof state!=="undefined"&&state.lang==="en"
+    ? "Total task time: " : "إجمالي وقت مهام اليوم: ")+durationLabel(total);
+}
 function taskRemindMark(t){
   var lead=cleanRemind(t&&t.remindBefore);
-  var time=(t&&/^\d{2}:\d{2}$/.test(t.time||""))?t.time:"";
-  if(lead===null&&!time) return "";
-  if(lead===null)
-    return '<span class="task-note-mark remind-mark">'+BELL_ICON+"الساعة "+time+"</span>";
-  return '<span class="task-note-mark remind-mark">'+BELL_ICON+
-    (time?time+" · ":"")+leadLabel(lead)+"</span>";
+  var sched=taskScheduleLabel(t);
+  if(lead===null&&!sched) return "";
+  var parts=[];
+  if(sched) parts.push(sched);
+  if(lead!==null) parts.push(leadLabel(lead));
+  return '<span class="task-note-mark remind-mark schedule-mark">'+
+    (sched?CLOCK_ICON:BELL_ICON)+esc(parts.join(" · "))+"</span>";
 }
 function evRemindChip(ev){
   var lead=cleanRemind(ev&&ev.remindBefore);
   if(lead===null) return "";
   return '<span class="ev-chip remind-mark">'+BELL_ICON+leadLabel(lead)+"</span>";
 }
+/* ================= أولويات ونجوم المهام =================
+   كل مهمة ليها أولوية: 0 عادية · 1 مهمة · 2 عاجلة، ونجمة مفضلة
+   (starred) لوحدها. بيتحفظوا مع المهمة، وبيروحوا مع نسختها
+   المتكررة والنسخة الاحتياطية، ولما المهمة تخلص أولويتها ونجمتها
+   بيتنقلوا لإنجازها في السجل (نجمة/نجمتين هناك). */
+var STAR_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1-5.4-3-5.4 3 1.1-6.1L3.2 9.4l6.1-.8L12 3z"/></svg>';
+function cleanTaskPriority(v){
+  var n=parseInt(v,10);
+  return (n===1||n===2)?n:0;
+}
+function taskPriorityLabel(p){
+  p=cleanTaskPriority(p);
+  if(typeof state!=="undefined"&&state.lang==="en")
+    return p===2?"Urgent":p===1?"Important":"Normal";
+  return p===2?"عاجلة":p===1?"مهمة":"عادية";
+}
+function priorityOptionsHtml(current){
+  current=cleanTaskPriority(current);
+  return [0,1,2].map(function(p){
+    return '<option value="'+p+'"'+(current===p?" selected":"")+">"+
+      (p===0?"أولوية عادية":p===1?"مهمة":"عاجلة — اعملها الأول")+"</option>";
+  }).join("");
+}
+function taskScore(t){
+  return cleanTaskPriority(t&&t.priority)*2+((t&&t.starred)?1:0);
+}
+function taskPriorityMark(t,withStar){
+  var p=cleanTaskPriority(t&&t.priority), out="";
+  if(p) out+='<span class="prio-mark p'+p+'">'+taskPriorityLabel(p)+"</span>";
+  if(withStar&&t&&t.starred)
+    out+='<span class="prio-mark star-mark" title="مهمة مفضلة بالنجمة">★ مفضلة</span>';
+  return out;
+}
+function taskStarBtn(dayIdx,task){
+  var on=!!task.starred;
+  return '<button class="task-star'+(on?" on":"")+'" type="button" data-task-star'+
+    ' data-day="'+dayIdx+'" data-task="'+esc(task.id)+'" aria-pressed="'+on+'"'+
+    ' title="'+(on?"شيل النجمة من المهمة دي":"علّم المهمة دي بالنجمة كمفضلة")+'"'+
+    ' aria-label="'+(on?"شيل نجمة المفضلة من مهمة: ":"علّم بالنجمة كمفضلة مهمة: ")+
+    esc(task.text)+'">'+STAR_ICON+"</button>";
+}
+/* أهم مهمة لسه ما خلصتش: العاجلة المنجّمة الأول، وبعدها بالترتيب */
+function topTask(tasks,dateIso){
+  var best=null,bestScore=-1;
+  (tasks||[]).forEach(function(t){
+    if(isDone(dateIso,t.text)) return;
+    var sc=taskScore(t);
+    if(sc>bestScore){ bestScore=sc; best=t; }
+  });
+  return best;
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-task-star]"):null;
+  if(!b) return;
+  var day=+b.dataset.day;
+  var task=state.days[day]&&state.days[day].tasks.find(function(t){
+    return t.id===b.dataset.task; });
+  if(!task) return;
+  task.starred=!task.starred;
+  var rule=typeof ruleForTask==="function"?ruleForTask(task):null;
+  if(rule) rule.starred=task.starred; /* النجمة بتروح مع النسخة المتكررة */
+  renderAll();
+  toast(task.starred
+    ? "★ «"+task.text+"» بقت من مهامك المفضلة"
+    : "اتشالت النجمة من «"+task.text+"»");
+});
+/* كارت «أولويات ونجوم الأسبوع» فوق كروت الأسبوع: أعداد اللي لسه
+   ما خلصش، وقائمة الأهم الأول مصفّاة، وزر يرتّب كل يوم بالأولوية */
+var prioFilter="all";
+function prioWeekItems(){
+  var items=[];
+  state.days.forEach(function(day,i){
+    var dIso=iso(addDays(thisWeekStart,i));
+    day.tasks.forEach(function(t,idx){
+      if(isDone(dIso,t.text)) return;
+      items.push({day:i,task:t,dateIso:dIso,idx:idx,score:taskScore(t)});
+    });
+  });
+  return items.sort(function(a,b){
+    return b.score-a.score||a.day-b.day||a.idx-b.idx;
+  });
+}
+function renderPriorityCard(){
+  var host=$("prioCard"); if(!host) return;
+  var items=prioWeekItems();
+  var urgent=items.filter(function(x){return cleanTaskPriority(x.task.priority)===2;}).length;
+  var important=items.filter(function(x){return cleanTaskPriority(x.task.priority)===1;}).length;
+  var starred=items.filter(function(x){return !!x.task.starred;}).length;
+  var marked=items.filter(function(x){return x.score>0;});
+  var shown=marked.filter(function(x){
+    if(prioFilter==="urgent") return cleanTaskPriority(x.task.priority)===2;
+    if(prioFilter==="important") return cleanTaskPriority(x.task.priority)===1;
+    if(prioFilter==="starred") return !!x.task.starred;
+    return true;
+  }).slice(0,12);
+  var filters=[["all","الكل"],["urgent","عاجلة"],["important","مهمة"],
+    ["starred","المفضلة بالنجمة ★"]];
+  host.innerHTML=
+    '<div class="prio-head"><h3>'+STAR_ICON+"أولويات ونجوم الأسبوع</h3>"+
+    '<div class="prio-counts">'+
+      '<span class="prio-count urgent">عاجلة لسه: <b>'+urgent+"</b></span>"+
+      '<span class="prio-count important">مهمة لسه: <b>'+important+"</b></span>"+
+      '<span class="prio-count starred">★ مفضلة لسه: <b>'+starred+"</b></span>"+
+    "</div></div>"+
+    '<p class="prio-sub">اللي لسه ما خلصش من مهام الأسبوع، الأهم الأول: '+
+      "العاجلة المنجّمة، وبعدها العاجلة، وبعدها المهمة المنجّمة. "+
+      "دوس النجمة على أي مهمة عشان تبقى مفضلة، وغيّر أولويتها من تفاصيلها.</p>"+
+    (marked.length
+      ? '<div class="prio-filters" role="group" aria-label="صفّي مهام الأولوية">'+
+        filters.map(function(f){
+          return '<button type="button" data-prio-filter="'+f[0]+
+            '" aria-pressed="'+(prioFilter===f[0])+'">'+f[1]+"</button>";
+        }).join("")+"</div>"+
+        (shown.length
+          ? '<ul class="prio-list">'+shown.map(function(x){
+              var p=cleanTaskPriority(x.task.priority);
+              return '<li class="prio-item'+(p?" prio-"+p:"")+'">'+
+                '<button class="prio-main" type="button" data-task-detail data-day="'+x.day+
+                '" data-task="'+esc(x.task.id)+'" data-date="'+x.dateIso+
+                '" title="افتح تفاصيل المهمة">'+esc(x.task.text)+
+                taskPriorityMark(x.task,false)+taskRemindMark(x.task)+"</button>"+
+                '<span class="prio-when"><span class="dot" style="background:'+
+                  dayColor(x.day)+'"></span>'+DAY_NAMES[x.day]+" · "+
+                  esc(fmtDay(parseIso(x.dateIso)))+"</span>"+
+                taskStarBtn(x.day,x.task)+"</li>";
+            }).join("")+"</ul>"
+          : '<p class="prio-empty">مفيش مهام في التصنيف ده لسه ما خلصتش — جرّب تصنيف تاني.</p>')
+      : '<p class="prio-empty">لسه مفيش مهام مهمة أو عاجلة أو منجّمة الأسبوع ده. '+
+        "علّم مهمة بالنجمة من كارت يومها، أو افتح تفاصيلها وخلّي أولويتها مهمة أو عاجلة، "+
+        "وهتظهر هنا الأهم الأول.</p>")+
+    '<div class="prio-actions">'+
+      '<button class="btn" type="button" data-prio-sort>رتّب مهام كل يوم بالأولوية والنجوم</button>'+
+      '<span class="prio-sub" style="margin:0">الترتيب بيحط العاجلة والمفضلة فوق في كل يوم، '+
+      "وتقدر بعدها تسحب أي مهمة وتغيّر مكانها زي ما تحب.</span></div>";
+  host.querySelectorAll("[data-prio-filter]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      prioFilter=btn.dataset.prioFilter;
+      renderPriorityCard();
+      if(state.lang==="en"&&typeof translateNode==="function") translateNode(host);
+    });
+  });
+  var sortBtn=host.querySelector("[data-prio-sort]");
+  if(sortBtn) sortBtn.addEventListener("click",function(){
+    state.days.forEach(function(day,i){
+      var dIso=iso(addDays(thisWeekStart,i));
+      day.tasks=day.tasks.map(function(t,idx){return {t:t,idx:idx};})
+        .sort(function(a,b){
+          var da=isDone(dIso,a.t.text)?1:0, db=isDone(dIso,b.t.text)?1:0;
+          return da-db||taskScore(b.t)-taskScore(a.t)||a.idx-b.idx;
+        }).map(function(x){return x.t;});
+    });
+    renderAll();
+    toast("اترتّبت مهام كل يوم: العاجلة والمفضلة فوق، واللي خلص تحت");
+  });
+}
+
 /* ================= تكرار مهمة أسبوعيًا تتولد لوحدها =================
    القاعدة بتتحفظ في state.recurringTasks، ونسخة المهمة اللي في يومها
    مربوطة بيها بـ repeatId. أول ما يبدأ أسبوع جديد (أو ترجع نسخة
@@ -5398,6 +6119,8 @@ function cleanRecurring(list){
     return {id:r.id||nid(),dayIndex:+r.dayIndex,text:String(r.text),
       note:String(r.note||""),attachments:cleanAttachments(r.attachments),
       time:/^\d{2}:\d{2}$/.test(r.time||"")?r.time:"",
+      durationMin:cleanDuration(r.durationMin),
+      priority:cleanTaskPriority(r.priority),starred:!!r.starred,
       remindBefore:cleanRemind(r.remindBefore),
       until:/^\d{4}-\d{2}-\d{2}$/.test(r.until||"")?r.until:"",
       lastWeek:/^\d{4}-\d{2}-\d{2}$/.test(r.lastWeek||"")?r.lastWeek:""};
@@ -5431,7 +6154,10 @@ function generateWeeklyTasks(announce){
     }else{
       day.tasks.push({id:nid(),text:rule.text,note:rule.note||"",
         attachments:cloneAttachments(rule.attachments),
-        time:rule.time||"",remindBefore:cleanRemind(rule.remindBefore),
+        time:rule.time||"",durationMin:cleanDuration(rule.durationMin),
+        priority:cleanTaskPriority(rule.priority),
+        starred:!!rule.starred,
+        remindBefore:cleanRemind(rule.remindBefore),
         repeatId:rule.id});
       made.push(rule);
     }
@@ -5452,7 +6178,7 @@ function syncRuleFromTask(dayIdx,task,until){
   var rule=ruleForTask(task);
   if(!rule){
     rule={id:nid(),dayIndex:dayIdx,text:task.text,note:"",attachments:[],
-      time:"",remindBefore:null,until:"",lastWeek:""};
+      time:"",durationMin:null,remindBefore:null,until:"",lastWeek:""};
     recurringRules().push(rule);
   }
   rule.dayIndex=dayIdx;
@@ -5460,6 +6186,9 @@ function syncRuleFromTask(dayIdx,task,until){
   rule.note=task.note||"";
   rule.attachments=cloneAttachments(task.attachments);
   rule.time=task.time||"";
+  rule.durationMin=cleanDuration(task.durationMin);
+  rule.priority=cleanTaskPriority(task.priority);
+  rule.starred=!!task.starred;
   rule.remindBefore=cleanRemind(task.remindBefore);
   rule.until=until||"";
   rule.lastWeek=iso(thisWeekStart); /* نسخة الأسبوع ده هي المهمة نفسها */
@@ -5489,7 +6218,7 @@ function renderRecurring(){
         var ended=!next&&rule.lastWeek!==iso(thisWeekStart);
         var meta="كل يوم <strong>"+DAY_NAMES[rule.dayIndex]+"</strong> · مهارة "+
           esc(state.days[rule.dayIndex].skill)+
-          (rule.time?" · الساعة "+rule.time:"")+
+          (taskScheduleLabel(rule)?" · "+taskScheduleLabel(rule):"")+
           (rule.remindBefore!==null&&rule.remindBefore!==undefined
             ?" · تنبيه "+leadLabel(rule.remindBefore):"")+
           "<br>"+
@@ -5504,7 +6233,7 @@ function renderRecurring(){
         return '<li class="recur-item'+(ended?" ended":"")+'">'+
           '<div class="recur-main"><div class="recur-title">'+
             '<span class="dot" style="background:'+dayColor(rule.dayIndex)+'"></span>'+
-            esc(rule.text)+
+            esc(rule.text)+taskPriorityMark(rule,true)+
             '<span class="task-note-mark remind-mark repeat-mark">'+REPEAT_ICON+
               (ended?"خلص تكرارها":"كل أسبوع")+"</span></div>"+
           '<div class="recur-meta">'+meta+"</div></div>"+
@@ -5523,7 +6252,7 @@ function renderRecurring(){
     '<div class="recur-head"><h3>'+REPEAT_ICON+"مهام بتتكرر كل أسبوع</h3>"+
     (rules.length?'<span class="recur-count">'+active+" شغالة</span>":"")+"</div>"+
     (rules.length
-      ? '<p class="recur-sub">كل مهمة هنا بتتولد لوحدها في يومها أول كل أسبوع بنفس ملاحظتها ووقتها وتنبيهها. حذف نسخة أسبوع ما بيوقّفش التكرار.</p>'
+      ? '<p class="recur-sub">كل مهمة هنا بتتولد لوحدها في يومها أول كل أسبوع بنفس ملاحظتها ووقتها ومدتها وتنبيهها. حذف نسخة أسبوع ما بيوقّفش التكرار.</p>'
       : "")+body;
 }
 document.addEventListener("click",function(e){
@@ -5544,6 +6273,581 @@ document.addEventListener("click",function(e){
   }
 });
 
+
+/* ================= نسخ أسبوع فات بضغطة =================
+   أي أسبوع فات ليه مهام منجزة متسجلة في السجل يقدر يتنسخ للأسبوع
+   الحالي بدوسة واحدة: كل مهمة بترجع ليوم مهارتها (ولو المهارة
+   اتبدلت، لليوم اللي بقى شايلها) بملاحظتها ومرفقاتها ووقتها
+   ومدتها وأولويتها زي ما اتسجلت مع إنجازها. اللي موجود أصلاً في
+   يومه بيعدّي من غير نسخة مكررة، والمعاينة قبل النسخ بتقول كل
+   مهمة رايحة فين وهي جديدة ولا موجودة، وبعد النسخ فيه تراجع
+   بيمسح اللي اتنسخ بس. النسخ من السجل، فاللي بيتنسخ هو مهام
+   الأسبوع اللي خلّصتها فعلاً — مش مهام كانت مكتوبة وما اتعملتش.
+   ونفس زر النسخ موجود على رأس كل أسبوع فات في سجل الأسابيع. */
+var CW_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+var copyWeekShowAll=false;
+var lastWeekCopy=null; /* {week:iso, ids:[...], count} — للتراجع */
+function copyWeekPlan(wk){
+  var seen={}, items=[];
+  state.completions.forEach(function(c){
+    if(!c||!c.task||iso(weekStart(parseIso(c.date)))!==wk) return;
+    var target=restoreTargetDay(c.skill,c.dayIndex);
+    var key=target+"|"+c.task;
+    if(seen[key]){ /* نفس المهمة اتعملت أكتر من مرة في الأسبوع:
+                      النسخة من أحدث إنجاز ليها */
+      if(c.date>=seen[key].c.date) seen[key].c=c;
+      return;
+    }
+    var item={c:c,target:target};
+    seen[key]=item; items.push(item);
+  });
+  items.sort(function(a,b){
+    return a.target-b.target||a.c.date.localeCompare(b.c.date)||
+      a.c.task.localeCompare(b.c.task);
+  });
+  items.forEach(function(it){ it.exists=taskInDay(it.target,it.c.task); });
+  return items;
+}
+function pastWeeksList(){
+  var weeks={};
+  state.completions.forEach(function(c){
+    if(!c||!c.task) return;
+    var wk=iso(weekStart(parseIso(c.date)));
+    if(wk<iso(thisWeekStart)) weeks[wk]=true;
+  });
+  return Object.keys(weeks).sort().reverse().map(function(wk){
+    var items=copyWeekPlan(wk);
+    return {week:wk,items:items,
+      fresh:items.filter(function(it){ return !it.exists; }).length};
+  }).filter(function(w){ return w.items.length; });
+}
+function copyWeekRelLabel(wk){
+  var diff=Math.round((thisWeekStart-parseIso(wk))/(7*864e5));
+  if(diff===1) return "الأسبوع اللي فات";
+  if(diff===2) return "من أسبوعين";
+  return "من "+diff+" أسابيع";
+}
+function renderCopyWeek(){
+  var host=$("copyWeekCard");
+  if(!host) return;
+  var weeks=pastWeeksList();
+  var head='<div class="cw-head"><h3>'+CW_ICON+"انسخ أسبوع فات بضغطة</h3></div>";
+  if(!weeks.length){
+    host.innerHTML=head+'<p class="cw-empty">لسه مفيش أسبوع فات ليه مهام منجزة في سجلك — '+
+      "أول ما يعدي أسبوع وتخلّص فيه مهام، هتلاقيه هنا تقدر تنسخ مهامه للأسبوع الحالي بدوسة واحدة، "+
+      "كل مهمة ترجع ليوم مهارتها بملاحظتها ووقتها، والموجود أصلاً ما يتكررش.</p>";
+    return;
+  }
+  var shown=copyWeekShowAll?weeks:weeks.slice(0,4);
+  var undoHtml=lastWeekCopy
+    ? '<div class="cw-undo"><span class="cw-undo-text">اتنسخت '+
+      taskWord(lastWeekCopy.count)+" من أسبوع "+
+      esc(fmtDay(parseIso(lastWeekCopy.week)))+" – "+
+      esc(fmtDay(addDays(parseIso(lastWeekCopy.week),6)))+
+      " لأيام مهاراتها في الأسبوع ده.</span>"+
+      '<button class="btn small" type="button" data-copyweek-undo>تراجع عن النسخ</button></div>'
+    : "";
+  host.innerHTML=head+
+    '<p class="cw-sub">اختار أسبوع فات ودوس «انسخ» — مهامه اللي خلّصتها فيه هترجع لأيام '+
+    "مهاراتها في الأسبوع الحالي بملاحظتها ومرفقاتها ووقتها ومدتها وأولويتها، واللي موجود أصلاً "+
+    "في يومه بيعدّي من غير تكرار. شوف المعاينة الأول عشان تعرف كل مهمة رايحة فين.</p>"+
+    undoHtml+
+    '<ul class="cw-list">'+shown.map(function(w){
+      var start=parseIso(w.week), end=addDays(start,6);
+      var isLast=w.week===iso(addDays(thisWeekStart,-7));
+      var byDay={};
+      w.items.forEach(function(it){ byDay[it.target]=(byDay[it.target]||0)+1; });
+      var daysHtml=Object.keys(byDay).sort().map(function(d){
+        return '<span class="cw-day"><span class="dot" style="background:'+
+          dayColor(+d)+'"></span>'+DAY_NAMES[+d]+" <b>"+byDay[d]+"</b></span>";
+      }).join("");
+      var preview='<details class="cw-preview"><summary>معاينة المهام ('+
+        w.items.length+")</summary><ul>"+
+        w.items.map(function(it){
+          return '<li'+(it.exists?' class="exists"':"")+
+            '><span class="dot" style="background:'+dayColor(it.target)+
+            '"></span><span class="cw-pwhen">'+DAY_NAMES[it.target]+" · "+
+            esc(state.days[it.target].skill)+'</span><span class="cw-ptext">'+
+            esc(it.c.task)+'</span><span class="cw-pstate">'+
+            (it.exists?"موجودة أصلاً":"جديدة هتتنسخ")+"</span></li>";
+        }).join("")+"</ul></details>";
+      return '<li class="cw-item'+(isLast?" is-last":"")+'">'+
+        '<div class="cw-item-top"><span class="cw-range">أسبوع '+
+        esc(fmtDay(start))+" – "+esc(fmtDay(end))+"</span>"+
+        (isLast?'<span class="cw-badge">الأسبوع اللي فات</span>'
+               :'<span class="cw-rel">'+copyWeekRelLabel(w.week)+"</span>")+
+        '<span class="cw-counts"><span class="cw-count">مهام الأسبوع <b>'+
+        w.items.length+'</b></span><span class="cw-count new">جديدة <b>'+
+        w.fresh+'</b></span><span class="cw-count">موجودة <b>'+
+        (w.items.length-w.fresh)+"</b></span></span></div>"+
+        '<div class="cw-days">'+daysHtml+"</div>"+
+        '<div class="cw-actions">'+
+        (w.fresh
+          ? '<button class="btn primary" type="button" data-copy-week="'+w.week+
+            '" aria-label="انسخ مهام أسبوع '+esc(fmtDay(start))+
+            ' للأسبوع الحالي">'+CW_ICON+"انسخ الأسبوع ده بضغطة ("+
+            w.fresh+" جديدة)</button>"
+          : '<button class="btn" type="button" disabled>'+CW_ICON+
+            "كل مهام الأسبوع ده موجودة أصلاً</button>")+
+        preview+"</div></li>";
+    }).join("")+"</ul>"+
+    (weeks.length>4
+      ? '<button class="btn small cw-more" type="button" data-copyweek-more>'+
+        (copyWeekShowAll?"اعرض الأسابيع الأحدث بس"
+                         :"اعرض كل الأسابيع اللي فاتت ("+weeks.length+")")+
+        "</button>"
+      : "");
+}
+function copyPastWeek(wk){
+  var items=copyWeekPlan(wk);
+  var fresh=items.filter(function(it){ return !it.exists; });
+  if(!fresh.length){
+    toast("كل مهام أسبوع "+fmtDay(parseIso(wk))+" موجودة أصلاً في جدول الأسبوع ده — مفيش حاجة تتنسخ");
+    return;
+  }
+  var ids=[];
+  fresh.forEach(function(it){
+    var c=it.c;
+    var task={id:nid(),text:c.task};
+    var na=completionNoteAtt(c);
+    if(na.note) task.note=na.note;
+    if(na.attachments.length)
+      task.attachments=cloneAttachments(na.attachments)
+        .map(function(a){ a.id=nid(); return a; });
+    if(c.time) task.time=c.time;
+    if(cleanDuration(c.durationMin)!==null)
+      task.durationMin=cleanDuration(c.durationMin);
+    var prio=cleanTaskPriority(c.priority);
+    if(prio) task.priority=prio;
+    state.days[it.target].tasks.push(task);
+    ids.push(task.id);
+  });
+  lastWeekCopy={week:wk,ids:ids,count:ids.length};
+  var skipped=items.length-fresh.length;
+  var inWeek=!!document.querySelector("#panel-week.active");
+  renderAll();
+  if(!inWeek) switchTab("week");
+  setTimeout(function(){
+    var card=$("copyWeekCard");
+    if(card) card.scrollIntoView({block:"start",behavior:"smooth"});
+  },60);
+  toast("اتنسخت "+taskWord(ids.length)+" من أسبوع "+fmtDay(parseIso(wk))+
+    " لأيام مهاراتها في الأسبوع ده"+
+    (skipped?" — و"+skipped+" كانت موجودة أصلاً فما اتكررتش":""));
+}
+function undoWeekCopy(){
+  if(!lastWeekCopy) return;
+  var ids=lastWeekCopy.ids, removed=0;
+  state.days.forEach(function(day){
+    var before=day.tasks.length;
+    day.tasks=day.tasks.filter(function(t){ return ids.indexOf(t.id)===-1; });
+    removed+=before-day.tasks.length;
+  });
+  lastWeekCopy=null;
+  renderAll();
+  toast(removed?"اتشالت المهام اللي اتنسخت ("+taskWord(removed)+") ورجع جدولك زي ما كان"
+               :"المهام المنسوخة مش موجودة أصلاً");
+}
+document.addEventListener("click",function(e){
+  if(!e.target.closest) return;
+  var copy=e.target.closest("[data-copy-week]");
+  if(copy){ copyPastWeek(copy.dataset.copyWeek); return; }
+  if(e.target.closest("[data-copyweek-undo]")){ undoWeekCopy(); return; }
+  if(e.target.closest("[data-copyweek-more]")){
+    copyWeekShowAll=!copyWeekShowAll;
+    renderCopyWeek();
+  }
+});
+
+/* ================= هدف الأسبوع وتقييمه آخر الأسبوع =================
+   هدف مكتوب لأسبوع السبت–الجمعة الحالي (ممكن أكتر من هدف)، ممكن
+   يتربط بمهارة من مهارات الأسبوع وبهدف رقمي لعدد الإنجازات،
+   وتقدمه بيتحسب من إنجازاتك ودقائق تركيزك الحقيقية في نفس الأسبوع.
+   آخر الأسبوع (الجمعة) بيظهر تنبيه التقييم، والتقييم نفسه متاح في
+   أي وقت: حققته / جزئيًا / لسه ما حققتوش + ملاحظة للي هتغيّره
+   الأسبوع الجاي. أهداف الأسابيع اللي فاتت بتفضل تحت بتقييمها،
+   واللي ما اتقيّمش منها بيبان إنه مستني تقييمك. الأهداف بتتحفظ
+   على الجهاز وبتيجي مع النسخة الاحتياطية. */
+var WG_KEY="rafeeqi_week_goals";
+var WG_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>';
+var WG_OUTCOMES=[["done","حققته ✓"],["partial","جزئيًا"],["missed","لسه ما حققتوش"]];
+var wgLoaded=false, wgEditingId=null, wgDeleteArmed=null, wgDeleteTimer=null;
+var wgShowAllPast=false, wgSkipCapture=false;
+var wgFormDraft={text:"",skill:"-1",target:""};
+var wgNoteDrafts={};
+function cleanWeekGoals(list){
+  if(!Array.isArray(list)) return [];
+  return list.filter(function(g){
+    return g&&/^\d{4}-\d{2}-\d{2}$/.test(g.week||"")&&String(g.text||"").trim();
+  }).slice(-200).map(function(g){
+    var di=+g.dayIndex;
+    return {id:g.id||nid(),week:String(g.week),
+      text:String(g.text).trim().slice(0,200),
+      dayIndex:(di>=0&&di<7)?di:-1,
+      skill:String(g.skill||"").slice(0,80),
+      target:(+g.target>0)?Math.min(999,Math.round(+g.target)):null,
+      outcome:["done","partial","missed"].indexOf(g.outcome)!==-1?g.outcome:"",
+      note:String(g.note||"").slice(0,1000),
+      evaluatedAt:/^\d{4}-\d{2}-\d{2}$/.test(g.evaluatedAt||"")?g.evaluatedAt:""};
+  });
+}
+function weekGoals(){
+  if(!Array.isArray(state.weekGoals)) state.weekGoals=[];
+  if(!wgLoaded){
+    wgLoaded=true;
+    if(!state.weekGoals.length){
+      try{
+        state.weekGoals=cleanWeekGoals(
+          JSON.parse(localStorage.getItem(WG_KEY)||"[]"));
+      }catch(e){ /* تخزين المتصفح مقفول: الأهداف تشتغل طول ما الصفحة مفتوحة */ }
+    }
+  }
+  return state.weekGoals;
+}
+function saveWeekGoals(){
+  try{ localStorage.setItem(WG_KEY,JSON.stringify(state.weekGoals||[])); }
+  catch(e){ /* زي ما هي في الصفحة وبتيجي مع النسخة الاحتياطية */ }
+}
+function wgById(id){
+  return weekGoals().find(function(g){ return g.id===id; })||null;
+}
+function wgOutcomeLabel(outcome){
+  var f=WG_OUTCOMES.find(function(o){ return o[0]===outcome; });
+  return f?f[1]:"";
+}
+/* أرقام الأسبوع الحقيقية للهدف: إنجازاته ودقائق تركيزه وأيامه النشطة،
+   متصفية على مهارته لو مربوط بمهارة */
+function wgWeekStats(goal){
+  var from=goal.week, to=iso(addDays(parseIso(goal.week),6));
+  var done=(state.completions||[]).filter(function(c){
+    return c.date>=from&&c.date<=to&&
+      (goal.dayIndex<0||+c.dayIndex===goal.dayIndex);
+  });
+  var focus=(state.focusSessions||[]).filter(function(f){
+    return f.date>=from&&f.date<=to&&
+      (goal.dayIndex<0||!goal.skill||f.skill===goal.skill);
+  });
+  var days={};
+  done.forEach(function(c){ days[c.date]=true; });
+  focus.forEach(function(f){ days[f.date]=true; });
+  return {done:done.length,
+    focusMin:focus.reduce(function(s,f){ return s+(+f.minutes||0); },0),
+    activeDays:Object.keys(days).length};
+}
+function wgGoalHtml(goal,isCurrent){
+  var st=wgWeekStats(goal);
+  var pct=goal.target?Math.min(100,Math.round(st.done/goal.target*100)):0;
+  var skillChip=goal.dayIndex>=0
+    ? '<span class="wg-chip"><span class="dot" style="background:'+
+      dayColor(goal.dayIndex)+'"></span>'+
+      esc(goal.skill||state.days[goal.dayIndex].skill)+" · "+
+      DAY_NAMES[goal.dayIndex]+"</span>"
+    : '<span class="wg-chip">هدف عام — كل المهارات</span>';
+  var outcomeChip=goal.outcome
+    ? '<span class="wg-chip out-'+goal.outcome+'">'+
+      wgOutcomeLabel(goal.outcome)+"</span>"
+    : (!isCurrent
+      ? '<span class="wg-chip out-wait">مستني تقييمك</span>' : "");
+  var stats='<div class="wg-stats"><span>'+
+    (goal.dayIndex>=0?"إنجازات المهارة دي في الأسبوع: ":"إنجازات الأسبوع: ")+
+    "<strong>"+st.done+"</strong></span>"+
+    "<span>دقائق تركيز: <strong>"+st.focusMin+"</strong></span>"+
+    "<span>أيام نشطة: <strong>"+st.activeDays+"</strong></span>"+
+    (goal.target
+      ? "<span>تقدمك للهدف الرقمي: <strong>"+st.done+"/"+goal.target+
+        "</strong> ("+pct+"٪)</span>" : "")+
+    "</div>";
+  var bar=goal.target
+    ? '<div class="wg-bar" role="progressbar" aria-label="تقدمك للهدف الرقمي" '+
+      'aria-valuemin="0" aria-valuemax="'+goal.target+'" aria-valuenow="'+
+      Math.min(st.done,goal.target)+'"><i style="width:'+pct+'%"></i></div>'
+    : "";
+  var evalLabel="تقييم آخر الأسبوع"+
+    (goal.outcome&&goal.evaluatedAt
+      ? " · اتقيّم "+fmtDay(parseIso(goal.evaluatedAt)) : "");
+  var outcomes='<div class="wg-outcomes" role="group" aria-label="نتيجة الهدف">'+
+    WG_OUTCOMES.map(function(o){
+      return '<button type="button" data-wg-out="'+o[0]+'" data-wg-id="'+
+        esc(goal.id)+'" aria-pressed="'+(goal.outcome===o[0])+'">'+o[1]+
+        "</button>";
+    }).join("")+"</div>";
+  return '<li class="wg-item'+(goal.outcome?" "+goal.outcome:"")+
+    (!goal.outcome&&!isCurrent?" waiting":"")+'">'+
+    '<div class="wg-item-top"><div class="wg-text">'+esc(goal.text)+"</div>"+
+    '<div class="wg-chips">'+skillChip+outcomeChip+"</div></div>"+
+    stats+bar+
+    '<div class="wg-eval"><div class="wg-eval-lbl">'+evalLabel+"</div>"+
+    outcomes+
+    '<textarea class="wg-note" data-wg-note="'+esc(goal.id)+'" '+
+    'placeholder="اكتب تقييمك: إيه اللي نجح؟ وإيه اللي هتغيّره الأسبوع الجاي؟" '+
+    'aria-label="ملاحظة تقييم الهدف">'+esc(goal.note)+"</textarea>"+
+    '<div class="wg-item-actions">'+
+    '<button class="btn small primary" type="button" data-wg-save-eval="'+
+    esc(goal.id)+'">احفظ التقييم</button><span class="spacer"></span>'+
+    (isCurrent
+      ? '<button class="btn small" type="button" data-wg-edit="'+
+        esc(goal.id)+'">عدّل الهدف</button>' : "")+
+    '<button class="btn small danger" type="button" data-wg-del="'+
+    esc(goal.id)+'">'+
+    (wgDeleteArmed===goal.id?"متأكد؟ دوس تاني للحذف":"احذف الهدف")+
+    "</button></div></div></li>";
+}
+function renderWeekGoal(){
+  var host=$("weekGoalCard");
+  if(!host) return;
+  var goals=weekGoals();
+  /* احفظ مسودات الكتابة قبل ما الكارت يتبدل، عشان إعادة الرسم
+     (إنجاز مهمة مثلًا) ما تمسحش اللي بتكتبه */
+  if(!wgSkipCapture){
+    var ft=$("wgText");
+    if(ft) wgFormDraft={text:ft.value,skill:$("wgSkill").value,
+      target:$("wgTarget").value};
+    host.querySelectorAll("[data-wg-note]").forEach(function(ta){
+      var g=wgById(ta.dataset.wgNote);
+      if(g&&ta.value!==g.note) wgNoteDrafts[g.id]=ta.value;
+      else if(g) delete wgNoteDrafts[g.id];
+    });
+  }
+  wgSkipCapture=false;
+  if(wgEditingId&&!wgById(wgEditingId)) wgEditingId=null;
+  var curIso=iso(thisWeekStart);
+  var current=goals.filter(function(g){ return g.week>=curIso; });
+  var past=goals.filter(function(g){ return g.week<curIso; })
+    .sort(function(a,b){ return b.week.localeCompare(a.week); });
+  var evaluated=goals.filter(function(g){ return !!g.outcome; });
+  var achieved=evaluated.filter(function(g){ return g.outcome==="done"; }).length;
+  var curWaiting=current.filter(function(g){ return !g.outcome; }).length;
+  var pastWaiting=past.filter(function(g){ return !g.outcome; }).length;
+  var range="السبت "+fmtDay(thisWeekStart)+" — الجمعة "+
+    fmtDay(addDays(thisWeekStart,6));
+  var banners="";
+  if(todayIdx===6&&curWaiting)
+    banners+='<div class="wg-banner">'+WG_ICON+
+      "<span>النهاردة الجمعة، آخر الأسبوع — قيّم هدفك تحت: حققته ولا "+
+      "جزئيًا ولا لسه، واكتب هتغيّر إيه الأسبوع الجاي.</span></div>";
+  if(pastWaiting)
+    banners+='<div class="wg-banner">'+WG_ICON+
+      "<span>فيه أهداف من أسابيع فاتت لسه ما اتقيّمتش — هتلاقيها تحت "+
+      "في «أسابيع فاتت» وعليها علامة «مستني تقييمك».</span></div>";
+  var suggest=["أخلّص مهام الأسبوع كلها","أركّز كل يوم ولو ربع ساعة",
+    "أراجع اللي اتعلمته آخر الأسبوع"];
+  var currentHtml=current.length
+    ? '<ul class="wg-list">'+current.map(function(g){
+        return wgGoalHtml(g,true); }).join("")+"</ul>"
+    : '<p class="wg-empty">لسه ما حطيتش هدف للأسبوع ده. اكتب هدف واحد '+
+      "واضح تقدر تقيسه آخر الأسبوع، واربطه بمهارة لو حابب، وحط هدف "+
+      "رقمي لعدد الإنجازات لو يناسبك.</p>"+
+      '<div class="wg-suggest">'+suggest.map(function(s){
+        return '<button class="chip" type="button" data-wg-suggest="'+
+          esc(s)+'">+ '+esc(s)+"</button>";
+      }).join("")+"</div>";
+  var skillOpts='<option value="-1">هدف عام — كل المهارات</option>'+
+    state.days.map(function(day,i){
+      return '<option value="'+i+'">'+esc(day.skill)+" · "+
+        DAY_NAMES[i]+"</option>";
+    }).join("");
+  var formHtml='<form class="wg-form'+(wgEditingId?" editing":"")+'" id="wgForm">'+
+    '<div class="wg-form-head">'+WG_ICON+
+    (wgEditingId?"عدّل هدف الأسبوع":"حط هدف للأسبوع ده")+"</div>"+
+    '<div class="wg-fields">'+
+    '<label class="wg-field wide">هدف الأسبوع'+
+    '<input id="wgText" type="text" maxlength="200" autocomplete="off" '+
+    'placeholder="مثال: أخلّص درسين وأحل تدريباتهم"></label>'+
+    '<label class="wg-field">مربوط بمهارة؟'+
+    '<select id="wgSkill" aria-label="مهارة الهدف">'+skillOpts+"</select>"+
+    "<small>التقدم هيتحسب من إنجازات المهارة دي بس.</small></label>"+
+    '<label class="wg-field">هدف رقمي — عدد إنجازات (اختياري)'+
+    '<input id="wgTarget" type="number" min="1" max="999" inputmode="numeric" '+
+    'placeholder="مثال: 5">'+
+    "<small>5 يعني خمس مهام تخلصها الأسبوع ده.</small></label>"+
+    "</div>"+
+    '<div class="wg-form-actions">'+
+    '<button class="btn primary" type="submit">'+
+    (wgEditingId?"احفظ التعديل":"ضيف الهدف")+"</button>"+
+    (wgEditingId
+      ? '<button class="btn" type="button" data-wg-cancel-edit>إلغاء التعديل</button>'
+      : "")+
+    "</div></form>";
+  var pastHtml="";
+  if(past.length){
+    var weeks=[];
+    past.forEach(function(g){
+      if(weeks.indexOf(g.week)===-1) weeks.push(g.week);
+    });
+    var shownWeeks=wgShowAllPast?weeks:weeks.slice(0,6);
+    pastHtml='<div class="wg-past"><h4>أسابيع فاتت</h4>'+
+      '<p class="wg-sub">أهدافك اللي فاتت بتقييمها وأرقام أسبوعها، '+
+      "عشان تشوف تقدمك أسبوع ورا أسبوع.</p>"+
+      shownWeeks.map(function(w){
+        var start=parseIso(w);
+        return '<div class="wg-past-week"><h5>أسبوع السبت '+
+          fmtDay(start)+" — الجمعة "+fmtDay(addDays(start,6))+"</h5>"+
+          '<ul class="wg-list">'+past.filter(function(g){
+            return g.week===w;
+          }).map(function(g){ return wgGoalHtml(g,false); }).join("")+
+          "</ul></div>";
+      }).join("")+
+      (!wgShowAllPast&&weeks.length>6
+        ? '<button class="btn small wg-more" type="button" data-wg-more>'+
+          "عرض كل الأسابيع اللي فاتت ("+weeks.length+" أسبوع)</button>"
+        : "")+"</div>";
+  }
+  host.innerHTML=
+    '<div class="wg-head"><h3>'+WG_ICON+"هدف الأسبوع</h3>"+
+    '<span class="wg-range">'+range+"</span>"+
+    (evaluated.length
+      ? '<span class="wg-score">حققت '+achieved+"/"+evaluated.length+
+        " هدف قيّمته</span>" : "")+
+    "</div>"+
+    '<p class="wg-sub">حط هدفك لأسبوع السبت–الجمعة، وتابع تقدمه من '+
+    "إنجازاتك ودقائق تركيزك الحقيقية، وآخر الأسبوع قيّمه واكتب "+
+    "هتغيّر إيه الأسبوع الجاي. أهدافك بتتحفظ على جهازك وبتيجي مع "+
+    "نسختك الاحتياطية.</p>"+
+    banners+currentHtml+formHtml+pastHtml;
+  /* رجّع المسودات لمكانها بعد الرسم */
+  var nt=$("wgText");
+  if(nt){
+    nt.value=wgFormDraft.text||"";
+    $("wgSkill").value=wgFormDraft.skill||"-1";
+    $("wgTarget").value=wgFormDraft.target||"";
+  }
+  host.querySelectorAll("[data-wg-note]").forEach(function(ta){
+    if(wgNoteDrafts[ta.dataset.wgNote]!==undefined)
+      ta.value=wgNoteDrafts[ta.dataset.wgNote];
+  });
+  if(state.lang==="en"&&typeof translateNode==="function") translateNode(host);
+}
+function wgResetForm(){
+  wgEditingId=null;
+  wgFormDraft={text:"",skill:"-1",target:""};
+  wgSkipCapture=true;
+}
+document.addEventListener("submit",function(e){
+  if(!e.target||e.target.id!=="wgForm") return;
+  e.preventDefault();
+  var text=$("wgText").value.trim();
+  if(!text){
+    toast("اكتب هدف الأسبوع الأول");
+    $("wgText").focus();
+    return;
+  }
+  var dayIndex=+$("wgSkill").value;
+  if(!(dayIndex>=0&&dayIndex<7)) dayIndex=-1;
+  var targetRaw=$("wgTarget").value.trim();
+  var target=null;
+  if(targetRaw){
+    target=Math.round(+targetRaw);
+    if(!(target>=1&&target<=999)){
+      toast("الهدف الرقمي لازم يكون عدد إنجازات من 1 لـ999، أو سيبه فاضي");
+      $("wgTarget").focus();
+      return;
+    }
+  }
+  var skill=dayIndex>=0?state.days[dayIndex].skill:"";
+  if(wgEditingId){
+    var g=wgById(wgEditingId);
+    if(g){
+      g.text=text.slice(0,200); g.dayIndex=dayIndex; g.skill=skill;
+      g.target=target;
+    }
+    wgResetForm(); saveWeekGoals(); renderWeekGoal();
+    toast("اتعدّل هدف الأسبوع");
+  }else{
+    weekGoals().push({id:nid(),week:iso(thisWeekStart),
+      text:text.slice(0,200),dayIndex:dayIndex,skill:skill,target:target,
+      outcome:"",note:"",evaluatedAt:""});
+    wgResetForm(); saveWeekGoals(); renderWeekGoal();
+    toast("اتحط هدف الأسبوع — قيّمه آخر الأسبوع يوم الجمعة");
+  }
+});
+document.addEventListener("click",function(e){
+  if(!e.target.closest) return;
+  var out=e.target.closest("[data-wg-out]");
+  var saveEval=e.target.closest("[data-wg-save-eval]");
+  var edit=e.target.closest("[data-wg-edit]");
+  var del=e.target.closest("[data-wg-del]");
+  var suggestBtn=e.target.closest("[data-wg-suggest]");
+  var cancelEdit=e.target.closest("[data-wg-cancel-edit]");
+  var more=e.target.closest("[data-wg-more]");
+  function noteOf(id){
+    var ta=document.querySelector('[data-wg-note="'+id+'"]');
+    return ta?ta.value.slice(0,1000):null;
+  }
+  if(out){
+    var g=wgById(out.dataset.wgId);
+    if(!g) return;
+    var note=noteOf(g.id);
+    if(note!==null) g.note=note;
+    delete wgNoteDrafts[g.id];
+    if(g.outcome===out.dataset.wgOut){
+      g.outcome=""; g.evaluatedAt="";
+      saveWeekGoals(); renderWeekGoal();
+      toast("اتشال تقييم الهدف — قيّمه لما تجهز");
+    }else{
+      g.outcome=out.dataset.wgOut;
+      g.evaluatedAt=iso(today);
+      saveWeekGoals(); renderWeekGoal();
+      toast(g.outcome==="done"
+        ? "مبروك، حققت هدف الأسبوع"
+        : g.outcome==="partial"
+          ? "اتسجل تقييمك: جزئيًا — الأسبوع الجاي أقرب"
+          : "اتسجل تقييمك — اكتب هتغيّر إيه الأسبوع الجاي");
+    }
+  }else if(saveEval){
+    var g2=wgById(saveEval.dataset.wgSaveEval);
+    if(!g2) return;
+    var note2=noteOf(g2.id);
+    if(note2!==null) g2.note=note2;
+    delete wgNoteDrafts[g2.id];
+    saveWeekGoals(); renderWeekGoal();
+    toast(g2.outcome
+      ? "اتحفظ تقييم هدف الأسبوع"
+      : "اتحفظت ملاحظتك — اختار كمان: حققته ولا جزئيًا ولا لسه");
+  }else if(edit){
+    var g3=wgById(edit.dataset.wgEdit);
+    if(!g3) return;
+    wgEditingId=g3.id;
+    wgFormDraft={text:g3.text,skill:String(g3.dayIndex),
+      target:g3.target?String(g3.target):""};
+    wgSkipCapture=true;
+    renderWeekGoal();
+    var input=$("wgText");
+    if(input){
+      input.scrollIntoView({block:"center"});
+      input.focus();
+    }
+  }else if(cancelEdit){
+    wgResetForm(); renderWeekGoal();
+  }else if(suggestBtn){
+    wgFormDraft={text:suggestBtn.dataset.wgSuggest,
+      skill:wgFormDraft.skill||"-1",target:wgFormDraft.target||""};
+    wgSkipCapture=true;
+    renderWeekGoal();
+    var input2=$("wgText");
+    if(input2) input2.focus();
+  }else if(more){
+    wgShowAllPast=true; renderWeekGoal();
+  }else if(del){
+    var id=del.dataset.wgDel;
+    if(wgDeleteArmed!==id){
+      wgDeleteArmed=id;
+      clearTimeout(wgDeleteTimer);
+      wgDeleteTimer=setTimeout(function(){
+        wgDeleteArmed=null; renderWeekGoal();
+      },4000);
+      renderWeekGoal();
+      return;
+    }
+    clearTimeout(wgDeleteTimer);
+    wgDeleteArmed=null;
+    var g4=wgById(id);
+    state.weekGoals=weekGoals().filter(function(x){ return x.id!==id; });
+    delete wgNoteDrafts[id];
+    if(wgEditingId===id) wgResetForm();
+    saveWeekGoals(); renderWeekGoal();
+    toast(g4?"اتحذف هدف «"+g4.text+"»":"اتحذف الهدف");
+  }
+});
 
 /* ================= Today banner + stats ================= */
 var TG_BOT_URL = "https://t.me/rafeeqi_learn_bot";
@@ -5748,7 +7052,7 @@ function endTaskDrag(e,commit){
 }
 window.addEventListener("pointerup",function(e){ endTaskDrag(e,true); });
 window.addEventListener("pointercancel",function(e){ endTaskDrag(e,false); });
-function openDeepFocusQuick(goalText){
+function openDeepFocusQuick(goalText,minutes){
   if(timer.sessionActive){
     toast("الجلسة شغالة — خلّصها الأول");
     openDeepOverlay();
@@ -5756,11 +7060,27 @@ function openDeepFocusQuick(goalText){
   }
   var goal=String(goalText||"").trim();
   if(goal) $("deepGoal").value=goal.slice(0,120);
+  /* مدة المهمة بتجهّز وقت جلسة التركيز على قدها على طول */
+  var dur=cleanDuration(minutes);
+  if(dur!==null&&dur<=480){
+    if(typeof stopTimer==="function") stopTimer();
+    timer.totalMin=dur;
+    timer.remainingSec=dur*60;
+    var customEl=$("deepCustomMin"); if(customEl) customEl.value="";
+    var presets=$("timerPresets");
+    if(presets) presets.querySelectorAll("[data-min]").forEach(function(b){
+      b.setAttribute("aria-pressed",+b.dataset.min===dur?"true":"false");
+    });
+    if(typeof drawTimer==="function") drawTimer();
+  }
   switchTab("tools");
   if(openToolName!=="focus") openTool("focus");
   else $("tool-focus").scrollIntoView({behavior:"smooth",block:"start"});
   toast(goal
-    ? "جهزنا وضع التركيز العميق على «"+goal+"» — اختار وقتك ودوس «اقفل عليّا وابدأ»"
+    ? "جهزنا وضع التركيز العميق على «"+goal+"»"+
+      (dur!==null&&dur<=480
+        ? " — وقت الجلسة جاهز على مدة المهمة ("+durationLabel(dur)+")، دوس «اقفل عليّا وابدأ»"
+        : " — اختار وقتك ودوس «اقفل عليّا وابدأ»")
     : "جهزنا وضع التركيز العميق — اختار وقتك ودوس «اقفل عليّا وابدأ»");
   setTimeout(function(){ $("timerToggle").focus({preventScroll:true}); },450);
 }
@@ -5786,19 +7106,52 @@ function notifyPillHtml(){
     "التنبيهات مش مفعّلة — دوس هنا عشان تفعّلها"+
     "</span></button>";
 }
+/* مفتاح الكتاب: بيتحكم في الشروح التوضيحية في التطبيق كله،
+   واختيار المستخدم بيتحفظ على الجهاز ويتفتكر كل مرة */
+var EXPLAIN_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.4 5.2 8 4.5 4.5 4.5v13c3.5 0 5.9.7 7.5 2 1.6-1.3 4-2 7.5-2v-13c-3.5 0-5.9.7-7.5 2z"/><path d="M12 10.2v3.6"/><circle cx="12" cy="8.2" r="1" fill="currentColor" stroke="none"/></svg>';
+function explainOn(){ return document.documentElement.dataset.explain==="on"; }
+function explainToggleHtml(){
+  return '<button class="explain-toggle" type="button" role="switch" '+
+    'aria-checked="'+(explainOn()?"true":"false")+'" data-explain-toggle '+
+    'aria-label="الشروح التوضيحية" title="الشروح التوضيحية">'+
+    '<span class="et-ic" aria-hidden="true">'+EXPLAIN_ICON+"</span>"+
+    "<span>الشروح</span>"+
+    '<span class="explain-switch" aria-hidden="true"></span></button>';
+}
+function applyExplain(on,save){
+  document.documentElement.dataset.explain=on?"on":"off";
+  document.querySelectorAll("[data-explain-toggle]").forEach(function(b){
+    b.setAttribute("aria-checked",on?"true":"false");
+  });
+  if(save){
+    try{ localStorage.setItem("rafeeqi_explain",on?"1":"0"); }catch(e){}
+    toast(state.lang==="en"
+      ? (on?"Guides are on — explanations show across the app"
+           :"Guides are off — cleaner look; open the book switch any time to bring them back")
+      : (on?"الشروح ظهرت — الكلام التوضيحي باين في التطبيق كله"
+           :"الشروح اتخفت — الشكل أنضف، وافتح مفتاح الكتاب أي وقت عشان ترجعها"));
+  }
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-explain-toggle]"):null;
+  if(b) applyExplain(!explainOn(),true);
+});
 function renderToday(){
   var day = state.days[todayIdx];
   var tasksHtml = day.tasks.length
     ? '<ul class="today-tasks">'+day.tasks.map(function(t){
         var done=isDone(iso(today),t.text);
+        var tp=cleanTaskPriority(t.priority);
         return '<li data-task-row data-day="'+todayIdx+'" data-task="'+esc(t.id)+'">'+
           dragHandleHtml(todayIdx,t)+
           '<label><input type="checkbox" data-today-task="'+esc(t.id)+'"'+(done?" checked":"")+"></label>"+
           '<button class="ttext'+(done?" done-text":"")+'" type="button" data-task-detail data-day="'+todayIdx+
           '" data-task="'+esc(t.id)+'" data-date="'+iso(today)+'" title="افتح ملاحظة ومرفقات المهمة">'+esc(t.text)+
+          taskPriorityMark(t,false)+
           ((t.note&&String(t.note).trim())?'<span class="task-note-mark">فيه ملاحظة</span>':"")+
           ((t.attachments&&t.attachments.length)?'<span class="task-note-mark">مرفقات: '+t.attachments.length+"</span>":"")+
           taskRepeatMark(t)+taskRemindMark(t)+"</button>"+
+          taskStarBtn(todayIdx,t)+
           (done?"":taskFocusBtn(todayIdx,t))+"</li>";
       }).join("")+"</ul>"
     : '<p class="sub">لسه مفيش مهام مكتوبة لليوم ده — ضيف أول مهمة من تبويب الأسبوع.</p>';
@@ -5810,8 +7163,21 @@ function renderToday(){
     '<div class="today-head"><div>'+
       '<div class="date">'+esc(fmtFull(today))+"</div>"+
       "<h1>النهاردة يوم "+esc(DAY_NAMES[todayIdx])+" — "+esc(day.skill)+"</h1>"+
-    "</div></div>"+
+    "</div>"+explainToggleHtml()+"</div>"+
     notifyPillHtml()+
+    (function(){
+      var left=day.tasks.filter(function(t){return !isDone(iso(today),t.text);});
+      var u=left.filter(function(t){return cleanTaskPriority(t.priority)===2;}).length;
+      var im=left.filter(function(t){return cleanTaskPriority(t.priority)===1;}).length;
+      var st=left.filter(function(t){return !!t.starred;}).length;
+      if(!u&&!im&&!st) return "";
+      var top=topTask(day.tasks,iso(today));
+      return '<p class="today-prio-line">أولويات النهاردة لسه: '+
+        (u?u+" عاجلة":"")+(u&&(im||st)?" · ":"")+
+        (im?im+" مهمة":"")+(im&&st?" · ":"")+
+        (st?st+" مفضلة بالنجمة ★":"")+
+        (top&&taskScore(top)>0?" — ابدأ بـ«"+esc(top.text)+"»":"")+"</p>";
+    })()+
     '<div class="today-focus-quick">'+
       '<button class="task-focus" id="todayFocusQuick" type="button">'+DEEP_ICON+'وضع التركيز العميق</button>'+
       "<span>خيار سريع من مهام النهاردة — دوس وابدأ على طول</span></div>"+
@@ -5824,13 +7190,13 @@ function renderToday(){
   if(pillEl && pillEl.tagName==="BUTTON")
     pillEl.addEventListener("click",goToNotifications);
   $("todayFocusQuick").addEventListener("click",function(){
-    var next=day.tasks.find(function(t){ return !isDone(iso(today),t.text); });
-    openDeepFocusQuick(next ? next.text : day.skill);
+    var next=topTask(day.tasks,iso(today));
+    openDeepFocusQuick(next ? next.text : day.skill,next?next.durationMin:null);
   });
   $("todayBanner").querySelectorAll('[data-act="focus-task"]').forEach(function(btn){
     btn.addEventListener("click",function(){
       var task=state.days[todayIdx].tasks.find(function(t){return t.id===btn.dataset.task;});
-      if(task) openDeepFocusQuick(task.text);
+      if(task) openDeepFocusQuick(task.text,task.durationMin);
     });
   });
   $("todayBanner").querySelectorAll("[data-today-task]").forEach(function(box){
@@ -5892,8 +7258,9 @@ function planText(){
   if(day.tasks.length){
     lines.push("المهام:");
     day.tasks.forEach(function(t){
-      lines.push((isDone(iso(today),t.text)?"✓ ":"○ ")+t.text);
+      lines.push((isDone(iso(today),t.text)?"✓ ":"○ ")+t.text+taskScheduleSuffix(t));
     });
+    if(dayDurationText(day)) lines.push(dayDurationText(day));
   }
   if(day.links && day.links.length){
     lines.push("لينكات:");
@@ -6126,11 +7493,11 @@ function summaryText(kind,now){
     if(a.total){
       lines.push("مهام النهاردة ("+a.total+"):");
       a.day.tasks.forEach(function(t){
-        lines.push((isDone(a.dIso,t.text)?"✓ ":"○ ")+
-          (t.time?t.time+" — ":"")+t.text);
+        lines.push((isDone(a.dIso,t.text)?"✓ ":"○ ")+t.text+taskScheduleSuffix(t));
       });
+      if(dayDurationText(a.day)) lines.push(dayDurationText(a.day));
       if(a.remaining.length)
-        lines.push("ابدأ بـ: «"+a.remaining[0].text+"»");
+        lines.push("ابدأ بـ: «"+a.remaining[0].text+"»"+taskScheduleSuffix(a.remaining[0]));
       else
         lines.push("كل مهام النهاردة خلصانة أصلاً — برافو عليك!");
     }else if(!a.rest){
@@ -6162,10 +7529,10 @@ function summaryText(kind,now){
     if(a.total){
       lines.push("إنجازك النهاردة: "+a.done.length+" من "+a.total+
         " مهمة ("+a.pct+"٪)");
-      a.done.forEach(function(t){ lines.push("✓ "+t.text); });
+      a.done.forEach(function(t){ lines.push("✓ "+t.text+taskScheduleSuffix(t)); });
       if(a.remaining.length){
         lines.push("اللي لسه ما خلصش:");
-        a.remaining.forEach(function(t){ lines.push("○ "+t.text); });
+        a.remaining.forEach(function(t){ lines.push("○ "+t.text+taskScheduleSuffix(t)); });
       }else{
         lines.push("خلّصت كل مهام النهاردة — يوم كامل، برافو عليك!");
       }
@@ -6194,7 +7561,8 @@ function summaryText(kind,now){
       (tm.rest?"، يوم راحتك."
         : tm.day.tasks.length
           ? "، ومهامها: "+tm.day.tasks.map(function(t){
-              return t.text; }).join(" · ")
+              return t.text+taskScheduleSuffix(t); }).join(" · ")+
+            (dayDurationText(tm.day)?" — "+dayDurationText(tm.day):"")
           : "، ولسه مفيش مهام مكتوبة لها."));
     if(tm.evs.length)
       lines.push("أحداث بكرة: "+tm.evs.map(summaryEvLine).join(" · "));
@@ -6216,8 +7584,8 @@ function dsTaskList(tasks,dIso){
     var done=isDone(dIso,t.text);
     return '<li class="'+(done?"done":"")+'"><span class="mk">'+
       (done?"✓":"○")+"</span>"+
-      (t.time?'<span class="tm">'+esc(t.time)+"</span>":"")+
-      '<span class="tx">'+esc(t.text)+"</span></li>";
+      (taskScheduleLabel(t)?'<span class="tm">'+esc(taskScheduleLabel(t))+"</span>":"")+
+      '<span class="tx">'+esc(t.text)+taskPriorityMark(t,true)+"</span></li>";
   }).join("")+"</ul>";
 }
 function renderDaySummary(){
@@ -6330,7 +7698,7 @@ function renderDaySummary(){
   $("dsBody").innerHTML=html;
   var ff=$("dsFocusFirst");
   if(ff) ff.addEventListener("click",function(){
-    openDeepFocusQuick(a.remaining[0].text);
+    openDeepFocusQuick(a.remaining[0].text,a.remaining[0].durationMin);
   });
   /* إعدادات الوقتين وحالة الجاي */
   var mt=$("dsMorningToggle"), me=$("dsMorningTime"),
@@ -6789,7 +8157,8 @@ function renderStreak(){
   $("nightSettingsBtn").addEventListener("click",goToNotifications);
   var nightFocusBtn=$("nightFocusBtn");
   if(nightFocusBtn) nightFocusBtn.addEventListener("click",function(){
-    openDeepFocusQuick(night.remaining.length?night.remaining[0].text:night.skill);
+    openDeepFocusQuick(night.remaining.length?night.remaining[0].text:night.skill,
+      night.remaining.length?night.remaining[0].durationMin:null);
   });
 
   var earnedCount=BADGE_DAYS.filter(function(b){return info.earned[b];}).length;
@@ -6842,7 +8211,13 @@ function recordCompletion(dateIso,dayIndex,skill,task){
   /* نسخة من ملاحظة المهمة ومرفقاتها بتتسجل مع الإنجاز نفسه، عشان
      تفضل ظاهرة في السجل حتى لو المهمة اتحذفت من الجدول بعد كده */
   var live=liveTaskFor(task,skill,dayIndex);
-  if(live) snapshotNoteAtt(entry,live.task);
+  if(live){
+    snapshotNoteAtt(entry,live.task);
+    /* أولوية المهمة ونجمتها بيتنقلوا لإنجازها: عاجلة = نجمتين في
+       السجل، ومهمة أو منجّمة = نجمة */
+    entry.priority=Math.max(cleanTaskPriority(live.task.priority),
+      live.task.starred?1:0);
+  }
   state.completions.push(entry);
   var after=streakInfo();
   for(var i=0;i<BADGE_DAYS.length;i++)
@@ -7145,6 +8520,154 @@ function renderCheer(){
   });
 }
 
+/* ================= نسبة إنجاز الأسبوع بشريط تقدم =================
+   النسبة بتتحسب من مهام الأسبوع نفسه: اللي اتعلّم عليه خلص من كل
+   مهام الأيام السبعة (نفس حساب كروت الأيام). والعلامة اللي على
+   الشريط هي «المفروض لحد نهاية النهاردة»: مهام الأيام اللي عدت
+   والنهاردة من إجمالي الأسبوع، عشان تعرف إنت ماشي مع خطتك ولا
+   متقدم ولا متأخر. وتحت الشريط كل يوم بشريطه بلون مهارته، ودوسة
+   على أي يوم توصّلك لكارته في صفحة الأسبوع. الكارت بيظهر في
+   الرئيسية وفي أول صفحة الأسبوع، وبيتحدث مع كل مهمة تتعلّم. */
+var WP_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>';
+var WP_SHORT_EN=["Sat","Sun","Mon","Tue","Wed","Thu","Fri"];
+function weekProgressData(){
+  var days=state.days.map(function(day,i){
+    var date=addDays(thisWeekStart,i), dIso=iso(date);
+    var done=day.tasks.filter(function(t){ return isDone(dIso,t.text); }).length;
+    return {i:i,date:date,total:day.tasks.length,done:done,
+      pct:day.tasks.length?Math.round(done/day.tasks.length*100):0,
+      skill:day.skill,rest:isRestDay(i)};
+  });
+  var total=0,done=0,due=0;
+  days.forEach(function(d){
+    total+=d.total; done+=d.done;
+    if(d.i<=todayIdx) due+=d.total;
+  });
+  return {days:days,total:total,done:done,remaining:total-done,due:due,
+    pct:total?Math.round(done/total*100):0,
+    pacePct:total?Math.round(due/total*100):0,
+    complete:total>0&&done===total};
+}
+function renderWeekProgress(){
+  var hosts=document.querySelectorAll("[data-wp-host]");
+  if(!hosts.length) return;
+  var en=state.lang==="en", d=weekProgressData();
+  var range=fmtDay(thisWeekStart)+" – "+fmtDay(addDays(thisWeekStart,6));
+  var status;
+  if(!d.total){
+    status=en
+      ? "No tasks this week yet — add tasks to your days and your progress will show here."
+      : "لسه مفيش مهام الأسبوع ده — ضيف مهام لأيامك وهيظهر تقدمك هنا على طول.";
+  }else if(d.complete){
+    status=en
+      ? "<strong>A complete week!</strong> You finished every task of the week."
+      : "<strong>أسبوع كامل!</strong> خلّصت كل مهام الأسبوع، من السبت للجمعة.";
+  }else if(d.done>d.due){
+    status=en
+      ? "You are <strong>ahead of your plan</strong> by "+(d.done-d.due)+
+        (d.done-d.due===1?" task":" tasks")+" — keep going."
+      : "إنت <strong>متقدم عن خطتك</strong> بـ"+cheerTaskWord(d.done-d.due)+" — كمّل كده.";
+  }else if(d.done===d.due){
+    status=en
+      ? "You are <strong>right on plan</strong> for today."
+      : "إنت <strong>ماشي مع خطتك</strong> بالظبط لحد النهاردة.";
+  }else{
+    status=en
+      ? "<strong>"+(d.due-d.done)+(d.due-d.done===1?" task":" tasks")+
+        "</strong> due by today to catch up with your plan."
+      : "فاضلك <strong>"+cheerTaskWord(d.due-d.done)+
+        "</strong> معادها عدى أو النهاردة عشان تلحق خطتك.";
+  }
+  var doneLine=!d.total
+    ? (en?"0% — the week is waiting for its first task":"٠٪ — الأسبوع مستني أول مهمة")
+    : en
+      ? "Done "+d.done+" of "+d.total+" tasks · "+d.remaining+" left"
+      : "خلّصت "+d.done+" من "+d.total+" مهمة · فاضل "+d.remaining;
+  var html=
+    '<div class="wp-head">'+
+      '<span class="wp-ic" aria-hidden="true">'+(d.complete?MEDAL_ICON:WP_ICON)+"</span>"+
+      "<h2>"+(en?"This week's progress":"إنجاز الأسبوع")+"</h2>"+
+      '<span class="wp-range">'+esc(range)+"</span>"+
+    "</div>"+
+    '<div class="wp-main">'+
+      '<div class="wp-pct" aria-hidden="true">'+d.pct+"%</div>"+
+      '<div class="wp-counts">'+
+        '<div class="wp-done-line">'+esc(doneLine)+"</div>"+
+        '<div class="wp-status">'+status+"</div>"+
+      "</div>"+
+    "</div>"+
+    '<div class="wp-bar-wrap">'+
+      '<div class="wp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"'+
+        ' aria-valuenow="'+d.pct+'" aria-label="'+
+        esc((en?"Week progress ":"نسبة إنجاز الأسبوع ")+d.pct+"% — "+doneLine)+'">'+
+        '<i style="width:'+d.pct+'%"></i>'+
+      "</div>"+
+      (d.total&&d.pacePct>0&&d.pacePct<100
+        ? '<span class="wp-pace" style="inset-inline-start:'+d.pacePct+'%" aria-hidden="true"></span>'
+        : "")+
+    "</div>"+
+    '<div class="wp-ticks" aria-hidden="true"><span>0%</span><span>25%</span>'+
+      "<span>50%</span><span>75%</span><span>100%</span></div>"+
+    (d.total&&d.pacePct>0&&d.pacePct<100
+      ? '<div class="wp-legend"><span class="wp-pace-key">'+
+        esc(en
+          ? "The mark is where you should be by the end of today ("+d.pacePct+"%)"
+          : "العلامة هي المفروض تكون وصلتله لحد نهاية النهاردة ("+d.pacePct+"%)")+
+        "</span></div>"
+      : "")+
+    '<div class="wp-days">'+
+    d.days.map(function(day){
+      var complete=day.total>0&&day.done===day.total;
+      var label=(en?WP_SHORT_EN[day.i]:DAY_NAMES[day.i])+" — "+day.skill+" — "+
+        (day.total
+          ? (en?day.done+" of "+day.total+" tasks, "+day.pct+"%"
+               :"خلّصت "+day.done+" من "+day.total+" مهمة، "+day.pct+"%")
+          : (en?"no tasks":"مفيش مهام"))+
+        (day.i===todayIdx?(en?" (today)":" (النهاردة)"):"");
+      return '<button class="wp-day'+(day.i===todayIdx?" is-today":"")+
+        (complete?" complete":"")+'" type="button" data-wp-day="'+day.i+
+        '" style="--dc:'+dayColor(day.i)+'" title="'+esc(label)+
+        '" aria-label="'+esc(label+(en?" — open the day card":" — روح لكارت اليوم"))+'">'+
+        '<span class="wp-dtop"><span class="dot" style="background:'+dayColor(day.i)+
+          '" aria-hidden="true"></span>'+
+          esc(en?WP_SHORT_EN[day.i]:SHORT_DAYS[day.i])+
+          (complete?" ✓":"")+
+          '<span class="wp-dpct">'+(day.total?day.pct+"%":"—")+"</span></span>"+
+        '<span class="wp-dcount" style="display:block">'+
+          esc(day.total
+            ? day.done+" / "+day.total+" "+(en?"tasks":"مهمة")
+            : (day.rest?(en?"rest day":"يوم راحة"):(en?"no tasks":"مفيش مهام")))+
+          "</span>"+
+        '<span class="wp-dbar" style="display:block" aria-hidden="true"><i style="width:'+
+          day.pct+'%"></i></span>'+
+      "</button>";
+    }).join("")+"</div>"+
+    (!d.total
+      ? '<div class="wp-actions"><button class="btn primary" type="button" data-wp-add>'+
+        (en?"Add this week's tasks":"ضيف مهام الأسبوع")+"</button></div>"
+      : "");
+  hosts.forEach(function(host){
+    host.classList.toggle("wp-card-complete",d.complete);
+    host.innerHTML=html;
+    host.querySelectorAll("[data-wp-day]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        switchTab("week");
+        var card=$("day-"+btn.dataset.wpDay);
+        if(!card) return;
+        var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        requestAnimationFrame(function(){
+          card.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
+          card.classList.remove("just-moved");
+          void card.offsetWidth;
+          card.classList.add("just-moved");
+        });
+      });
+    });
+    var add=host.querySelector("[data-wp-add]");
+    if(add) add.addEventListener("click",function(){ switchTab("week"); });
+  });
+}
+
 /* ================= Week =================
    كل يوم بلون مهارته في كارته، وفوق الكروت سلسلة الأسبوع بتربط
    الأيام السبعة بحلقات ملوّنة، وكل كارت عليه شارة إنجاز يومه. */
@@ -7153,7 +8676,7 @@ var multiAddDay=-1;
    على مهمة مثلًا) بيانات كل بطاقة ترجع زي ما هي وما تضيعش */
 var multiAddDrafts=null, multiAddFocus=false;
 /* بطاقة مهمة واحدة في نموذج «+ إضافة مهام»: كل بطاقة بياناتها لحالها
-   (الاسم والملاحظة والوقت والتنبيه) وبتتحفظ مع مهمتها هي بس */
+   (الاسم والملاحظة والوقت والمدة والتنبيه) وبتتحفظ مع مهمتها هي بس */
 function multiAddCardHtml(n){
   return '<div class="ma-card">'+
     '<div class="ma-head"><span class="ma-num">بطاقة مهمة '+n+'</span>'+
@@ -7165,13 +8688,22 @@ function multiAddCardHtml(n){
     '<div class="ma-grid">'+
       '<label class="ma-field">وقت المهمة (اختياري)'+
         '<input class="ma-time" type="time"></label>'+
+      '<label class="ma-field">مدة المهمة (اختياري)'+
+        '<select class="ma-duration">'+durationOptionsHtml(null)+'</select></label>'+
+      '<label class="ma-field ma-duration-custom" hidden>مدة المهمة بالدقايق'+
+        '<input class="ma-duration-min" type="number" min="1" max="1440" step="1" '+
+        'inputmode="numeric" placeholder="مثال: 40"></label>'+
       '<label class="ma-field">نبّهني قبلها بـ'+
         '<select class="ma-remind">'+remindOptionsHtml(null,true)+'</select></label>'+
+      '<label class="ma-field">أولوية المهمة'+
+        '<select class="ma-priority">'+priorityOptionsHtml(0)+'</select></label>'+
       '<label class="ma-field ma-custom" hidden>عدد الدقايق قبل المهمة'+
         '<input class="ma-custom-min" type="number" min="0" max="10080" step="1" '+
         'inputmode="numeric" placeholder="مثال: 45"></label>'+
     '</div>'+
-    '<label class="ma-repeat"><input type="checkbox" class="ma-repeat-check">'+
+    '<label class="ma-repeat"><input type="checkbox" class="ma-star-check" aria-label="مهمة مفضلة بالنجمة">'+
+      '<span>مهمة مفضلة بالنجمة ★</span></label>'+
+    '<label class="ma-repeat"><input type="checkbox" class="ma-repeat-check" aria-label="تتكرر كل أسبوع وتتولد لوحدها">'+
       '<span>تتكرر كل أسبوع وتتولد لوحدها</span></label>'+
     '<label class="ma-field ma-until" hidden>آخر تاريخ للتكرار (اختياري — سيبه فاضي لو على طول)'+
       '<input class="ma-until-date" type="date"></label>'+
@@ -7294,7 +8826,11 @@ function renderWeek(){
         return {text:card.querySelector(".ma-text").value,
           note:card.querySelector(".ma-note").value,
           time:card.querySelector(".ma-time").value,
+          duration:card.querySelector(".ma-duration").value,
+          durationCustom:card.querySelector(".ma-duration-min").value,
           remind:card.querySelector(".ma-remind").value,
+          priority:card.querySelector(".ma-priority").value,
+          starred:card.querySelector(".ma-star-check").checked,
           custom:card.querySelector(".ma-custom-min").value,
           repeat:card.querySelector(".ma-repeat-check").checked,
           until:card.querySelector(".ma-until-date").value};
@@ -7303,21 +8839,28 @@ function renderWeek(){
     multiAddDrafts=null;
   }
   renderWeekChain(streakInfo());
+  renderWeekGoal();
+  renderPriorityCard();
   renderRecurring();
+  renderCopyWeek();
   $("weekGrid").innerHTML = state.days.map(function(day,i){
     var date = addDays(thisWeekStart,i), dateIso = iso(date);
     var doneCount = day.tasks.filter(function(t){ return isDone(dateIso,t.text); }).length;
     var pct = day.tasks.length ? Math.round(doneCount/day.tasks.length*100) : 0;
     var tasks = day.tasks.length ? '<ul class="tasks">'+day.tasks.map(function(t){
         var done=isDone(dateIso,t.text);
-        return '<li class="task'+(done?" done":"")+'" data-task-row data-day="'+i+'" data-task="'+esc(t.id)+'">'+
+        var wp=cleanTaskPriority(t.priority);
+        return '<li class="task'+(done?" done":"")+(wp?" prio-"+wp:"")+(t.starred?" starred":"")+
+          '" data-task-row data-day="'+i+'" data-task="'+esc(t.id)+'">'+
           dragHandleHtml(i,t)+
           '<label><input type="checkbox" data-act="toggle" data-day="'+i+'" data-task="'+esc(t.id)+'"'+(done?" checked":"")+"></label>"+
           '<button class="ttext" type="button" data-task-detail data-day="'+i+'" data-task="'+esc(t.id)+
           '" data-date="'+dateIso+'" title="افتح ملاحظة ومرفقات المهمة">'+esc(t.text)+
+          taskPriorityMark(t,false)+
           (t.note?'<span class="task-note-mark">فيه ملاحظة</span>':"")+
           ((t.attachments&&t.attachments.length)?'<span class="task-note-mark">مرفقات: '+t.attachments.length+"</span>":"")+
           taskRepeatMark(t)+taskRemindMark(t)+"</button>"+
+          taskStarBtn(i,t)+
           (done?"":taskFocusBtn(i,t))+
           '<button class="del" data-act="del-task" data-day="'+i+'" data-task="'+esc(t.id)+'" aria-label="احذف المهمة">✕</button></li>';
       }).join("")+"</ul>"
@@ -7368,7 +8911,7 @@ function renderWeek(){
         '" aria-expanded="'+(multiAddDay===i?"true":"false")+'">+ إضافة مهام</button>'+
       (multiAddDay===i
         ? '<form class="multi-add" data-multiadd="'+i+'">'+
-          '<p class="hint">ضيف أكتر من مهمة ليوم '+DAY_NAMES[i]+' مرة واحدة — كل مهمة في بطاقة لوحدها ببياناتها: اسمها وملاحظتها ووقتها وتنبيهها، وعلّم على «تتكرر كل أسبوع» لو عايزها تتولد لوحدها كل أسبوع. ودوس «+ مهمة تانية» لو عايز تزود بطاقة.</p>'+
+          '<p class="hint">ضيف أكتر من مهمة ليوم '+DAY_NAMES[i]+' مرة واحدة — كل مهمة في بطاقة لوحدها ببياناتها: اسمها وملاحظتها ووقتها ومدتها وتنبيهها وأولويتها ونجمتها، وعلّم على «تتكرر كل أسبوع» لو عايزها تتولد لوحدها كل أسبوع. الوقت والمدة بيظهروا على المهمة في التقويم وفي التنبيهات. ودوس «+ مهمة تانية» لو عايز تزود بطاقة.</p>'+
           '<div class="ma-list">'+maCards+'</div>'+
           '<button class="ma-add-one" type="button" data-ma-add>+ مهمة تانية</button>'+
           '<p class="hint">البطاقة الفاضية بتتسيب زي ما هي. والمرفقات تقدر تضيفها بعد الحفظ بدوسة على المهمة نفسها.</p>'+
@@ -7412,9 +8955,16 @@ function renderWeek(){
         card.querySelector(".ma-text").value=d.text||"";
         card.querySelector(".ma-note").value=d.note||"";
         card.querySelector(".ma-time").value=d.time||"";
+        var durSel=card.querySelector(".ma-duration");
+        durSel.value=d.duration||"-1";
+        if(durSel.selectedIndex<0) durSel.value="-1";
+        card.querySelector(".ma-duration-min").value=d.durationCustom||"";
+        card.querySelector(".ma-duration-custom").hidden=durSel.value!=="custom";
         var sel=card.querySelector(".ma-remind");
         sel.value=d.remind||"-1";
         if(sel.selectedIndex<0) sel.value="-1";
+        card.querySelector(".ma-priority").value=String(cleanTaskPriority(d.priority));
+        card.querySelector(".ma-star-check").checked=!!d.starred;
         card.querySelector(".ma-custom-min").value=d.custom||"";
         card.querySelector(".ma-custom").hidden=sel.value!=="custom";
         card.querySelector(".ma-repeat-check").checked=!!d.repeat;
@@ -7446,6 +8996,14 @@ function renderWeek(){
         rcard.querySelector(".ma-until").hidden=!repCheck.checked;
         return;
       }
+      var durSel=e.target.closest(".ma-duration");
+      if(durSel){
+        var dcard=durSel.closest(".ma-card");
+        var dcustom=dcard.querySelector(".ma-duration-custom");
+        dcustom.hidden=durSel.value!=="custom";
+        if(!dcustom.hidden) dcard.querySelector(".ma-duration-min").focus({preventScroll:true});
+        return;
+      }
       var sel=e.target.closest(".ma-remind"); if(!sel) return;
       var card=sel.closest(".ma-card");
       var custom=card.querySelector(".ma-custom");
@@ -7468,16 +9026,27 @@ function renderWeek(){
         var note=card.querySelector(".ma-note").value.trim();
         var timeEl=card.querySelector(".ma-time");
         var time=/^\d{2}:\d{2}$/.test(timeEl.value)?timeEl.value:"";
+        var duration=readDurationControl(card.querySelector(".ma-duration"),
+          card.querySelector(".ma-duration-min"));
         var sel=card.querySelector(".ma-remind");
         var customEl=card.querySelector(".ma-custom-min");
         var remind=readRemindControl(sel,customEl);
+        var prioVal=cleanTaskPriority(card.querySelector(".ma-priority").value);
+        var starredOn=card.querySelector(".ma-star-check").checked;
         var repeatOn=card.querySelector(".ma-repeat-check").checked;
         var repeatUntil=repeatOn?card.querySelector(".ma-until-date").value:"";
-        var hasData=!!(text||note||time||sel.value==="custom"||repeatOn||
+        var hasData=!!(text||note||time||sel.value==="custom"||repeatOn||prioVal||starredOn||
+          card.querySelector(".ma-duration").value==="custom"||
+          (duration.ok&&duration.value!==null)||
           (remind.ok&&remind.value!==null));
         if(!hasData) continue; /* بطاقة فاضية: تتسيب */
         if(!text){
           flag(card,textEl,"اكتب اسم المهمة دي الأول — بياناتها مكتوبة من غير اسم");
+          return;
+        }
+        if(!duration.ok){
+          flag(card,card.querySelector(".ma-duration-min"),
+            "اكتب مدة المهمة دي بالدقايق (من 1 لحد 1440، يعني لحد يوم كامل)");
           return;
         }
         if(!remind.ok){
@@ -7495,6 +9064,8 @@ function renderWeek(){
         }
         seen[text]=true;
         drafts.push({id:nid(),text:text,note:note,time:time,
+          durationMin:duration.value,
+          priority:prioVal,starred:starredOn,
           remindBefore:remind.value,repeat:repeatOn,until:repeatUntil});
       }
       if(!drafts.length){
@@ -7567,7 +9138,7 @@ function addLink(dayIdx,name,url){
 }
 function addTask(dayIdx,text){
   if(state.days[dayIdx].tasks.some(function(t){return t.text===text;})){ toast("المهمة دي موجودة أصلاً"); return false; }
-  state.days[dayIdx].tasks.push({id:nid(),text:text});
+  state.days[dayIdx].tasks.push({id:nid(),text:text,priority:0,starred:false});
   renderAll();
   return true;
 }
@@ -7583,7 +9154,7 @@ $("weekGrid").addEventListener("click",function(e){
     renderWeek();
   }else if(btn.dataset.act==="focus-task"){
     var ftask=state.days[day].tasks.find(function(t){return t.id===btn.dataset.task;});
-    if(ftask) openDeepFocusQuick(ftask.text);
+    if(ftask) openDeepFocusQuick(ftask.text,ftask.durationMin);
   }else if(btn.dataset.act==="del-task"){
     var delTask=state.days[day].tasks.find(function(t){return t.id===btn.dataset.task;});
     var delRule=delTask?ruleForTask(delTask):null;
@@ -7633,8 +9204,14 @@ function openTaskDetail(day,id,dateIso){
   var date=parseIso(dateIso);
   $("tdMeta").textContent="يوم "+DAY_NAMES[day]+" · "+fmtDay(date)+" · مهارة: "+state.days[day].skill;
   $("tdText").value=task.text;
+  $("tdPriority").innerHTML=priorityOptionsHtml(task.priority);
+  $("tdStarred").checked=!!task.starred;
+  updateTdPrioPreview();
   $("tdNote").value=task.note||"";
   $("tdTime").value=/^\d{2}:\d{2}$/.test(task.time||"")?task.time:"";
+  $("tdDuration").innerHTML=durationOptionsHtml(task.durationMin);
+  $("tdDurationCustom").value="";
+  $("tdDurationCustomField").hidden=true;
   $("tdRemind").innerHTML=remindOptionsHtml(task.remindBefore,true);
   $("tdRemindCustom").value="";
   $("tdRemindCustomField").hidden=true;
@@ -7652,16 +9229,41 @@ function openTaskDetail(day,id,dateIso){
   if(state.lang==="en") translateNode($("taskDetail"));
   setTimeout(function(){ $("tdText").focus({preventScroll:true}); },60);
 }
+function updateTdPrioPreview(){
+  var el=$("tdPrioPreview"); if(!el) return;
+  var p=cleanTaskPriority($("tdPriority").value), st=$("tdStarred").checked;
+  el.textContent=
+    p===2?"عاجلة: هتظهر فوق في «أولويات ونجوم الأسبوع» بشارة حمرا، ووضع التركيز السريع هيبدأ بيها.":
+    p===1?"مهمة: هتظهر في «أولويات ونجوم الأسبوع» بشارة صفرا قبل المهام العادية.":
+    st?"أولوية عادية بس منجّمة: هتظهر في المفضلة بالنجمة وتتقدّم على العادية اللي من غير نجمة.":
+    "أولوية عادية ومن غير نجمة. خلّيها مهمة أو عاجلة، أو علّمها بالنجمة، عشان تبرز وتتقدّم في ترتيبك."+
+    (st?" وهي منجّمة كمفضلة.":"");
+}
+["tdPriority","tdStarred"].forEach(function(id){
+  $(id).addEventListener("input",updateTdPrioPreview);
+  $(id).addEventListener("change",updateTdPrioPreview);
+});
 function updateTdRemindPreview(){
   var el=$("tdRemindPreview"); if(!el||!detailRef) return;
   $("tdRemindCustomField").hidden=$("tdRemind").value!=="custom";
+  $("tdDurationCustomField").hidden=$("tdDuration").value!=="custom";
+  var durRead=readDurationControl($("tdDuration"),$("tdDurationCustom"));
+  if(!durRead.ok){
+    el.textContent="اكتب مدة المهمة بالدقايق (من 1 لحد 1440 دقيقة، يعني لحد يوم كامل).";
+    return;
+  }
+  var schedLabel=taskScheduleLabel({time:$("tdTime").value,
+    durationMin:durRead.value});
+  var schedText=schedLabel
+    ? "وقت ومدة المهمة: "+schedLabel+" — هيظهروا على المهمة في التقويم وفي التنبيهات. "
+    : "";
   var read=readRemindControl($("tdRemind"),$("tdRemindCustom"));
   if(!read.ok){
-    el.textContent="اكتب عدد الدقايق قبل المهمة (من 0 لحد 10080 دقيقة، يعني لحد أسبوع).";
+    el.textContent=schedText+"اكتب عدد الدقايق قبل المهمة (من 0 لحد 10080 دقيقة، يعني لحد أسبوع).";
     return;
   }
   if(read.value===null){
-    el.textContent="من غير تنبيه قبل المهمة دي — اختار وقت من القائمة لو عايز تنبيه قبلها.";
+    el.textContent=schedText+"من غير تنبيه قبل المهمة دي — اختار وقت من القائمة لو عايز تنبيه قبلها.";
     return;
   }
   var timeVal=$("tdTime").value;
@@ -7669,14 +9271,14 @@ function updateTdRemindPreview(){
   var now=new Date(), guard=0;
   while(anchor<=now&&guard++<60) anchor=addDays(anchor,7);
   var due=new Date(anchor.getTime()-read.value*60000);
-  el.textContent="هيرن التنبيه يوم "+DAY_NAMES[dayIndexOf(due)]+" "+fmtDay(due)+
+  el.textContent=schedText+"هيرن التنبيه يوم "+DAY_NAMES[dayIndexOf(due)]+" "+fmtDay(due)+
     " الساعة "+hhmmOf(due)+" — "+leadLabel(read.value)+
     " (وقت المهمة "+hhmmOf(anchor)+")"+
     (timeVal?"":"، ووقت المهمة مش متحدد فالتنبيه بيتحسب من وقت تنبيهك اليومي "+(state.notifyTime||"09:00"))+
     (due<now?". وقت التنبيه للمهمة الجاية عدّى، فهيرن على طول بعد الحفظ":"")+
     (notifyEnabled()?".":". فعّل التنبيهات من صفحة التنبيهات عشان يرن زي المنبه.");
 }
-["tdTime","tdRemind","tdRemindCustom"].forEach(function(id){
+["tdTime","tdDuration","tdDurationCustom","tdRemind","tdRemindCustom"].forEach(function(id){
   $(id).addEventListener("input",updateTdRemindPreview);
   $(id).addEventListener("change",updateTdRemindPreview);
 });
@@ -7702,7 +9304,7 @@ function updateTdRepeatPreview(){
   el.textContent=(until&&until<iso(nextOcc)
     ? "دي آخر نسخة — التكرار بيخلص بعد الأسبوع ده."
     : "النسخة الجاية هتتولد لوحدها يوم "+DAY_NAMES[day]+" "+fmtDay(nextOcc)+
-      " بنفس الملاحظة والوقت والتنبيه والمرفقات.")+
+      " بنفس الملاحظة والوقت والمدة والتنبيه والمرفقات.")+
     (until?" وآخر نسخة قبل "+fmtDay(parseIso(until))+".":" ومن غير تاريخ نهاية.");
 }
 ["tdRepeat","tdRepeatUntil"].forEach(function(id){
@@ -7735,6 +9337,11 @@ function saveTaskDetail(close){
       if(c.date===dateIso&&c.task===task.text) c.task=text;
     });
   }
+  var durationRead=readDurationControl($("tdDuration"),$("tdDurationCustom"));
+  if(!durationRead.ok){
+    toast("اكتب مدة المهمة بالدقايق (من 1 لحد 1440)");
+    $("tdDurationCustom").focus(); return false;
+  }
   var remindRead=readRemindControl($("tdRemind"),$("tdRemindCustom"));
   if(!remindRead.ok){
     toast("اكتب عدد الدقايق قبل المهمة (من 0 لحد 10080)");
@@ -7747,8 +9354,11 @@ function saveTaskDetail(close){
     $("tdRepeatUntil").focus(); return false;
   }
   task.text=text;
+  task.priority=cleanTaskPriority($("tdPriority").value);
+  task.starred=$("tdStarred").checked;
   task.note=$("tdNote").value.trim();
   task.time=/^\d{2}:\d{2}$/.test($("tdTime").value)?$("tdTime").value:"";
+  task.durationMin=durationRead.value;
   task.remindBefore=remindRead.value;
   task.attachments=cloneAttachments(tdDraftAttachments);
   var hadRule=!!ruleForTask(task);
@@ -7777,8 +9387,11 @@ function saveTaskDetail(close){
       :hadRule
         ?"اتحفظت تفاصيل المهمة — ووقف تكرارها الأسبوعي"
         :task.remindBefore!==null&&task.remindBefore!==undefined
-          ?"اتحفظت تفاصيل المهمة — التنبيه "+leadLabel(task.remindBefore)
-          :"اتحفظت تفاصيل المهمة");
+          ?"اتحفظت تفاصيل المهمة — التنبيه "+leadLabel(task.remindBefore)+
+            (taskScheduleLabel(task)?" · "+taskScheduleLabel(task):"")
+          :taskScheduleLabel(task)
+            ?"اتحفظت تفاصيل المهمة — "+taskScheduleLabel(task)
+            :"اتحفظت تفاصيل المهمة");
   if(task.remindBefore!==null&&task.remindBefore!==undefined)
     setTimeout(fireDueReminders,400);
   return true;
@@ -7813,9 +9426,9 @@ $("tdDelete").addEventListener("click",function(){
 $("tdFocus").addEventListener("click",function(){
   if(!saveTaskDetail(false)) return;
   var task=detailTask(); if(!task) return;
-  var text=task.text;
+  var text=task.text, dur=task.durationMin;
   closeTaskDetail();
-  openDeepFocusQuick(text);
+  openDeepFocusQuick(text,dur);
 });
 
 /* ================= History ================= */
@@ -8233,7 +9846,7 @@ function repeatCompletedTask(text,skill,dayIndex,mode){
     gotoTaskInWeek(target,text);
     return;
   }
-  /* المهمة بترجع بملاحظتها ومرفقاتها زي ما هي ظاهرة في السجل */
+  /* المهمة بترجع بملاحظتها ومرفقاتها ووقتها ومدتها زي ما هي في السجل */
   var restored={id:nid(),text:text};
   var latest=null;
   state.completions.forEach(function(c){
@@ -8241,6 +9854,9 @@ function repeatCompletedTask(text,skill,dayIndex,mode){
   });
   if(latest){
     var na=completionNoteAtt(latest);
+    if(latest.time) restored.time=latest.time;
+    if(cleanDuration(latest.durationMin)!==null)
+      restored.durationMin=cleanDuration(latest.durationMin);
     if(na.note) restored.note=na.note;
     if(na.attachments.length)
       restored.attachments=cloneAttachments(na.attachments)
@@ -8287,6 +9903,10 @@ function liveTaskFor(text,skill,dayIndex){
 function snapshotNoteAtt(c,task){
   c.note=String(task.note||"").trim();
   c.attachments=cloneAttachments(task.attachments);
+  /* وقت المهمة ومدتها بيتحفظوا مع إنجازها، عشان لو رجعتها لجدولك
+     ترجع بوقتها ومدتها زي ما كانت */
+  c.time=taskTimeStr(task);
+  c.durationMin=cleanDuration(task.durationMin);
 }
 function completionNoteAtt(c){
   var live=liveTaskFor(c.task,c.skill,c.dayIndex);
@@ -9777,8 +11397,23 @@ function renderHistoryLog(){
           shadeColor(skillColor(c.skill,c.dayIndex),.85))+
         histOrganizeHtml(x)+"</li>";
     }).join("");
-    return '<div class="week-group"><h3>أسبوع '+esc(fmtDay(start))+" – "+esc(fmtDay(end))+
-      " ("+groups[wk].length+' مهمة)</h3><ul class="log">'+items+"</ul></div>";
+    /* زر نسخ الأسبوع كله بضغطة على رأس كل أسبوع فات — بيحسب
+       الجديد من سجل الأسبوع كله، مش من نتيجة البحث والفلترة */
+    var copyBtn="";
+    if(wk<iso(thisWeekStart)){
+      var plan=copyWeekPlan(wk);
+      var freshN=plan.filter(function(it){ return !it.exists; }).length;
+      copyBtn=freshN
+        ? '<button class="btn small primary" type="button" data-copy-week="'+wk+
+          '" aria-label="انسخ مهام أسبوع '+esc(fmtDay(start))+
+          ' للأسبوع الحالي">'+CW_ICON+"انسخ الأسبوع ده ("+freshN+" جديدة)</button>"
+        : '<button class="btn small" type="button" disabled>'+CW_ICON+
+          "مهام الأسبوع ده موجودة أصلاً</button>";
+    }
+    return '<div class="week-group"><div class="week-group-head"><h3>أسبوع '+
+      esc(fmtDay(start))+" – "+esc(fmtDay(end))+
+      " ("+groups[wk].length+' مهمة)</h3>'+copyBtn+
+      '</div><ul class="log">'+items+"</ul></div>";
   }).join("");
 }
 
@@ -10597,7 +12232,8 @@ function dayNoteAtt(day){
 }
 function taskNaMarks(t){
   var n=taskAtts(t).length;
-  return ((t.note&&String(t.note).trim())
+  return taskPriorityMark(t,true)+
+    ((t.note&&String(t.note).trim())
       ? '<span class="na-mark">'+NOTE_ICON+"فيه ملاحظة</span>" : "")+
     (n?'<span class="na-mark">'+CLIP_ICON+"مرفقات: "+n+"</span>":"")+
     taskRepeatMark(t)+taskRemindMark(t);
@@ -10631,8 +12267,22 @@ function calMarks(dIso,idx){
   var hasBeforeRemind=dayEvs.some(function(ev){return cleanRemind(ev.remindBefore)!==null;})||
     (idx!==undefined&&state.days[idx].tasks.some(function(t){
       return cleanRemind(t.remindBefore)!==null;}));
+  /* وقت ومدة مهام اليوم في الخلية الشهرية: إجمالي المدد، أو أول وقت
+     مهمة لو مفيش مدد مكتوبة */
+  var schedMark="";
+  if(idx!==undefined){
+    var dayTotal=dayTasksDuration(state.days[idx]);
+    var firstTime=state.days[idx].tasks.map(taskTimeStr).filter(Boolean).sort()[0];
+    if(dayTotal)
+      schedMark='<span class="na-mark remind-mark" aria-hidden="true">'+
+        CLOCK_ICON+esc(durationLabel(dayTotal))+"</span>";
+    else if(firstTime)
+      schedMark='<span class="na-mark remind-mark" aria-hidden="true">'+
+        CLOCK_ICON+esc(firstTime)+"</span>";
+  }
   return (hasRem?'<i class="mark rem"></i>':"")+
-    (hasBeforeRemind?'<span class="na-mark remind-mark" aria-hidden="true">'+BELL_ICON+"</span>":"")+dots+
+    (hasBeforeRemind?'<span class="na-mark remind-mark" aria-hidden="true">'+BELL_ICON+"</span>":"")+
+    schedMark+dots+
     (hasImportant?'<span class="ev-star" aria-hidden="true">★</span>':"")+
     (idx!==undefined?dayNaMarks(dayNoteAtt(state.days[idx])):"");
 }
@@ -11004,6 +12654,9 @@ function renderCalMonth(){
       '" aria-label="'+esc(fmtFull(d))+" — "+esc(state.days[idx].skill)+
         esc(dayBadgeLabel(ach,run))+
         esc(dayNaLabel(dayNoteAtt(state.days[idx])))+
+        (state.days[idx].tasks.length?esc(" — مهام: "+
+          state.days[idx].tasks.map(function(t){
+            return t.text+taskScheduleSuffix(t);}).join("، ")):"")+
         (cellEvs.length?esc(" — أحداث: "+cellEvs.map(function(ev){
           return (ev.time?ev.time+" ":"")+ev.title+" ("+evCat(ev).label+")";}).join("، ")):"")+'">'+
       '<span class="cal-bar"></span>'+dayBadgeHtml(ach)+
@@ -11029,7 +12682,8 @@ function renderCalWeek(){
           dragHandleHtml(i,t)+
           '<button class="wt" type="button" data-task-detail data-day="'+i+
           '" data-task="'+esc(t.id)+'" data-date="'+dIso+
-          '" title="افتح ملاحظة ومرفقات المهمة">'+esc(t.text)+taskNaMarks(t)+"</button></li>";
+          '" title="افتح ملاحظة ومرفقات المهمة">'+esc(t.text)+taskNaMarks(t)+"</button>"+
+          taskStarBtn(i,t)+"</li>";
       }).join("")+"</ul>":"";
     html+='<article class="cal-wday'+(dIso===iso(today)?" today":"")+
       (dIso===selectedIso?" selected":"")+'" data-date="'+dIso+'" data-open-day="1"'+
@@ -11048,6 +12702,7 @@ function renderCalWeek(){
         (day.tasks.length
           ? "أنجزت "+doneCount+" من "+day.tasks.length+" مهمة"
           : "مفيش مهام مكتوبة لليوم ده")+
+        (dayDurationText(day)?"<br>"+esc(dayDurationText(day)):"")+
         ((na.notes||na.atts)?"<br>"+esc(dayNaCounts(na)):"")+
         (remCount?"<br>تنبيهات: "+remCount:"")+
         (weekEvs.length?"<br>أحداث: "+weekEvs.length+' <span class="ev-dots" aria-hidden="true">'+
@@ -11117,6 +12772,7 @@ function renderCalDay(){
           '<div class="cal-dtask-main">'+
           '<button class="ttext" type="button"'+detailAttrs+">"+esc(t.text)+
           taskNaMarks(t)+"</button>"+noteHtml+attsHtml+"</div>"+
+          taskStarBtn(idx,t)+
           (done?"":taskFocusBtn(idx,t))+"</div>";
       }).join("")
     : '<p class="empty">مفيش مهام مكتوبة لليوم ده — ضيف مهامه من تبويب الأسبوع.</p>';
@@ -11131,6 +12787,7 @@ function renderCalDay(){
     '<div class="cal-dbody">'+
       '<p class="cal-dmeta">'+
         (day.tasks.length?"أنجزت "+doneCount+" من "+day.tasks.length+" مهمة في اليوم ده":"")+
+        (dayDurationText(day)?(day.tasks.length?" · ":"")+esc(dayDurationText(day)):"")+
         (remCount?(day.tasks.length?" · ":"")+"تنبيهات اليوم: "+remCount+" (تحت)":"")+
         (dayEvs.length?((day.tasks.length||remCount)?" · ":"")+"أحداث اليوم: "+dayEvs.length:"")+
       "</p>"+evRows+naBox+tasks+"</div></div>";
@@ -11154,15 +12811,19 @@ function shareDayLines(d,opts,compact){
   var lines=[];
   if(compact){
     lines.push(DAY_NAMES[idx]+" "+fmtDay(d)+" — "+day.skill+
-      (day.tasks.length?" (أنجزت "+doneCount+" من "+day.tasks.length+")":""));
+      (day.tasks.length?" (أنجزت "+doneCount+" من "+day.tasks.length+")":"")+
+      (dayDurationText(day)?" — "+dayDurationText(day):""));
   }else{
     lines.push("المهارة: "+day.skill);
     if(day.tasks.length) lines.push("أنجزت "+doneCount+" من "+day.tasks.length+" مهمة");
+    if(dayDurationText(day)) lines.push(dayDurationText(day));
   }
   if(day.tasks.length){
     if(!compact) lines.push("المهام:");
     day.tasks.forEach(function(t){
-      lines.push((isDone(dIso,t.text)?"✓ ":"○ ")+t.text);
+      var pp=cleanTaskPriority(t.priority);
+      lines.push((isDone(dIso,t.text)?"✓ ":"○ ")+(t.starred?"★ ":"")+
+        (pp?"["+taskPriorityLabel(pp)+"] ":"")+t.text+taskScheduleSuffix(t));
     });
   }else{
     lines.push(compact?"لسه مفيش مهام مكتوبة لليوم ده.":"لسه مفيش مهام مكتوبة لليوم ده.");
@@ -11323,7 +12984,7 @@ function renderCalendar(){
       btn.addEventListener("click",function(){
         var idx=dayIndexOf(parseIso(selectedIso));
         var task=state.days[idx].tasks.find(function(t){return t.id===btn.dataset.task;});
-        if(task) openDeepFocusQuick(task.text);
+        if(task) openDeepFocusQuick(task.text,task.durationMin);
       });
     });
   }else{
@@ -11345,6 +13006,7 @@ function renderCalendar(){
       if(e.target.closest&&e.target.closest("[data-drag-handle]")) return;
       /* الدوس على مهمة بيفتح ملاحظتها ومرفقاتها، مش بيفتح اليوم */
       if(e.target.closest&&e.target.closest("[data-task-detail]")) return;
+      if(e.target.closest&&e.target.closest("[data-task-star]")) return;
       selectedIso=cell.dataset.date;
       evDateDirty=false; pendingEvDelete=null;
       var d=parseIso(selectedIso);
@@ -11698,7 +13360,13 @@ $("remForm").addEventListener("submit",function(e){
 function notifyBody(){
   var day=state.days[todayIdx];
   var lines=["النهاردة يوم "+DAY_NAMES[todayIdx]+": "+day.skill];
-  if(day.tasks.length) lines.push("مهامك: "+day.tasks.map(function(t){return t.text;}).join(" · "));
+  if(day.tasks.length){
+    lines.push("مهامك:");
+    day.tasks.forEach(function(t){
+      lines.push((isDone(iso(today),t.text)?"✓ ":"○ ")+t.text+taskScheduleSuffix(t));
+    });
+    if(dayDurationText(day)) lines.push(dayDurationText(day));
+  }
   var rems=todayReminders();
   if(rems.length) lines.push("تنبيهات: "+remSorted(rems).map(remLabel).join(" · "));
   var evs=eventsOn(iso(today));
@@ -13067,7 +14735,7 @@ document.addEventListener("visibilitychange",function(){
      {"v":1,"tz":"Africa/Cairo","name":"...","nt":"09:00",
       "on":{"daily":1,"morning":1,"evening":1,"night":1,"lead":1,"habit":1},
       "mt":"08:00","et":"20:00","gt":"21:00",
-      "days":[[مهارة السبت,[[نص المهمة,"HH:MM"|"",دقايق قبلها|-1],...]], ... لحد الجمعة],
+      "days":[[مهارة السبت,[[نص المهمة,"HH:MM"|"",دقايق قبلها|-1,مدة المهمة بالدقايق|0],...]], ... لحد الجمعة],
       "ev":[[العنوان,"YYYY-MM-DD","HH:MM"|"","none|weekly|monthly",
              "YYYY-MM-DD"|"",دقايق قبلها|-1,[تواريخ مستثناة]],...],
       "rem":[["YYYY-MM-DD",نص التنبيه,"HH:MM"|""],...],
@@ -13081,6 +14749,11 @@ document.addEventListener("visibilitychange",function(){
      إنجاز اليوم لحظتها.
    - lead: قبل كل مهمة/حدث بالدقايق المحددة (اللي مالوش وقت بيتحسب
      من nt)، وتنبيهات الأيام rem في وقتها لو محدد وإلا الساعة nt في يومها.
+   - وقت ومدة كل مهمة (العنصر الرابع في المهمة = مدتها بالدقايق،
+     0 = من غير مدة) بيظهروا في رسايل البوت: daily والملخصين بيكتبوا
+     جنب كل مهمة «(17:00–18:30 · ساعة ونص)» وإجمالي وقت مهام اليوم،
+     وlead بيكتب نفس الوقت والمدة ووقت النهاية في تنبيهه قبل المهمة.
+     (البوت القديم اللي ما يعرفش العنصر الرابع يتجاهله.)
    - habit: كل عادة في hab تتبعت كل «كل كام دقيقة» بداية من وقت
      البداية لحد وقت النهاية شاملًا كل يوم (ولو النهاية قبل البداية
      الفترة بتعدي نص الليل)، بمفتاح: habit+التاريخ+الوقت+الاسم.
@@ -13108,7 +14781,8 @@ function botNotifyUpcoming(limit){
     if(botNotifyPrefs.daily)
       out.push({at:botNotifyAt(d,state.notifyTime),
         what:"مهارة يوم "+DAY_NAMES[idx]+": "+day.skill+
-          (day.tasks.length?" — "+day.tasks.length+" مهمة":"")});
+          (day.tasks.length?" — "+day.tasks.length+" مهمة":"")+
+          (dayDurationText(day)?" · "+dayDurationText(day):"")});
     if(botNotifyPrefs.morning&&summaryEnabled("morning"))
       out.push({at:botNotifyAt(d,summaryTimeStr("morning")),
         what:"الملخص الصباحي — "+day.skill});
@@ -13123,7 +14797,8 @@ function botNotifyUpcoming(limit){
         var lead=cleanRemind(t.remindBefore);
         if(lead===null||isDone(dIso,t.text)) return;
         out.push({at:new Date(remindAnchor(dIso,t.time).getTime()-lead*60000),
-          what:"تنبيه قبل مهمة: "+t.text+" ("+leadLabel(lead)+")"});
+          what:"تنبيه قبل مهمة: "+t.text+taskScheduleSuffix(t)+
+            " ("+leadLabel(lead)+")"});
       });
       eventsOn(dIso).forEach(function(ev){
         var lead=cleanRemind(ev.remindBefore);
@@ -13212,7 +14887,8 @@ function botNotifyMessage(){
         var lead=cleanRemind(t.remindBefore);
         return [botTrim(t.text,120),
           /^\d{2}:\d{2}$/.test(t.time||"")?t.time:"",
-          lead===null?-1:lead];
+          lead===null?-1:lead,
+          cleanDuration(t.durationMin)||0];
       })];
     }),
     ev:(state.events||[]).filter(function(ev){
@@ -13344,7 +15020,8 @@ function dueReminders(now){
       var until=lead===0?new Date(anchor.getTime()+30*60000):anchor;
       if(due<=now&&now<until)
         out.push({kind:"task",id:t.id,dateIso:dIso,title:t.text,lead:lead,
-          anchor:anchor,due:due,time:t.time||"",skill:state.days[idx].skill,dayIdx:idx});
+          anchor:anchor,due:due,time:t.time||"",durationMin:cleanDuration(t.durationMin),
+          skill:state.days[idx].skill,dayIdx:idx});
     });
     eventsOn(dIso).forEach(function(ev){
       var lead=cleanRemind(ev.remindBefore);
@@ -13377,7 +15054,7 @@ function reminderLine(r,now){
     return "«"+r.title+"» — "+when+" · الساعة "+r.time+rest;
   if(r.kind==="task")
     return "«"+r.title+"» — "+when+" · مهارة: "+r.skill+
-      (r.time?" · وقتها "+r.time
+      (taskScheduleLabel(r)?" · "+taskScheduleLabel(r)
              :" · وقتها محسوب من وقت تنبيهك اليومي "+(state.notifyTime||"09:00"))+rest;
   return "«"+r.title+"» — "+when+
     (r.time?" · الساعة "+r.time
@@ -14030,8 +15707,7 @@ function chatDayReport(info){
   if(d.tasks.length){
     lines.push("مهام اليوم ده:");
     d.tasks.forEach(function(t){
-      lines.push((isDone(iso(date),t.text)?"✓ ":"○ ")
-        +(t.time?fmtChatTime(t.time)+" — ":"")+t.text);
+      lines.push((isDone(iso(date),t.text)?"✓ ":"○ ")+t.text+taskScheduleSuffix(t));
     });
     var left=d.tasks.filter(function(t){ return !isDone(iso(date),t.text); }).length;
     lines.push(left? "لسه فاضل "+left+" من "+d.tasks.length+"."
@@ -15249,8 +16925,7 @@ function chatDayRecap(){
       +" — "+a.pct+"٪):");
     a.day.tasks.forEach(function(t){
       var lead=cleanRemind(t.remindBefore);
-      lines.push((isDone(a.dIso,t.text)?"✓ ":"○ ")
-        +(t.time?fmtChatTime(t.time)+" — ":"")+t.text
+      lines.push((isDone(a.dIso,t.text)?"✓ ":"○ ")+t.text+taskScheduleSuffix(t)
         +(lead!==null?" (التنبيه "+leadLabel(lead)+")":""));
     });
   }else if(!a.rest){
@@ -16161,7 +17836,7 @@ function chatAttPicker(atts,caption,bubble){
           '" type="button" data-pick-day="'+day+'" data-pick-task="'+
           esc(t.id)+'" data-search="'+esc(chatNorm(t.text))+'">'+
           '<span class="ap-tx" dir="auto">'+esc(t.text)+
-          (t.time?' <span class="rem-time">'+esc(fmtChatTime(t.time))+'</span>':"")+
+          (taskScheduleLabel(t)?' <span class="rem-time">'+esc(taskScheduleLabel(t))+'</span>':"")+
           '</span>'+
           (isSug?'<span class="ap-badge">المقترحة</span>':"")+
           (nAtt?'<span class="ap-badge">مرفقات: '+nAtt+'</span>':"")+
@@ -16963,7 +18638,7 @@ function renderQuickCmds(){
           +esc(t.id)+'"><span class="qc-check" aria-hidden="true">'
           +'<svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span>'
           +"<span>"+esc(t.text)+"</span>"
-          +(t.time?'<span class="qc-when">'+esc(fmtChatTime(t.time))+"</span>":"")
+          +(taskScheduleLabel(t)?'<span class="qc-when">'+esc(taskScheduleLabel(t))+"</span>":"")
           +"</button>";
       }).join("")
       +"</div></div>";
@@ -17694,7 +19369,10 @@ function applyBackup(data){
       skill:String(d.skill||"مهارة"),
       tasks:(d.tasks||[]).map(function(t){return {id:t.id||nid(),text:String(t.text||""),
         note:String(t.note||""),attachments:cleanAttachments(t.attachments),
-        time:/^\d{2}:\d{2}$/.test(t.time||"")?t.time:"",remindBefore:cleanRemind(t.remindBefore),
+        time:/^\d{2}:\d{2}$/.test(t.time||"")?t.time:"",
+        durationMin:cleanDuration(t.durationMin),
+        priority:cleanTaskPriority(t.priority),starred:!!t.starred,
+        remindBefore:cleanRemind(t.remindBefore),
         repeatId:String(t.repeatId||"")};}),
       links:(d.links||[]).map(function(l){return {id:l.id||nid(),name:String(l.name||l.url||"لينك"),url:String(l.url||"")};})
         .filter(function(l){return /^https?:\/\//i.test(l.url);})
@@ -17707,6 +19385,8 @@ function applyBackup(data){
           dayIndex:(c.dayIndex>=0&&c.dayIndex<7)?+c.dayIndex:dayIndexOf(parseIso(c.date)),
           skill:String(c.skill||""),task:String(c.task),
           note:String(c.note||""),attachments:cleanAttachments(c.attachments),
+          time:/^\d{2}:\d{2}$/.test(c.time||"")?c.time:"",
+          durationMin:cleanDuration(c.durationMin),
           priority:histPriority(c),archived:!!c.archived,
           archivedAt:/^\d{4}-\d{2}-\d{2}$/.test(c.archivedAt||"")?c.archivedAt:""};
       }):[],
@@ -17740,9 +19420,14 @@ function applyBackup(data){
     shortcuts: validateShortcuts(data.shortcuts),
     addHomeBtns: data.addHomeBtns===true,
     /* جروب الصحاب بييجي مع النسخة، ونسخة قديمة من غيره ما تمسحش جروبك الحالي */
-    friendGroup: cleanFriendGroup(data.friendGroup)||state.friendGroup
+    friendGroup: cleanFriendGroup(data.friendGroup)||state.friendGroup,
+    /* أهداف الأسابيع بتيجي مع النسخة، ونسخة قديمة من غيرها ما تمسحش أهدافك الحالية */
+    weekGoals: cleanWeekGoals(data.weekGoals).length
+      ? cleanWeekGoals(data.weekGoals) : (state.weekGoals||[])
   };
   saveFriendGroup();
+  wgLoaded=true; wgEditingId=null; wgNoteDrafts={};
+  saveWeekGoals();
   habitsTouched=true; habitsReady=true; saveNotifyPref();
   $("noteText").value=state.notes;
   renderFbAdmin();
@@ -21359,12 +23044,22 @@ var I18N=[
 [" صورة"," images"],[" فيديو"," videos"],[" مقطع صوتي"," audio clips"],
 ["خلّصت مهمة: ","Finished task: "],
 ["تنبيه قبل المهمة أو الحدث بوقت تختاره إنت:","A reminder before the task or event, at a time you choose:"],
-["دوس على أي مهمة واختار وقتها و«نبّهني قبلها بـ» (من 5 دقايق لحد أسبوع، أو وقت مخصص بالدقايق)، ونفس الاختيار موجود وانت بتضيف حدث جديد أو على الحدث نفسه في قائمة الأحداث. التنبيه هيرن زي المنبه في المعاد اللي اخترته طول ما الصفحة مفتوحة والتنبيهات مفعّلة.","Tap any task and pick its time and “Remind me before it by” (from 5 minutes to a week, or a custom number of minutes); the same choice is there when you add an event or on the event itself in the events list. The reminder rings like an alarm at the time you chose while this page is open and notifications are on."],
+["دوس على أي مهمة واختار وقتها ومدتها و«نبّهني قبلها بـ» (من 5 دقايق لحد أسبوع، أو وقت مخصص بالدقايق) — الوقت والمدة ووقت النهاية هيظهروا على المهمة في التقويم وفي كل تنبيه يوصلّك عنها، ونفس الاختيار موجود وانت بتضيف حدث جديد أو على الحدث نفسه في قائمة الأحداث. التنبيه هيرن زي المنبه في المعاد اللي اخترته طول ما الصفحة مفتوحة والتنبيهات مفعّلة.","Tap any task and pick its time, its duration and “Remind me before it by” (from 5 minutes to a week, or a custom number of minutes) — the time, duration and end time will show on the task in the calendar and in every reminder about it; the same choice is there when you add an event or on the event itself in the events list. The reminder rings like an alarm at the time you chose while this page is open and notifications are on."],
 ["فيه تنبيه قبل مهمة أو حدث","Has a reminder before a task or event"],
 ["نبّهني قبل الحدث بـ","Remind me before the event by"],
 ["عدد الدقايق قبل الحدث","Minutes before the event"],
 ["تنبيه قبل المهمة","Reminder before the task"],
+["وقت ومدة المهمة والتنبيه قبلها","Task time, duration and reminder"],
 ["وقت المهمة (اختياري)","Task time (optional)"],
+["مدة المهمة (اختياري)","Task duration (optional)"],
+["مدة المهمة بالدقايق","Task duration in minutes"],
+["من غير مدة محددة","No set duration"],
+["مدة مخصصة بالدقايق…","Custom duration in minutes…"],
+["المدة: ","Duration: "],
+["إجمالي وقت مهام اليوم: ","Total task time: "],
+["وقت ومدة مهام اليوم (إجمالي المدد)","Task times and durations (daily total)"],
+["اكتب مدة المهمة بالدقايق (من 1 لحد 1440)","Enter the task duration in minutes (1 to 1440)"],
+["اكتب مدة المهمة بالدقايق (من 1 لحد 1440 دقيقة، يعني لحد يوم كامل).","Enter the task duration in minutes (1 to 1440 minutes, up to a full day)."],
 ["نبّهني قبلها بـ","Remind me before it by"],
 ["عدد الدقايق قبل المهمة","Minutes before the task"],
 ["من غير تنبيه قبلها","No reminder before it"],
@@ -22034,6 +23729,94 @@ var I18N=[
 [" بنفس الملاحظة والوقت والتنبيه والمرفقات."," with the same note, time, reminder and attachments."],
 ["ومن غير تاريخ نهاية.","with no end date."],
 ["وآخر نسخة قبل ","and the last copy is before "],
+["أولويات ونجوم الأسبوع","This week's priorities & stars"],
+["أولويات ونجوم مهام الأسبوع","Priorities and stars of this week's tasks"],
+["عاجلة لسه: ","Urgent left: "],["مهمة لسه: ","Important left: "],
+["★ مفضلة لسه: ","★ Starred left: "],
+["اللي لسه ما خلصش من مهام الأسبوع، الأهم الأول: العاجلة المنجّمة، وبعدها العاجلة، وبعدها المهمة المنجّمة. دوس النجمة على أي مهمة عشان تبقى مفضلة، وغيّر أولويتها من تفاصيلها.","What's left of this week's tasks, most important first: starred urgent, then urgent, then starred important. Tap the star on any task to make it a favorite, and change its priority from its details."],
+["صفّي مهام الأولوية","Filter priority tasks"],
+["المفضلة بالنجمة ★","Starred favorites ★"],
+["مفيش مهام في التصنيف ده لسه ما خلصتش — جرّب تصنيف تاني.","No unfinished tasks in this category — try another one."],
+["لسه مفيش مهام مهمة أو عاجلة أو منجّمة الأسبوع ده. علّم مهمة بالنجمة من كارت يومها، أو افتح تفاصيلها وخلّي أولويتها مهمة أو عاجلة، وهتظهر هنا الأهم الأول.","No important, urgent or starred tasks this week yet. Star a task from its day card, or open its details and set its priority to important or urgent, and it will show here, most important first."],
+["رتّب مهام كل يوم بالأولوية والنجوم","Sort each day's tasks by priority & stars"],
+["الترتيب بيحط العاجلة والمفضلة فوق في كل يوم، وتقدر بعدها تسحب أي مهمة وتغيّر مكانها زي ما تحب.","Sorting puts urgent and starred tasks on top in each day, and you can still drag any task to move it afterwards."],
+["الأولوية والنجمة","Priority & star"],
+["أولوية المهمة","Task priority"],
+["أولوية عادية","Normal priority"],
+["عاجلة — اعملها الأول","Urgent — do it first"],
+["مهمة مفضلة بالنجمة","Starred favorite task"],
+["عاجلة: هتظهر فوق في «أولويات ونجوم الأسبوع» بشارة حمرا، ووضع التركيز السريع هيبدأ بيها.","Urgent: it will show on top in “This week's priorities & stars” with a red badge, and quick focus will start with it."],
+["مهمة: هتظهر في «أولويات ونجوم الأسبوع» بشارة صفرا قبل المهام العادية.","Important: it will show in “This week's priorities & stars” with an amber badge before normal tasks."],
+["أولوية عادية بس منجّمة: هتظهر في المفضلة بالنجمة وتتقدّم على العادية اللي من غير نجمة.","Normal priority but starred: it will show in starred favorites and come before unstarred normal tasks."],
+["أولوية عادية ومن غير نجمة. خلّيها مهمة أو عاجلة، أو علّمها بالنجمة، عشان تبرز وتتقدّم في ترتيبك.","Normal priority and no star. Make it important or urgent, or star it, so it stands out and moves up in your order."],
+["أولويات النهاردة لسه: ","Today's priorities left: "],
+["مفضلة بالنجمة ★","starred favorites ★"],
+[" — ابدأ بـ«"," — start with “"],
+["★ مفضلة","★ Favorite"],
+["مهمة مفضلة بالنجمة","Starred favorite task"],
+["علّم المهمة دي بالنجمة كمفضلة","Star this task as a favorite"],
+["شيل النجمة من المهمة دي","Remove the star from this task"],
+["علّم بالنجمة كمفضلة مهمة: ","Star as favorite task: "],
+["شيل نجمة المفضلة من مهمة: ","Remove favorite star from task: "],
+["عاجلة","Urgent"],["مهمة","Important"],["عادية","Normal"],
+["هدف الأسبوع وتقييمه آخر الأسبوع","This week's goal and its end-of-week review"],
+["حط هدفك لأسبوع السبت–الجمعة، وتابع تقدمه من إنجازاتك ودقائق تركيزك الحقيقية، وآخر الأسبوع قيّمه واكتب هتغيّر إيه الأسبوع الجاي. أهدافك بتتحفظ على جهازك وبتيجي مع نسختك الاحتياطية.","Set your goal for the Saturday–Friday week, follow its progress from your real achievements and focus minutes, and at the end of the week review it and write what you will change next week. Your goals are saved on your device and travel with your backup."],
+["النهاردة الجمعة، آخر الأسبوع — قيّم هدفك تحت: حققته ولا جزئيًا ولا لسه، واكتب هتغيّر إيه الأسبوع الجاي.","Today is Friday, the end of the week — review your goal below: achieved, partly, or not yet, and write what you will change next week."],
+["فيه أهداف من أسابيع فاتت لسه ما اتقيّمتش — هتلاقيها تحت في «أسابيع فاتت» وعليها علامة «مستني تقييمك».","Some goals from past weeks are still unreviewed — you will find them below in “Past weeks” marked “Waiting for your review”."],
+["لسه ما حطيتش هدف للأسبوع ده. اكتب هدف واحد واضح تقدر تقيسه آخر الأسبوع، واربطه بمهارة لو حابب، وحط هدف رقمي لعدد الإنجازات لو يناسبك.","You have not set a goal for this week yet. Write one clear goal you can measure at the end of the week, link it to a skill if you like, and add a numeric target for achievements if that suits you."],
+["أخلّص مهام الأسبوع كلها","Finish all of this week's tasks"],
+["أركّز كل يوم ولو ربع ساعة","Focus every day, even for 15 minutes"],
+["أراجع اللي اتعلمته آخر الأسبوع","Review what I learned at the end of the week"],
+["أهدافك اللي فاتت بتقييمها وأرقام أسبوعها، عشان تشوف تقدمك أسبوع ورا أسبوع.","Your past goals with their reviews and weekly numbers, so you can see your progress week after week."],
+["اكتب تقييمك: إيه اللي نجح؟ وإيه اللي هتغيّره الأسبوع الجاي؟","Write your review: what worked? And what will you change next week?"],
+["ملاحظة تقييم الهدف","Goal review note"],
+["مثال: أخلّص درسين وأحل تدريباتهم","Example: finish two lessons and solve their exercises"],
+["التقدم هيتحسب من إنجازات المهارة دي بس.","Progress will count only this skill's achievements."],
+["هدف رقمي — عدد إنجازات (اختياري)","Numeric target — number of achievements (optional)"],
+["مثال: 5","Example: 5"],
+["5 يعني خمس مهام تخلصها الأسبوع ده.","5 means five tasks to finish this week."],
+["إنجازات المهارة دي في الأسبوع: ","This skill's achievements this week: "],
+["إنجازات الأسبوع: ","This week's achievements: "],
+["دقائق تركيز: ","Focus minutes: "],["أيام نشطة: ","Active days: "],
+["تقدمك للهدف الرقمي: ","Progress to your numeric target: "],
+["تقدمك للهدف الرقمي","Progress to your numeric target"],
+["هدف عام — كل المهارات","General goal — all skills"],
+["مستني تقييمك","Waiting for your review"],
+["تقييم آخر الأسبوع","End-of-week review"],
+["اتقيّم ","reviewed "],
+["نتيجة الهدف","Goal outcome"],
+["حققته ✓","Achieved ✓"],["جزئيًا","Partly"],["لسه ما حققتوش","Not yet"],
+["احفظ التقييم","Save the review"],
+["عدّل هدف الأسبوع","Edit this week's goal"],
+["حط هدف للأسبوع ده","Set a goal for this week"],
+["مربوط بمهارة؟","Linked to a skill?"],
+["مهارة الهدف","Goal skill"],
+["احفظ التعديل","Save the edit"],["ضيف الهدف","Add the goal"],
+["إلغاء التعديل","Cancel editing"],
+["أسابيع فاتت","Past weeks"],
+["أسبوع السبت ","Week of Saturday "],
+["عرض كل الأسابيع اللي فاتت (","Show all past weeks ("],
+[" أسبوع)"," weeks)"],
+["حققت ","Achieved "],[" هدف قيّمته"," reviewed goals"],
+["هدف الأسبوع","This week's goal"],
+["عدّل الهدف","Edit the goal"],["احذف الهدف","Delete the goal"],
+["متأكد؟ دوس تاني للحذف","Sure? Tap again to delete"],
+["اكتب هدف الأسبوع الأول","Write this week's goal first"],
+["الهدف الرقمي لازم يكون عدد إنجازات من 1 لـ999، أو سيبه فاضي","The numeric target must be a number of achievements from 1 to 999, or leave it empty"],
+["اتعدّل هدف الأسبوع","This week's goal was edited"],
+["اتحط هدف الأسبوع — قيّمه آخر الأسبوع يوم الجمعة","This week's goal is set — review it at the end of the week on Friday"],
+["اتشال تقييم الهدف — قيّمه لما تجهز","The goal review was removed — review it when you are ready"],
+["مبروك، حققت هدف الأسبوع","Congratulations, you achieved this week's goal"],
+["اتسجل تقييمك: جزئيًا — الأسبوع الجاي أقرب","Your review is saved: partly — next week you will be closer"],
+["اتسجل تقييمك — اكتب هتغيّر إيه الأسبوع الجاي","Your review is saved — write what you will change next week"],
+["الشروح التوضيحية","Explanations"],
+["شروح الأقسام والمهام","Section and task guides"],
+["افتحها عشان الكلام التوضيحي يظهر في التطبيق كله، واقفلها عشان الشكل يبقى أنضف وأهدى.","Turn it on to show explanatory text across the whole app, and off for a cleaner, calmer look."],
+["الشروح","Guides"],
+["اتحفظ تقييم هدف الأسبوع","This week's goal review was saved"],
+["اتحفظت ملاحظتك — اختار كمان: حققته ولا جزئيًا ولا لسه","Your note was saved — also choose: achieved, partly, or not yet"],
+["اتحذف هدف «","Deleted the goal “"],
+["اتحذف الهدف","The goal was deleted"],
 ];
 I18N.sort(function(a,b){return b[0].length-a[0].length;});
 var origText=new WeakMap(), origAttr=new WeakMap(), langObserver=null;
@@ -22456,7 +24239,8 @@ document.querySelectorAll(".drawer .tab").forEach(function(t){
 $("logoutBtn").addEventListener("click",function(){ if(menuOpen) setMenu(false); });
 
 /* ================= Render all ================= */
-function renderAll(){ generateWeeklyTasks(true); renderToday(); renderTodayTools(); renderDaySummary(); renderStats(); renderStreak(); renderCheer(); renderHomeCountdowns(); renderWeek(); renderHistory(); renderCalendar(); renderNotifyStatus(); renderFlash(); renderFocusStats(); renderShortcuts(); renderQuickCmds(); renderFriendGroup(); }
+function renderAll(){ generateWeeklyTasks(true); renderToday(); renderTodayTools(); renderDaySummary(); renderStats(); renderWeekProgress(); renderStreak(); renderCheer(); renderHomeCountdowns(); renderWeek(); renderHistory(); renderCalendar(); renderNotifyStatus(); renderFlash(); renderFocusStats(); renderShortcuts(); renderQuickCmds(); renderFriendGroup(); }
+applyExplain(explainOn(),false);
 renderAll();
 drawTimer();
 loadNotifyPref();
