@@ -2876,6 +2876,70 @@ document.documentElement.dataset.explain="off";}</script>
   .calc-result.show{display:block}
   .calc-result .big{font-family:Rubik,sans-serif; font-size:1.35rem; color:var(--accent)}
 
+  /* ---------- أدوات جديدة: أدوية ومصطلحات ومصروفات وسبحة وصلاة
+     وضغط ومسح QR وقروض ووجبات وطبخ ومفكرة صوتية ---------- */
+  .nt-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; align-items:end}
+  .field[hidden]{display:none}
+  .nt-list{list-style:none; margin:12px 0 0; padding:0}
+  .nt-list>li{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px;
+    padding:10px 4px; border-bottom:1px solid var(--line)}
+  .nt-list .nt-main{flex:1 1 180px; min-width:0}
+  .nt-list .nt-title{font-weight:700; word-break:break-word}
+  .nt-list .nt-meta{color:var(--muted); font-size:.88rem; line-height:1.55}
+  .nt-chip{display:inline-block; border:1px solid var(--line); background:var(--card2);
+    border-radius:999px; padding:0 11px; font-size:.82rem; font-weight:700; color:var(--muted)}
+  .nt-chip.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+  .nt-chip.due{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+  .nt-summary{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  .nt-summary .nt-stat{flex:1 1 130px; background:var(--card2); border:1px solid var(--line);
+    border-radius:14px; padding:10px 14px; text-align:center}
+  .nt-summary .nt-stat b{display:block; font-family:Rubik,sans-serif; font-size:1.3rem; color:var(--accent)}
+  .nt-summary .nt-stat span{color:var(--muted); font-size:.86rem; font-weight:600}
+  .nt-bar{height:9px; background:var(--accent-soft); border-radius:99px; overflow:hidden; margin-top:8px}
+  .nt-bar i{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .3s linear}
+  .nt-phrases{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px}
+  .nt-tasbih-btn{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    width:min(260px,78vw); aspect-ratio:1; margin:8px auto; border-radius:50%;
+    border:2px solid var(--accent); background:var(--accent-soft); color:var(--ink);
+    font-family:inherit; touch-action:manipulation; user-select:none; -webkit-user-select:none}
+  .nt-tasbih-btn:active{background:var(--accent); color:var(--accent-ink)}
+  .nt-tasbih-btn .nt-count{font-family:Rubik,sans-serif; font-size:3.6rem; font-weight:700;
+    line-height:1.1; color:var(--accent); font-variant-numeric:tabular-nums}
+  .nt-tasbih-btn:active .nt-count{color:var(--accent-ink)}
+  .nt-tasbih-btn .nt-phrase{font-size:1.15rem; font-weight:700; padding:0 18px; text-align:center}
+  .nt-tasbih-btn .nt-tap{color:var(--muted); font-size:.85rem}
+  .nt-tasbih-btn:active .nt-tap{color:var(--accent-ink)}
+  .nt-prayer-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); gap:8px; margin-top:12px}
+  .nt-prayer{background:var(--card2); border:1px solid var(--line); border-radius:14px;
+    padding:10px 8px; text-align:center}
+  .nt-prayer .nt-pname{font-weight:700; color:var(--muted); font-size:.92rem}
+  .nt-prayer .nt-ptime{font-family:Rubik,sans-serif; font-size:1.28rem; font-weight:700;
+    font-variant-numeric:tabular-nums; direction:ltr}
+  .nt-prayer.next{border:2px solid var(--accent); background:var(--accent-soft); padding:9px 7px}
+  .nt-prayer.next .nt-pname,.nt-prayer.next .nt-ptime{color:var(--accent)}
+  .nt-next-line{text-align:center; font-weight:700; margin:12px 0 0}
+  .nt-next-line b{color:var(--accent); font-family:Rubik,sans-serif}
+  .nt-meals{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; margin-top:12px}
+  .nt-meal-day{border:1px solid var(--line); border-radius:14px; padding:10px 12px; background:var(--card2)}
+  .nt-meal-day h3{margin:0 0 8px; font-size:1rem}
+  .nt-meal-day .field{margin-bottom:8px}
+  .nt-meal-day .field:last-child{margin-bottom:0}
+  .nt-video{width:100%; max-height:340px; border-radius:14px; background:#000; margin-top:12px; object-fit:cover}
+  .nt-video[hidden]{display:none}
+  .nt-result-box{margin-top:12px; background:var(--card2); border:1px solid var(--line);
+    border-radius:14px; padding:12px 14px; word-break:break-word}
+  .nt-result-box[hidden]{display:none}
+  .nt-thumb{max-width:110px; max-height:110px; border-radius:10px; border:1px solid var(--line)}
+  .nt-table{width:100%; border-collapse:collapse; margin-top:10px; font-size:.92rem}
+  .nt-table th,.nt-table td{padding:6px 8px; border-bottom:1px solid var(--line); text-align:start;
+    font-variant-numeric:tabular-nums}
+  .nt-table th{color:var(--muted); font-weight:700}
+  .nt-audio{width:100%; margin-top:6px}
+  .nt-term-en{font-family:Rubik,sans-serif; font-weight:700; direction:ltr; unicode-bidi:embed}
+  .nt-check{display:inline-flex; align-items:center; gap:8px; font-weight:600; cursor:pointer}
+  .nt-check input{width:22px; height:22px; accent-color:var(--accent); flex:none}
+  @media (prefers-reduced-motion: reduce){ .nt-bar i{transition:none} }
+
   /* ---------- Tools launcher (compact) ---------- */
   .tools-head{display:flex; align-items:center; gap:10px; margin-bottom:12px}
   .tools-head h2{margin:0; font-size:1.15rem; white-space:nowrap}
@@ -3990,7 +4054,7 @@ document.documentElement.dataset.explain="off";}</script>
     height:20px; border-radius:999px; background:var(--warn); color:#fff; font-size:.75rem;
     font-weight:800; display:none; align-items:center; justify-content:center; padding:0 5px}
   .td-attach-btn.has-att .att-count{display:inline-flex}
-  .td-attach-menu{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:-4px 0 13px}
+  .td-attach-menu{display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin:-4px 0 13px}
   .td-attach-menu[hidden]{display:none}
   .td-attach-opt{display:flex; flex-direction:column; align-items:center; gap:5px;
     border:1px dashed var(--accent); background:var(--accent-soft); color:var(--accent);
@@ -4074,6 +4138,41 @@ document.documentElement.dataset.explain="off";}</script>
     min-height:26px; border-radius:50%; font-size:.85rem}
   .att-mark .att-mark-del:hover{color:var(--danger)}
   .att-note-hint{margin:-6px 0 13px; color:var(--muted); font-size:.85rem}
+  /* تخزين المرفقات على تيليجرام عن طريق البوت: شارة مكان التخزين
+     وأزرار الإرسال للبوت وربط كوده، والمرفق اللي على تيليجرام بس */
+  .att-tg-row{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:9px}
+  .att-tg-badge{display:inline-flex; align-items:center; gap:5px; border-radius:999px;
+    padding:3px 11px; font-size:.8rem; font-weight:800; background:var(--accent-soft);
+    color:var(--accent); border:1px solid var(--accent)}
+  .att-tg-badge svg{width:13px; height:13px; fill:currentColor}
+  .att-tg-badge.local{background:var(--card); color:var(--muted); border-color:var(--line)}
+  .att-tg-badge.pending{background:var(--card); color:var(--warn); border-color:var(--warn)}
+  .att-tg-code{font-family:Rubik,sans-serif; font-size:.8rem; font-weight:700;
+    color:var(--muted); direction:ltr; unicode-bidi:embed}
+  .att-tg-link{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+  .att-tg-link input{flex:1 1 180px; min-width:min(180px,100%); border:1px solid var(--line);
+    border-radius:10px; background:var(--card); color:var(--ink); padding:8px 11px;
+    font-size:.92rem}
+  .att-tg-only{display:flex; flex-wrap:wrap; align-items:center; gap:9px 12px;
+    border:1px dashed var(--accent); background:var(--accent-soft); border-radius:10px;
+    padding:12px}
+  .att-tg-only .att-kind{background:var(--card)}
+  .att-tg-only-txt{flex:1 1 170px; min-width:min(170px,100%); color:var(--ink);
+    font-size:.92rem; line-height:1.55}
+  .td-tg-add{border:1px dashed var(--accent); background:var(--accent-soft);
+    border-radius:14px; padding:12px; margin:-4px 0 13px}
+  .td-tg-add[hidden]{display:none}
+  .td-tg-add-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  @media (max-width:520px){ .td-tg-add-grid{grid-template-columns:1fr} }
+  .td-tg-add label{display:block; font-weight:700; font-size:.9rem}
+  .td-tg-add input,.td-tg-add select{display:block; width:100%; margin-top:5px;
+    border:1px solid var(--line); border-radius:10px; background:var(--card);
+    color:var(--ink); padding:9px 11px; font-size:.95rem; font-weight:400}
+  .td-tg-add .explain{margin:10px 0 0; color:var(--muted); font-size:.88rem; line-height:1.6}
+  .att-tg-chip{display:inline-flex; align-items:center; gap:3px; border-radius:999px;
+    padding:1px 8px; font-size:.72rem; font-weight:800; background:var(--accent-soft);
+    color:var(--accent); border:1px solid var(--accent); white-space:nowrap}
+  .att-tg-chip svg{width:11px; height:11px; fill:currentColor}
   .att-lightbox{position:fixed; inset:0; z-index:95; display:flex; align-items:center;
     justify-content:center; padding:20px 16px
     calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -4860,14 +4959,38 @@ document.documentElement.dataset.explain="off";}</script>
           <span class="tic"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>ملاحظات ونصوص</button><button class="pin-btn" type="button" data-pin-target="tool:notes" data-pin-label="ملاحظات ونصوص" aria-pressed="false">+ أضف للرئيسية</button></div>
         <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="music" data-search="موسيقى اغاني صوتيات محاضرة تشغيل خلفية music audio" aria-pressed="false">
           <span class="tic"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>موسيقى وصوتيات</button><button class="pin-btn" type="button" data-pin-target="tool:music" data-pin-label="موسيقى وصوتيات" aria-pressed="false">+ أضف للرئيسية</button></div>
+        <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="voicenotes" data-search="مفكرة صوتية تسجيل صوت ملاحظة صوتية voice notes recorder memo" aria-pressed="false">
+          <span class="tic"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg></span>مفكرة صوتية</button><button class="pin-btn" type="button" data-pin-target="tool:voicenotes" data-pin-label="مفكرة صوتية" aria-pressed="false">+ أضف للرئيسية</button></div>
+      </div></div>
+      <div class="tool-cat"><h3>الصحة والتمريض</h3><div class="tool-launcher">
+        <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="meds" data-search="مؤقت ادوية دواء جرعة مواعيد تنبيه medication medicine reminder dose" aria-pressed="false">
+          <span class="tic"><svg viewBox="0 0 24 24"><path d="m10.5 13.5 3-3a4.24 4.24 0 1 1 6 6l-3 3a4.24 4.24 0 1 1-6-6z"/><path d="m8.5 8.5 7 7M5 19l-2 2"/></svg></span>مؤقت الأدوية</button><button class="pin-btn" type="button" data-pin-target="tool:meds" data-pin-label="مؤقت الأدوية" aria-pressed="false">+ أضف للرئيسية</button></div>
+        <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="medterms" data-search="مترجم طبي مصطلحات طبية انجليزي تمريض medical terms glossary nursing" aria-pressed="false">
+          <span class="tic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.3 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21z"/><path d="M12 8v6M9 11h6"/></svg></span>مترجم طبي</button><button class="pin-btn" type="button" data-pin-target="tool:medterms" data-pin-label="مترجم طبي" aria-pressed="false">+ أضف للرئيسية</button></div>
       </div></div>
       <div class="tool-cat"><h3>حسابات وتحويلات</h3><div class="tool-launcher">
-        <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="calc" data-search="حاسبة bmi جرعة محلول درجات نسبة calculator" aria-pressed="false">
+        <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="calc" data-search="حاسبة bmi سعرات جرعة جرعات iv محلول درجات نسبة calculator calories dose" aria-pressed="false">
           <span class="tic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg></span>حاسبات سريعة</button><button class="pin-btn" type="button" data-pin-target="tool:calc" data-pin-label="حاسبات سريعة" aria-pressed="false">+ أضف للرئيسية</button></div>
         <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="convert" data-search="تحويل وحدات طول وزن حرارة converter units" aria-pressed="false">
           <span class="tic"><svg viewBox="0 0 24 24"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/></svg></span>تحويل وحدات</button><button class="pin-btn" type="button" data-pin-target="tool:convert" data-pin-label="تحويل وحدات" aria-pressed="false">+ أضف للرئيسية</button></div>
         <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="dates" data-search="تواريخ ايام عمر فرق date age" aria-pressed="false">
           <span class="tic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>حساب التواريخ</button><button class="pin-btn" type="button" data-pin-target="tool:dates" data-pin-label="حساب التواريخ" aria-pressed="false">+ أضف للرئيسية</button></div>
+        <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="loan" data-search="حاسبة قروض قرض قسط اقساط فايدة تمويل loan installment interest" aria-pressed="false">
+          <span class="tic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>حاسبة القروض</button><button class="pin-btn" type="button" data-pin-target="tool:loan" data-pin-label="حاسبة القروض" aria-pressed="false">+ أضف للرئيسية</button></div>
+        <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="expenses" data-search="مسجل مصروفات مصاريف فلوس صرف ميزانية expenses budget money" aria-pressed="false">
+          <span class="tic"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg></span>مسجل المصروفات</button><button class="pin-btn" type="button" data-pin-target="tool:expenses" data-pin-label="مسجل المصروفات" aria-pressed="false">+ أضف للرئيسية</button></div>
+      </div></div>
+      <div class="tool-cat"><h3>الأكل والطبخ</h3><div class="tool-launcher">
+        <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="meals" data-search="مخطط وجبات اكل اسبوعي فطار غدا عشا مشتريات meal planner food" aria-pressed="false">
+          <span class="tic"><svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M2 21h20M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/></svg></span>مخطط الوجبات</button><button class="pin-btn" type="button" data-pin-target="tool:meals" data-pin-label="مخطط الوجبات" aria-pressed="false">+ أضف للرئيسية</button></div>
+        <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="cooking" data-search="مؤقت طبخ مطبخ فرن بيض رز مكرونة cooking timer kitchen" aria-pressed="false">
+          <span class="tic"><svg viewBox="0 0 24 24"><path d="M6 3v7M3.5 3v4a2.5 2.5 0 0 0 5 0V3M6 10v11M18 3c-2 0-3 2.5-3 5 0 2 1 3 3 3v10M18 3v8"/></svg></span>مؤقت الطبخ</button><button class="pin-btn" type="button" data-pin-target="tool:cooking" data-pin-label="مؤقت الطبخ" aria-pressed="false">+ أضف للرئيسية</button></div>
+      </div></div>
+      <div class="tool-cat"><h3>الصلاة والذكر</h3><div class="tool-launcher">
+        <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="prayer" data-search="مواقيت صلاة فجر ظهر عصر مغرب عشا اذان prayer times azan" aria-pressed="false">
+          <span class="tic"><svg viewBox="0 0 24 24"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/><path d="M17 4l.7 1.8L19.5 6.5l-1.8.7L17 9l-.7-1.8L14.5 6.5l1.8-.7z"/></svg></span>مواقيت الصلاة</button><button class="pin-btn" type="button" data-pin-target="tool:prayer" data-pin-label="مواقيت الصلاة" aria-pressed="false">+ أضف للرئيسية</button></div>
+        <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="tasbih" data-search="عداد سبحة تسبيح ذكر استغفار tasbih dhikr counter" aria-pressed="false">
+          <span class="tic"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="18" cy="9" r="2"/><circle cx="18" cy="16" r="2"/><circle cx="12" cy="20" r="2"/><circle cx="6" cy="16" r="2"/><circle cx="6" cy="9" r="2"/></svg></span>عداد السبحة</button><button class="pin-btn" type="button" data-pin-target="tool:tasbih" data-pin-label="عداد السبحة" aria-pressed="false">+ أضف للرئيسية</button></div>
       </div></div>
       <div class="tool-cat"><h3>أدوات سريعة</h3><div class="tool-launcher">
         <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="stopwatch" data-search="ساعة ايقاف منبه عد تنازلي stopwatch alarm" aria-pressed="false">
@@ -4878,6 +5001,10 @@ document.documentElement.dataset.explain="off";}</script>
           <span class="tic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg></span>QR للينكات</button><button class="pin-btn" type="button" data-pin-target="tool:qr" data-pin-label="QR للينكات" aria-pressed="false">+ أضف للرئيسية</button></div>
         <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="random" data-search="اختيار عشوائي قرعة عملة نرد random pick" aria-pressed="false">
           <span class="tic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.2" cy="8.2" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.8" cy="8.2" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.2" cy="15.8" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.8" cy="15.8" r="1.3" fill="currentColor" stroke="none"/></svg></span>اختيار عشوائي</button><button class="pin-btn" type="button" data-pin-target="tool:random" data-pin-label="اختيار عشوائي" aria-pressed="false">+ أضف للرئيسية</button></div>
+        <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="compress" data-search="ضغط صور pdf تصغير حجم صورة ملف compress image pdf size" aria-pressed="false">
+          <span class="tic"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/><path d="M12 8v8M8.5 12.5 12 16l3.5-3.5"/></svg></span>ضغط صور وPDF</button><button class="pin-btn" type="button" data-pin-target="tool:compress" data-pin-label="ضغط صور وPDF" aria-pressed="false">+ أضف للرئيسية</button></div>
+        <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="qrscan" data-search="ماسح qr سكان كاميرا قراءة كود qr scanner scan camera" aria-pressed="false">
+          <span class="tic"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M3 12h18"/></svg></span>ماسح QR</button><button class="pin-btn" type="button" data-pin-target="tool:qrscan" data-pin-label="ماسح QR" aria-pressed="false">+ أضف للرئيسية</button></div>
       </div></div>
       <div class="tool-cat"><h3>الحفظ ورأيك</h3><div class="tool-launcher">
         <div class="tool-tile-wrap"><button class="tool-tile" type="button" data-tool="backup" data-search="نسخة احتياطية جيميل حفظ استرجاع backup gmail" aria-pressed="false">
@@ -5122,6 +5249,15 @@ document.documentElement.dataset.explain="off";}</script>
           </form>
           <ul class="flash-list" id="flashList"></ul>
         </details>
+        <details class="tool-more">
+          <summary>فلاش كارد من عنوان مهمة</summary>
+          <p class="explain">اختار أي مهمة من مهام أسبوعك وهيبقى عنوانها وش الكارت، واكتب ضهره الإجابة أو الملخص اللي عايز تفتكره، فيتحفظ مع كروت المراجعة على طول.</p>
+          <div class="nt-grid" style="margin-top:10px">
+            <label class="field">المهمة<select id="flashTaskSel"></select></label>
+            <label class="field">ضهر الكارت — الإجابة أو الملخص<input id="flashTaskBack" type="text" placeholder="اكتب اللي عايز تفتكره من المهمة دي" autocomplete="off"></label>
+          </div>
+          <div class="tool-row"><button class="btn primary" id="flashTaskBtn" type="button">اعملها فلاش كارد</button></div>
+        </details>
       </div>
     </div>
 
@@ -5138,6 +5274,32 @@ document.documentElement.dataset.explain="off";}</script>
             </div>
             <button class="btn small primary" type="button" data-calc="bmi">احسب</button>
             <div class="calc-result" id="bmiResult"></div>
+          </div>
+        </details>
+
+        <details class="calc">
+          <summary>سعراتك اليومية</summary>
+          <div class="calc-body">
+            <p class="explain">بنحسب معدل حرقك الأساسي واحتياجك اليومي من السعرات حسب نشاطك، وهدف التخسيس أو الزيادة حواليه. أرقام تقريبية للإرشاد، مش بديل عن متابعة طبية.</p>
+            <div class="calc-fields">
+              <label>النوع
+                <select id="calSex"><option value="m" selected>رجل</option><option value="f">امرأة</option></select>
+              </label>
+              <label>السن (سنة)<input id="calAge" type="number" inputmode="numeric" min="1" max="120" step="1" placeholder="30"></label>
+              <label>الوزن (كجم)<input id="calW" type="number" inputmode="decimal" min="0" step="any" placeholder="70"></label>
+              <label>الطول (سم)<input id="calH" type="number" inputmode="decimal" min="0" step="any" placeholder="170"></label>
+              <label>نشاطك اليومي
+                <select id="calAct">
+                  <option value="1.2">قليل الحركة</option>
+                  <option value="1.375" selected>نشاط خفيف</option>
+                  <option value="1.55">نشاط متوسط</option>
+                  <option value="1.725">نشاط عالي</option>
+                  <option value="1.9">رياضي / شغل بدني تقيل</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn small primary" type="button" id="calBtn">احسب سعراتي</button>
+            <div class="calc-result" id="calResult"></div>
           </div>
         </details>
 
@@ -5329,6 +5491,239 @@ document.documentElement.dataset.explain="off";}</script>
           <button class="btn" id="randDice" type="button">ارمي النرد</button>
         </div>
         <p class="big-result" id="randResult"></p>
+      </div>
+    </div>
+
+    <div class="tool-panel" id="tool-meds">
+      <div class="card">
+        <div class="tool-panel-head"><h2>مؤقت الأدوية</h2><button class="tool-close" type="button" data-close-tool aria-label="اقفل الأداة">✕</button></div>
+        <p class="explain">سجّل كل دواء بمواعيده، وهنحسب لك الجرعة الجاية ونرن لك زي المنبه لما معادها ييجي وانت فاتح التطبيق. اختار مواعيد ثابتة كل يوم، أو جرعة كل كام ساعة من أول جرعة. دوس «أخدتها ✓» بعد كل جرعة عشان تتسجل وما ترنش تاني.</p>
+        <form id="medForm">
+          <div class="nt-grid">
+            <label class="field">اسم الدواء<input id="medName" type="text" placeholder="مثال: دواء الضغط" autocomplete="off"></label>
+            <label class="field">الجرعة (اختياري)<input id="medDose" type="text" placeholder="مثال: قرص واحد بعد الأكل" autocomplete="off"></label>
+            <label class="field">طريقة التكرار
+              <select id="medMode">
+                <option value="times" selected>مواعيد ثابتة كل يوم</option>
+                <option value="interval">كل كام ساعة</option>
+              </select>
+            </label>
+            <label class="field" id="medTimesWrap">المواعيد (ساعة:دقيقة، وافصل بفاصلة)<input id="medTimes" type="text" dir="ltr" style="text-align:left" placeholder="08:00, 20:00" autocomplete="off"></label>
+            <label class="field" id="medEveryWrap" hidden>كل كام ساعة؟<input id="medEvery" type="number" inputmode="decimal" min="1" max="72" step="any" placeholder="8"></label>
+            <label class="field" id="medFirstWrap" hidden>أول جرعة الساعة<input id="medFirst" type="time" value="08:00"></label>
+          </div>
+          <div class="tool-row"><button class="btn primary" type="submit">ضيف الدواء</button></div>
+        </form>
+        <div id="medList"></div>
+      </div>
+    </div>
+
+    <div class="tool-panel" id="tool-medterms">
+      <div class="card">
+        <div class="tool-panel-head"><h2>مترجم طبي — مصطلحات التمريض</h2><button class="tool-close" type="button" data-close-tool aria-label="اقفل الأداة">✕</button></div>
+        <p class="explain">دوّر بالمصطلح الإنجليزي أو معناه بالعربي، ودوس «انطق» عشان تسمع نطقه، أو «فلاش كارد» عشان يتحفظ في كروت المراجعة. وتقدر تضيف مصطلحاتك الخاصة تحت وهتتحفظ معاك.</p>
+        <label class="field">دوّر على مصطلح<input id="mtSearch" type="search" placeholder="مثال: hypertension أو ضغط" autocomplete="off"></label>
+        <div id="mtList"></div>
+        <details class="tool-more">
+          <summary>ضيف مصطلح خاص بيك</summary>
+          <form id="mtForm" style="margin-top:10px">
+            <div class="nt-grid">
+              <label class="field">المصطلح بالإنجليزي<input id="mtEn" type="text" dir="ltr" style="text-align:left" placeholder="e.g. triage" autocomplete="off"></label>
+              <label class="field">معناه بالعربي<input id="mtAr" type="text" placeholder="مثال: فرز الحالات" autocomplete="off"></label>
+            </div>
+            <div class="tool-row"><button class="btn primary" type="submit">ضيف المصطلح</button></div>
+          </form>
+        </details>
+      </div>
+    </div>
+
+    <div class="tool-panel" id="tool-expenses">
+      <div class="card">
+        <div class="tool-panel-head"><h2>مسجل المصروفات</h2><button class="tool-close" type="button" data-close-tool aria-label="اقفل الأداة">✕</button></div>
+        <p class="explain">سجّل كل مصروف بمبلغه وتصنيفه، وهنجمع لك مصروفات النهاردة والشهر ده، ونرتب لك أكتر حاجة بتصرف عليها. مصروفاتك بتتحفظ على جهازك وبتروح مع نسختك الاحتياطية.</p>
+        <form id="expForm">
+          <div class="nt-grid">
+            <label class="field">المبلغ<input id="expAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="100"></label>
+            <label class="field">التصنيف
+              <select id="expCat">
+                <option>أكل وشرب</option><option>مواصلات</option><option>صحة ودواء</option>
+                <option>بيت وفواتير</option><option>شغل ودراسة</option><option>ملابس</option>
+                <option>ترفيه</option><option>هدايا وصدقة</option><option>أخرى</option>
+              </select>
+            </label>
+            <label class="field">على إيه؟ (اختياري)<input id="expNote" type="text" placeholder="مثال: غدا بره" autocomplete="off"></label>
+            <label class="field">التاريخ<input id="expDate" type="date"></label>
+            <label class="field">العملة<input id="expCurrency" type="text" value="جنيه" autocomplete="off"></label>
+          </div>
+          <div class="tool-row"><button class="btn primary" type="submit">سجّل المصروف</button></div>
+        </form>
+        <div id="expSummary"></div>
+        <div id="expList"></div>
+      </div>
+    </div>
+
+    <div class="tool-panel" id="tool-prayer">
+      <div class="card">
+        <div class="tool-panel-head"><h2>مواقيت الصلاة</h2><button class="tool-close" type="button" data-close-tool aria-label="اقفل الأداة">✕</button></div>
+        <p class="explain">المواقيت بتتحسب على جهازك من مكانك وطريقة الحساب اللي تختارها، من غير إنترنت. اختار مدينتك أو حدّد موقعك، وفعّل «نبّهني عند كل صلاة» لو عايز منبه يرن عند دخول الوقت وانت فاتح التطبيق. التوقيت على ساعة جهازك، فاختار مدينة في نفس توقيتك.</p>
+        <div class="nt-grid">
+          <label class="field">المدينة<select id="prCity"></select></label>
+          <label class="field">طريقة الحساب
+            <select id="prMethod">
+              <option value="egypt" selected>الهيئة المصرية العامة للمساحة</option>
+              <option value="mwl">رابطة العالم الإسلامي</option>
+              <option value="makkah">أم القرى — مكة</option>
+              <option value="isna">أمريكا الشمالية ISNA</option>
+              <option value="karachi">كراتشي</option>
+            </select>
+          </label>
+          <label class="field">العصر
+            <select id="prAsr">
+              <option value="1" selected>الجمهور (مصر والشافعي والمالكي)</option>
+              <option value="2">الحنفي</option>
+            </select>
+          </label>
+          <label class="field">التاريخ<input id="prDate" type="date"></label>
+        </div>
+        <div class="tool-row">
+          <button class="btn" id="prLocate" type="button">حدّد موقعي</button>
+          <label class="nt-check"><input type="checkbox" id="prAlarm"> نبّهني عند كل صلاة</label>
+        </div>
+        <div id="prTimes"></div>
+      </div>
+    </div>
+
+    <div class="tool-panel" id="tool-tasbih">
+      <div class="card">
+        <div class="tool-panel-head"><h2>عداد السبحة</h2><button class="tool-close" type="button" data-close-tool aria-label="اقفل الأداة">✕</button></div>
+        <p class="explain">اختار الذكر والهدف، ودوس على الدايرة الكبيرة مع كل تسبيحة. لما توصل للهدف هيهتز الموبايل وتبدأ جولة جديدة، وعدّادك بيتحفظ على جهازك وبيروح مع نسختك الاحتياطية.</p>
+        <div class="nt-phrases" id="tsPhrases"></div>
+        <div class="nt-grid">
+          <label class="field">أو ذكر من عندك<input id="tsCustom" type="text" placeholder="اكتب الذكر ودوس استخدمه" autocomplete="off"></label>
+          <label class="field">هدف الجولة
+            <select id="tsTarget">
+              <option value="33" selected>33</option><option value="100">100</option>
+              <option value="500">500</option><option value="1000">1000</option>
+              <option value="0">من غير هدف</option>
+            </select>
+          </label>
+        </div>
+        <div class="tool-row"><button class="btn small" id="tsUseCustom" type="button">استخدم الذكر ده</button></div>
+        <button class="nt-tasbih-btn" id="tsBtn" type="button" aria-label="سبّح">
+          <span class="nt-phrase" id="tsPhrase">سبحان الله</span>
+          <span class="nt-count" id="tsCount">0</span>
+          <span class="nt-tap">دوس هنا مع كل تسبيحة</span>
+        </button>
+        <div class="nt-bar" aria-hidden="true"><i id="tsBar" style="width:0%"></i></div>
+        <div id="tsStats"></div>
+        <div class="tool-row">
+          <button class="btn" id="tsUndo" type="button">ارجع واحدة</button>
+          <button class="btn" id="tsResetRound" type="button">صفّر الجولة</button>
+          <button class="btn danger" id="tsResetAll" type="button">صفّر الكل</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-panel" id="tool-compress">
+      <div class="card">
+        <div class="tool-panel-head"><h2>ضغط صور وPDF</h2><button class="tool-close" type="button" data-close-tool aria-label="اقفل الأداة">✕</button></div>
+        <p class="explain">اختار صورة أو أكتر وهنصغّر حجمها بجودة تختارها وتنزّلها على طول، وكل ده على جهازك من غير ما تترفع لأي مكان. وملف الـPDF بيتحوّل لصفحات مضغوطة أصغر بكتير، بس خلي بالك: النص جواه بيبقى صورة ومش هيتحدد ولا يتنسخ.</p>
+        <div class="nt-grid">
+          <label class="field">جودة الضغط: <span id="cpQualityVal">70٪</span>
+            <input id="cpQuality" type="range" min="20" max="95" step="5" value="70" dir="ltr" style="accent-color:var(--accent)">
+          </label>
+          <label class="field">أقصى عرض للصورة
+            <select id="cpMaxW">
+              <option value="0">الحجم الأصلي</option>
+              <option value="1920">1920 بكسل</option>
+              <option value="1280" selected>1280 بكسل</option>
+              <option value="800">800 بكسل</option>
+            </select>
+          </label>
+        </div>
+        <div class="tool-row">
+          <button class="btn primary" id="cpImgBtn" type="button">اختار صور واضغطها</button>
+          <button class="btn" id="cpPdfBtn" type="button">اختار PDF واضغطه</button>
+          <input type="file" id="cpImgFiles" accept="image/*" multiple hidden>
+          <input type="file" id="cpPdfFile" accept="application/pdf,.pdf" hidden>
+        </div>
+        <p class="tool-note" id="cpStatus" role="status" aria-live="polite"></p>
+        <div id="cpResults"></div>
+      </div>
+    </div>
+
+    <div class="tool-panel" id="tool-qrscan">
+      <div class="card">
+        <div class="tool-panel-head"><h2>ماسح QR</h2><button class="tool-close" type="button" data-close-tool aria-label="اقفل الأداة">✕</button></div>
+        <p class="explain">افتح الكاميرا ووجّهها على أي كود QR وهنقراه على طول، أو ارفع صورة فيها الكود. لو الكود لينك هتلاقي زرار يفتحه، وتقدر تنسخ النتيجة في أي وقت.</p>
+        <div class="tool-row">
+          <button class="btn primary" id="qsStart" type="button">افتح الكاميرا وامسح</button>
+          <button class="btn" id="qsStop" type="button" hidden>اقفل الكاميرا</button>
+          <button class="btn" id="qsImgBtn" type="button">امسح من صورة</button>
+          <input type="file" id="qsImgFile" accept="image/*" hidden>
+        </div>
+        <video class="nt-video" id="qsVideo" playsinline muted hidden></video>
+        <p class="tool-note" id="qsStatus" role="status" aria-live="polite"></p>
+        <div class="nt-result-box" id="qsResult" hidden></div>
+      </div>
+    </div>
+
+    <div class="tool-panel" id="tool-loan">
+      <div class="card">
+        <div class="tool-panel-head"><h2>حاسبة القروض والأقساط</h2><button class="tool-close" type="button" data-close-tool aria-label="اقفل الأداة">✕</button></div>
+        <p class="explain">اكتب مبلغ القرض والفايدة السنوية والمدة، وهنحسب لك القسط الشهري وإجمالي اللي هتدفعه والفايدة كلها، وجدول سنة بسنة لحد ما تخلّص. دي حسابات تقريبية، والرقم النهائي بيبقى حسب عقد البنك أو شركة التمويل.</p>
+        <div class="nt-grid">
+          <label class="field">مبلغ القرض<input id="lnAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="100000"></label>
+          <label class="field">المقدم (اختياري)<input id="lnDown" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+          <label class="field">الفايدة السنوية ٪<input id="lnRate" type="number" inputmode="decimal" min="0" step="any" placeholder="20"></label>
+          <label class="field">المدة بالشهور<input id="lnMonths" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="36"></label>
+        </div>
+        <div class="tool-row"><button class="btn primary" id="lnCalc" type="button">احسب القسط</button></div>
+        <div id="lnResult"></div>
+      </div>
+    </div>
+
+    <div class="tool-panel" id="tool-meals">
+      <div class="card">
+        <div class="tool-panel-head"><h2>مخطط الوجبات الأسبوعي</h2><button class="tool-close" type="button" data-close-tool aria-label="اقفل الأداة">✕</button></div>
+        <p class="explain">اكتب فطار وغدا وعشا كل يوم من السبت للجمعة، وخطتك بتتحفظ لوحدها وانت بتكتب وبتروح مع نسختك الاحتياطية. واكتب قائمة مشترياتك تحت، أو انسخ الخطة كلها وابعتها للي تحب.</p>
+        <div class="nt-meals" id="mealGrid"></div>
+        <label class="field" style="margin-top:12px">قائمة المشتريات
+          <textarea id="mealShopping" rows="4" placeholder="اكتب اللي محتاج تشتريه، كل حاجة في سطر…"></textarea>
+        </label>
+        <div class="tool-row">
+          <button class="btn" id="mealCopy" type="button">انسخ خطة الأسبوع</button>
+          <button class="btn danger" id="mealClear" type="button">امسح الخطة</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-panel" id="tool-cooking">
+      <div class="card">
+        <div class="tool-panel-head"><h2>مؤقت الطبخ</h2><button class="tool-close" type="button" data-close-tool aria-label="اقفل الأداة">✕</button></div>
+        <p class="explain">شغّل أكتر من مؤقت في نفس الوقت، واحد للرز وواحد للفرن وواحد للبيض، وكل واحد هيرن زي المنبه لما يخلص وانت فاتح التطبيق. اختار من الجاهز أو اكتب اسم ووقت من عندك.</p>
+        <div class="nt-phrases" id="ckPresets"></div>
+        <form id="ckForm">
+          <div class="nt-grid">
+            <label class="field">اسم المؤقت<input id="ckName" type="text" placeholder="مثال: صينية بطاطس" autocomplete="off"></label>
+            <label class="field">الدقايق<input id="ckMin" type="number" inputmode="numeric" min="0" max="600" step="1" placeholder="20"></label>
+            <label class="field">الثواني<input id="ckSec" type="number" inputmode="numeric" min="0" max="59" step="1" placeholder="0"></label>
+          </div>
+          <div class="tool-row"><button class="btn primary" type="submit">شغّل المؤقت</button></div>
+        </form>
+        <div id="ckList"></div>
+      </div>
+    </div>
+
+    <div class="tool-panel" id="tool-voicenotes">
+      <div class="card">
+        <div class="tool-panel-head"><h2>المفكرة الصوتية</h2><button class="tool-close" type="button" data-close-tool aria-label="اقفل الأداة">✕</button></div>
+        <p class="explain">سجّل أفكارك وملاحظاتك بصوتك بدل ما تكتبها، ولو متصفحك بيدعم التفريغ هتلاقي كلامك مكتوب تحت التسجيل تقدر تعدّله قبل الحفظ. تسجيلاتك بتتحفظ على جهازك وبتروح مع نسختك الاحتياطية، فخليها قصيرة عشان النسخة ما تكبرش.</p>
+        <div class="tool-row">
+          <button class="btn primary" id="vnRecord" type="button">سجّل ملاحظة صوتية</button>
+        </div>
+        <div id="vnRec" hidden></div>
+        <div id="vnList"></div>
       </div>
     </div>
 
@@ -5607,7 +6002,7 @@ document.documentElement.dataset.explain="off";}</script>
         <button class="chat-mic" id="chatMicBtn" type="button" aria-label="سجّل رسالة صوتية" title="سجّل رسالة صوتية"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg></button>
         <button class="btn primary" type="submit">ابعت</button>
       </form>
-      <p class="chat-att-hint">دوس المشبك وابعت صورة أو ملف (PDF أو Word أو أي ملف) وهحفظه مرفق على مهمة تختارها — أو الصقه في خانة الكتابة أو اسحبه هنا.</p>
+      <p class="chat-att-hint">دوس المشبك وابعت صورة أو ملف (PDF أو Word أو أي ملف) وهحفظه مرفق على مهمة تختارها — أو الصقه في خانة الكتابة أو اسحبه هنا. والمرفق الكبير ابعته للبوت على تيليجرام والصق كوده (MC-ATT-…) هنا وهربطه بمهمة تختارها.</p>
     </div>
   </section>
 
@@ -5662,6 +6057,36 @@ document.documentElement.dataset.explain="off";}</script>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
         ملف<small>PDF أو Word أو أي ملف</small>
       </button>
+      <button class="td-attach-opt" type="button" data-attach-kind="telegram" aria-expanded="false" aria-controls="tdTgAdd">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.5-6.7c.8-.3 1.5.2 1.1.7z"/></svg>
+        من تيليجرام<small>الصق كود البوت لمرفق كبير</small>
+      </button>
+    </div>
+    <div class="td-tg-add" id="tdTgAdd" hidden>
+      <div class="td-tg-add-grid">
+        <label>اسم المرفق
+          <input id="tdTgName" type="text" autocomplete="off" placeholder="مثال: فيديو شرح الدرس">
+        </label>
+        <label>نوع المرفق
+          <select id="tdTgKind" aria-label="نوع المرفق">
+            <option value="video">فيديو</option>
+            <option value="image">صورة</option>
+            <option value="audio">مقطع صوتي</option>
+            <option value="file">ملف</option>
+          </select>
+        </label>
+        <label>كود البوت أو رابطه أو معرّف الملف
+          <input id="tdTgCode" type="text" autocomplete="off" dir="ltr" style="text-align:left" placeholder="MC-ATT-XXXXXX">
+        </label>
+        <label>حجم المرفق بالميجا (اختياري)
+          <input id="tdTgSize" type="number" min="0" step="0.1" inputmode="decimal" placeholder="مثال: 85">
+        </label>
+      </div>
+      <div class="att-tg-row">
+        <button class="btn primary small" id="tdTgAddBtn" type="button">اربط المرفق بالمهمة</button>
+        <a class="btn tg small" href="https://t.me/rafeeqi_learn_bot?start=attach" target="_blank" rel="noopener noreferrer">افتح البوت وابعت المرفق</a>
+      </div>
+      <p class="explain">للمرفقات الكبيرة — خصوصًا الفيديو اللي عدّى حد التخزين المحلي (30 MB): ابعت الملف لبوت My companion♥️ على تيليجرام على طول، فهيتحفظ عند تيليجرام والبوت هيرد عليك بكود شكله MC-ATT-XXXXXX (أو رابط فيه الكود)، الصقه هنا وهيتربط بالمهمة ويظهر في ملاحظتها والسجل والمحادثة من غير ما ياخد مساحة من التطبيق، والدوس عليه يفتح البوت يبعتهولك. ده محتاج البوت يكون شغال على اللابتوب لحد ما الاستضافة تتنقل، فلو البوت واقف استنى لما يشتغل وجرّب تاني. ومن ناحية التطبيق الربط جاهز، وبيبقى فعّال بعد تحديث البوت وإعادة بنائه على اللابتوب عشان يرد بالكود ويرجع المرفق بيه — لحد ما ده يحصل ما تمسحش النسخة المحلية.</p>
     </div>
     <div class="voice-rec" id="tdVoiceRec" hidden></div>
     <input type="file" id="tdAttachImage" accept="image/*" multiple hidden>
@@ -5669,7 +6094,7 @@ document.documentElement.dataset.explain="off";}</script>
     <input type="file" id="tdAttachAudio" accept="audio/*,.mp3,.m4a,.ogg,.wav,.flac" multiple hidden>
     <input type="file" id="tdAttachFile" multiple hidden>
     <div class="td-attachments" id="tdAttachments"></div>
-    <p class="att-note-hint" id="tdAttachHint" hidden>المرفقات والملاحظة الصوتية بيتحفظوا مع المهمة لما تدوس «احفظ»، وبيروحوا مع نسختك الاحتياطية. تقدر كمان تلصق صورة أو ملف على طول في خانة الملاحظة.</p>
+    <p class="att-note-hint" id="tdAttachHint" hidden>المرفقات والملاحظة الصوتية بيتحفظوا مع المهمة لما تدوس «احفظ»، وبيروحوا مع نسختك الاحتياطية. الصور بتتضغط قبل الحفظ، والحاجات الصغيرة بتتخزن محليًا على طول عشان تفتح بسرعة، والكبير — خصوصًا الفيديو — أنسب له تيليجرام عن طريق البوت من زر «ابعت للبوت يخزّنه» على المرفق أو «من تيليجرام» في المشبك، وده محتاج البوت شغال على اللابتوب لحد نقل الاستضافة، وبيبقى فعّال بعد تحديث البوت وإعادة بنائه عشان يرد بالكود — لحد ما ده يحصل خلي النسخة المحلية زي ما هي. تقدر كمان تلصق صورة أو ملف على طول في خانة الملاحظة.</p>
     <div class="td-prio">
       <div class="td-prio-head">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1-5.4-3-5.4 3 1.1-6.1L3.2 9.4l6.1-.8L12 3z"/></svg>
@@ -6121,7 +6546,11 @@ function freshState(){
     weekGoals: [],
     /* تقييمك بالنجوم لقوالب الأسبوع الجاهزة: {templateId:1..5}
        — بيتحفظ على الجهاز وبيروح مع النسخة الاحتياطية */
-    templateRatings: {}
+    templateRatings: {},
+    /* بيانات الأدوات الجديدة: أدوية ومصروفات وسبحة ومواقيت ووجبات
+       ومفكرة صوتية ومصطلحات خاصة وقروض — بتتحفظ على الجهاز وبتيجي
+       مع النسخة الاحتياطية (toolsData() بيجهزها أول ما تتطلب) */
+    toolsData: null
   };
 }
 var state = freshState();
@@ -10757,7 +11186,8 @@ function histMatches(e){
   if(!q) return true;
   var hay=normSearch((e.title||"")+" "+(e.skill||"")+" "+e.date+" "+
     fmtDay(parseIso(e.date))+" "+(e.note||"")+" "+(e.searchExtra||"")+" "+
-    (e.attachments||[]).map(function(a){return (a.name||"")+" "+(a.transcript||"");}).join(" ")+" "+
+    (e.attachments||[]).map(function(a){return (a.name||"")+" "+(a.transcript||"")+
+      (a.tg&&a.tg.code?" MC-ATT-"+a.tg.code+" تيليجرام":"");}).join(" ")+" "+
     (e.dayIndex>=0&&e.dayIndex<7?DAY_NAMES[e.dayIndex]:""));
   return q.split(/\s+/).every(function(w){return hay.indexOf(w)>-1;});
 }
@@ -11208,9 +11638,10 @@ function completionNoteAtt(c){
   return {note:String(c.note||"").trim(),
     attachments:(Array.isArray(c.attachments)?c.attachments:[])
       .filter(function(a){
-        return a&&typeof a.data==="string"&&
-          (a.kind==="image"||a.kind==="video"||a.kind==="audio"||
-           a.kind==="file");
+        return a&&(a.kind==="image"||a.kind==="video"||a.kind==="audio"||
+           a.kind==="file")&&
+          ((typeof a.data==="string"&&a.data.indexOf("data:")===0)||
+           attTgLinked({tg:cleanTgAtt(a.tg)}));
       }),
     live:null};
 }
@@ -11243,11 +11674,11 @@ function histNoteAttHtml(na,dateIso){
         histAttReg[k]={att:a,live:live,date:detailDate||dateIso};
         return '<button class="cal-datt hist-att" type="button" '+
           'data-hist-att="'+k+'" title="'+esc(a.name||"مرفق")+'">'+
-          (a.kind==="image"
+          (a.kind==="image"&&attHasLocal(a)
             ? '<img src="'+esc(a.data)+'" alt="">'
             : (a.voice?VOICE_MIC_ICON:(ATT_ICONS[a.kind]||CLIP_ICON)))+
           '<span class="att-nm" dir="auto">'+
-          hlText(a.name||"مرفق")+"</span></button>";
+          hlText(a.name||"مرفق")+"</span>"+attTgChipHtml(a)+"</button>";
       }).join("")+'</div><div class="hist-att-player" hidden></div>';
   }
   return html+"</div>";
@@ -11258,6 +11689,11 @@ document.addEventListener("click",function(e){
   var rec=histAttReg[b.dataset.histAtt];
   if(!rec) return;
   var att=rec.att;
+  if(!attHasLocal(att)){
+    window.open(tgAttLink(att),"_blank","noopener");
+    toast("المرفق ده على تيليجرام — البوت هيبعتهولك");
+    return;
+  }
   if(att.kind==="image"){
     $("attLightboxImg").src=att.data;
     $("attLightboxImg").alt=att.name||"";
@@ -14304,10 +14740,11 @@ function renderCalDay(){
         var attsHtml=taskAtts(t).length
           ? '<div class="cal-datts">'+taskAtts(t).map(function(a){
               return '<button class="cal-datt" type="button"'+detailAttrs+">"+
-                (a.kind==="image"
+                (a.kind==="image"&&attHasLocal(a)
                   ? '<img src="'+esc(a.data)+'" alt="">'
                   : (a.voice?VOICE_MIC_ICON:(ATT_ICONS[a.kind]||CLIP_ICON)))+
-                '<span class="att-nm" dir="auto">'+esc(a.name||"مرفق")+"</span></button>";
+                '<span class="att-nm" dir="auto">'+esc(a.name||"مرفق")+"</span>"+
+                attTgChipHtml(a)+"</button>";
             }).join("")+"</div>"
           : "";
         return '<div class="cal-dtask'+(done?" done":"")+'" data-task-row data-day="'+idx+
@@ -19299,6 +19736,23 @@ function handleChat(raw,voice){
     return;
   }
   var norm=chatNorm(text);
+  /* كود مرفق من البوت (MC-ATT-…) أو رابطه: يتربط بمهمة تختارها،
+     والمرفق نفسه محفوظ على تيليجرام عند البوت */
+  var tgCodeIn=parseTgAttInput(text);
+  if(tgCodeIn&&(/MC-ATT-|start=att[_-]|(^|\s)att[_-]/i.test(text)||
+     /file[_ ]?id/i.test(text))){
+    var tgKind=/فيديو|video/i.test(text)?"video"
+      :/صوره|صورة|image|photo/i.test(norm)?"image"
+      :/صوت|audio|voice/i.test(norm)?"audio":"file";
+    var tgAtt={id:nid(),kind:tgKind,
+      name:{video:"فيديو على تيليجرام",image:"صورة على تيليجرام",
+        audio:"مقطع صوتي على تيليجرام",file:"ملف على تيليجرام"}[tgKind],
+      mime:"",size:0,data:"",tg:tgCodeIn,
+      marks:[],ab:null,loop:false,speed:1};
+    var tgBubble=chatAttBubble([tgAtt],"");
+    chatAttPicker([tgAtt],"",tgBubble);
+    return;
+  }
   var dayInfo=chatDayInfo(norm);
   var isChangeSkill=/(^|\s)(ا)?(غير|بدل|عدل|خلي|حول)(\s|$)/.test(norm)
     &&/مهاره/.test(norm)&&!/من غير/.test(norm);
@@ -19399,7 +19853,8 @@ function handleChat(raw,voice){
       +"دقايق التركيز قد ايه؟ / سلسلتي وشاراتي ايه؟ / "
       +"أفضل يوم وأفضل أسبوع ايه؟ / ايه آخر إنجاز عملته؟\n"
       +"• أو دوس الميكروفون اللي جنب خانة الكتابة وابعتلي رسالة صوتية، وهفهمها وأنفذها.\n"
-      +"• أو دوس المشبك وابعت صورة أو ملف (PDF أو Word أو أي ملف)، وهحفظه مرفق على مهمة تختارها أو أعمل مهمة جديدة بيه — وينفع تلصقه أو تسحبه هنا كمان.");
+      +"• أو دوس المشبك وابعت صورة أو ملف (PDF أو Word أو أي ملف)، وهحفظه مرفق على مهمة تختارها أو أعمل مهمة جديدة بيه — وينفع تلصقه أو تسحبه هنا كمان.\n"
+      +"• والمرفق الكبير (خصوصًا الفيديو) ابعته لبوت My companion♥️ على تيليجرام والصق كوده MC-ATT-… هنا، وهربطه بمهمة تختارها ويظهر في ملاحظتها والسجل — وده محتاج البوت شغال على اللابتوب لحد نقل الاستضافة.");
     return;
   }
   if(focusCmd){
@@ -19630,7 +20085,9 @@ function renderChatAttTray(){
         '<span class="ca-main"><span class="ca-name" dir="auto" title="'+
         esc(a.name)+'">'+esc(a.name)+'</span>'+
         '<span class="ca-meta" style="display:block">'+esc(attKindLabel(a))+
-        (a.size?" · "+fmtSize(a.size):"")+'</span></span>'+
+        (a.size?" · "+fmtSize(a.size):"")+
+        (a.size>ATT_TG_SUGGEST_BYTES?" · كبير: تيليجرام أنسب له بعد الحفظ":"")+
+        '</span></span>'+
         '<button class="ca-del" type="button" data-ca-del="'+esc(a.id)+
         '" aria-label="شيل المرفق ده" title="شيل المرفق ده">✕</button></span>';
     }).join("")+'</div>';
@@ -19669,8 +20126,8 @@ function addChatAttFiles(files){
     chain=chain.then(function(){
       var kind=attKindOf(file,"");
       if(file.size>ATT_MAX_BYTES[kind]){
-        toast("«"+file.name+"» كبير ("+fmtSize(file.size)+") — الحد "+
-          fmtSize(ATT_MAX_BYTES[kind])+" عشان يتحفظ مع نسختك الاحتياطية، قصّره وحاول تاني");
+        toast("«"+file.name+"» كبير ("+fmtSize(file.size)+") — حد التخزين المحلي "+
+          fmtSize(ATT_MAX_BYTES[kind])+" عشان التطبيق يفضل خفيف. ابعته لبوت My companion♥️ على تيليجرام على طول، وبعدين اربط كوده من المشبك «من تيليجرام»");
         return;
       }
       var read=kind==="image"?shrinkImage(file):readFileAsDataUrl(file);
@@ -19732,8 +20189,10 @@ function chatAttBubble(atts,caption){
   var log=$("chatLog");
   var div=document.createElement("div");
   div.className="msg me att-msg";
-  var imgs=atts.filter(function(a){ return a.kind==="image"; });
-  var rest=atts.filter(function(a){ return a.kind!=="image"; });
+  var imgs=atts.filter(function(a){
+    return a.kind==="image"&&attHasLocal(a); });
+  var rest=atts.filter(function(a){
+    return !(a.kind==="image"&&attHasLocal(a)); });
   var html="";
   if(imgs.length)
     html+='<div class="chat-att-imgs">'+imgs.map(function(a){
@@ -19741,6 +20200,13 @@ function chatAttBubble(atts,caption){
         '" data-ca-zoom="'+esc(a.id)+'" title="دوس عشان تكبّر الصورة">';
     }).join("")+'</div>';
   html+=rest.map(function(a){
+    if(!attHasLocal(a))
+      return '<a class="chat-att-file" href="'+esc(tgAttLink(a))+
+        '" target="_blank" rel="noopener noreferrer">'+
+        '<span class="ca-ic">'+(ATT_ICONS[a.kind]||ATT_ICONS.file)+"</span>"+
+        '<span class="ca-main"><span class="ca-name" dir="auto">'+esc(a.name)+
+        '</span><span class="ca-meta" style="display:block">محفوظ على تيليجرام عند البوت — دوس عشان يبعتهولك</span></span>'+
+        attTgChipHtml(a)+"</a>";
     if(a.kind==="video")
       return '<video class="chat-att-media" controls playsinline '+
         'preload="metadata" src="'+esc(a.data)+'"></video>';
@@ -19831,6 +20297,8 @@ function chatAttachToTask(day,task,atts,caption,addNote,isNew,bubble){
     lines+="\nو"+chatAttWord(skipped)+" كان موجود أصلاً على المهمة فما اتكررش.";
   if(addNote&&caption&&fresh.length)
     lines+="\nوضفت تعليقك لملاحظة المهمة.";
+  if(fresh.some(function(a){return a.size>ATT_TG_SUGGEST_BYTES;}))
+    lines+="\nفيهم مرفق كبير — من تفاصيل المهمة دوس «ابعت للبوت يخزّنه على تيليجرام» عشان التطبيق يفضل خفيف، والصغير بيبقى محلي سريع زي ما هو.";
   var addedIds=fresh.map(function(a){ return a.id; });
   chatMsg("bebo",lines,null,[
     {label:"افتح تفاصيل المهمة",keep:true,fn:function(){
@@ -21498,13 +21966,18 @@ function applyBackup(data){
        ما تمسحش تقييمك الحالي */
     templateRatings: Object.keys(cleanTemplateRatings(data.templateRatings)).length
       ? cleanTemplateRatings(data.templateRatings)
-      : (state.templateRatings||{})
+      : (state.templateRatings||{}),
+    /* بيانات الأدوات الجديدة بتيجي مع النسخة، ونسخة قديمة من غيرها
+       ما تمسحش أدويتك ومصروفاتك وتسجيلاتك الحالية */
+    toolsData: ntHasData(cleanToolsData(data.toolsData))
+      ? cleanToolsData(data.toolsData) : (state.toolsData||null)
   };
   saveFriendGroup();
   wgLoaded=true; wgEditingId=null; wgNoteDrafts={};
   saveWeekGoals();
   wtplLoaded=true;
   saveTemplateRatings();
+  toolsData(); saveToolsData();
   habitsTouched=true; habitsReady=true; saveNotifyPref();
   $("noteText").value=state.notes;
   renderFbAdmin();
@@ -21708,10 +22181,13 @@ function openTool(name,scroll){
     t.setAttribute("aria-pressed",willOpen&&t.dataset.tool===name?"true":"false");
   });
   openToolName=willOpen?name:"";
+  if(openToolName!=="qrscan"&&typeof qsStopCamera==="function") qsStopCamera();
   $("panel-tools").classList.toggle("tool-open",willOpen);
   if(willOpen){
     panel.classList.add("open");
     if(name==="qr" && !$("qrBox").innerHTML) genQr();
+    if(["meds","medterms","expenses","prayer","tasbih","loan","meals",
+        "cooking","voicenotes"].indexOf(name)!==-1) renderNewTools();
     if(name==="feedback"){
       if(!$("fbContact").value) $("fbContact").value=state.email||state.name||"";
     }
@@ -22302,9 +22778,14 @@ $("convCopy").addEventListener("click",function(){
 });
 
 /* ================= مرفقات ملاحظة المهمة (مشبك: صورة / فيديو / صوت) =================
-   المرفق بيتحفظ مع المهمة نفسها (data URL جوه حالة الجدول)، فبيروح مع
-   النسخة الاحتياطية ويرجع منها. الصور بتتصغّر قبل الحفظ عشان النسخة
-   ما تكبرش، والصوت بيشتغل على نفس مشغّل «موسيقى وصوتيات» فبياخد
+   المرفق الصغير بيتحفظ مع المهمة نفسها (data URL جوه حالة الجدول)،
+   فبيروح مع النسخة الاحتياطية ويرجع منها ويفتح بسرعة. والمرفق الكبير
+   — خصوصًا الفيديو — بيتخزن على تيليجرام عن طريق البوت: بيتبعت للبوت
+   فيتحفظ عند تيليجرام ويرجع بكود MC-ATT-XXXXXX (أو معرّف ملف file_id)
+   يتربط بالمهمة في att.tg، وساعتها ممكن النسخة المحلية تتمسح ويبقى
+   المرفق على تيليجرام بس عشان التطبيق يفضل خفيف. ده محتاج البوت يكون
+   شغال على اللابتوب لحد ما الاستضافة تتنقل. الصور بتتصغّر قبل الحفظ
+   عشان النسخة ما تكبرش، والصوت بيشتغل على نفس مشغّل «موسيقى وصوتيات» فبياخد
    التشغيل في الخلفية والمشغل المصغر والتحكم من شاشة القفل، لكن
    واجهته هنا مخصوصة: موجة صوتية وأدوات مساعدة، مش المشغّل التقليدي. */
 var tdDraftAttachments=[];
@@ -22327,22 +22808,90 @@ function attKindLabel(att){
     :att.kind==="image"?"صورة":att.kind==="video"?"فيديو"
     :att.kind==="audio"?"مقطع صوتي":"ملف "+attExt(att.name);
 }
+/* ---------- تخزين المرفقات على تيليجرام عن طريق البوت ----------
+   att.tg = {code, fileId, status:"linked"|"pending", at}
+   الكود هو اللي البوت بيرده بعد ما يستلم الملف ويحفظه عند تيليجرام،
+   والدوس على المرفق بيفتح البوت بـ ?start=att_CODE فيبعته تاني.
+   الرابط ما بيتحفظش زي ما هو: بيتبني دايمًا من الكود على رابط البوت
+   الرسمي بس، فنسخة احتياطية ملعوب فيها ما توديش لحد تاني. */
+function cleanTgCode(code){
+  var c=String(code||"").trim().toUpperCase()
+    .replace(/^MC-ATT-/,"").replace(/^ATT[_-]/,"");
+  return /^[A-Z0-9]{4,16}$/.test(c)?c:"";
+}
+function cleanTgAtt(tg){
+  if(!tg||typeof tg!=="object") return null;
+  var code=cleanTgCode(tg.code);
+  var fileId=/^[A-Za-z0-9_-]{20,220}$/.test(String(tg.fileId||"").trim())
+    ? String(tg.fileId).trim() : "";
+  var status=tg.status==="pending"?"pending":"linked";
+  if(status==="linked"&&!code&&!fileId) return null;
+  return {code:code,fileId:fileId,status:status,
+    at:isFinite(tg.at)&&tg.at>0?+tg.at:0};
+}
+function parseTgAttInput(text){
+  /* بيقبل رد البوت زي ما هو: كود MC-ATT-XXXXXX، أو رابط البوت اللي فيه
+     start=att_XXXXXX، أو معرّف ملف file_id لوحده أو بعد كلمة file_id */
+  var t=String(text||"").trim();
+  if(!t) return null;
+  var m=/MC-ATT-([A-Za-z0-9]{4,16})/i.exec(t)
+    ||/t\.me\/rafeeqi_learn_bot\?start=att[_-]([A-Za-z0-9]{4,16})/i.exec(t)
+    ||/(?:^|\s)att[_-]([A-Za-z0-9]{4,16})(?:\s|$)/i.exec(t);
+  if(m) return {code:cleanTgCode(m[1]),fileId:"",status:"linked",at:Date.now()};
+  var f=/file[_ ]?id\s*[:=]?\s*([A-Za-z0-9_-]{20,220})/i.exec(t)
+    ||/^([A-Za-z0-9_-]{30,220})$/.exec(t);
+  if(f) return {code:"",fileId:f[1],status:"linked",at:Date.now()};
+  var bare=cleanTgCode(t);
+  if(bare&&/^[A-Za-z0-9]{4,16}$/.test(t))
+    return {code:bare,fileId:"",status:"linked",at:Date.now()};
+  return null;
+}
+function tgAttLink(att){
+  var tg=att&&att.tg;
+  return tg&&tg.code ? TG_BOT_URL+"?start=att_"+tg.code : TG_BOT_URL;
+}
+function attTgLinked(att){
+  return !!(att&&att.tg&&att.tg.status==="linked"&&(att.tg.code||att.tg.fileId));
+}
+function attHasLocal(att){
+  return !!(att&&typeof att.data==="string"&&att.data.indexOf("data:")===0);
+}
+var ATT_TG_SUGGEST_BYTES=8*1024*1024;
+function attStorageLabel(att){
+  if(attTgLinked(att))
+    return attHasLocal(att)?"تيليجرام (بكود البوت) + نسخة محلية"
+      :"على تيليجرام بكود البوت";
+  if(att&&att.tg&&att.tg.status==="pending") return "مستني كود البوت";
+  if(att&&att.size>ATT_TG_SUGGEST_BYTES) return "محلي — كبير، تيليجرام أنسب له";
+  return "محلي سريع";
+}
+function attTgChipHtml(att){
+  return attTgLinked(att)
+    ? '<span class="att-tg-chip">'+TG_ICON+"تيليجرام</span>" : "";
+}
 function cleanAttachments(list){
   if(!Array.isArray(list)) return [];
   return list.filter(function(a){
     /* نسخة احتياطية ملعوب فيها ما تعديش: نوع معروف + base64 بس،
        ونوع الوسائط لازم يطابق خانة المرفق. الملف العام (PDF / Word…)
-       بيتنزّل بس ومش بيتنفذ، فأي mime مقبول ليه */
+       بيتنزّل بس ومش بيتنفذ، فأي mime مقبول ليه. والمرفق اللي على
+       تيليجرام بس مالوش data، فبيعدي بكود البوت أو معرّف ملفه */
     if(!a||(a.kind!=="image"&&a.kind!=="video"&&a.kind!=="audio"&&
-       a.kind!=="file")||typeof a.data!=="string") return false;
+       a.kind!=="file")) return false;
+    if(attTgLinked({tg:cleanTgAtt(a.tg)})&&
+       (typeof a.data!=="string"||!a.data)) return true;
+    if(typeof a.data!=="string") return false;
     var m=/^data:([a-z0-9.+-]+)\/([a-z0-9.+-]+);base64,[A-Za-z0-9+/=\s]+$/i
       .exec(a.data);
     if(a.kind==="file")
       return !!m||/^data:;base64,[A-Za-z0-9+/=\s]+$/i.test(a.data);
     return !!m&&m[1].toLowerCase()===a.kind;
   }).map(function(a){
+    var tg=cleanTgAtt(a.tg);
+    var local=typeof a.data==="string"&&a.data.indexOf("data:")===0;
     return {id:a.id||nid(),kind:a.kind,name:String(a.name||"مرفق"),
-      mime:String(a.mime||""),size:+a.size||0,data:a.data,
+      mime:String(a.mime||""),size:+a.size||0,data:local?a.data:"",
+      tg:tg,
       marks:Array.isArray(a.marks)?a.marks.filter(function(m){return isFinite(m)&&m>=0;})
         .map(Number).sort(function(x,y){return x-y;}):[],
       ab:(a.ab&&isFinite(a.ab.a)&&isFinite(a.ab.b)&&a.ab.b>a.ab.a)
@@ -22365,6 +22914,7 @@ function fmtSize(bytes){
 }
 function setAttachMenu(open){
   $("tdAttachMenu").hidden=!open;
+  if(!open&&$("tdTgAdd")) $("tdTgAdd").hidden=true;
   $("tdAttachBtn").setAttribute("aria-expanded",open?"true":"false");
   if(open) $("tdAttachHint").hidden=false;
 }
@@ -22391,6 +22941,7 @@ function fallbackPeaks(att){
   return peaks;
 }
 function probeAttAudio(att){
+  if(!attHasLocal(att)) return;
   if(att.dur&&!attDurations[att.id]) attDurations[att.id]=att.dur;
   if(attDurations[att.id]){ decodeAttPeaks(att); return; }
   var probe=document.createElement("audio");
@@ -22455,6 +23006,52 @@ function attMarksHtml(att){
       'data-att-id="'+esc(att.id)+'" data-mark-idx="'+i+'" aria-label="امسح العلامة">✕</button></span>';
   }).join("");
 }
+function attTgRowHtml(att){
+  /* شارة مكان التخزين + أزرار تيليجرام: إرسال للبوت، ربط كوده،
+     فتح المرفق منه، ومسح النسخة المحلية بعد الربط */
+  var linked=attTgLinked(att);
+  var pending=att.tg&&att.tg.status==="pending";
+  var html='<div class="att-tg-row"><span class="att-tg-badge'+
+    (linked?"":pending?" pending":" local")+'">'+TG_ICON+
+    esc(attStorageLabel(att))+"</span>";
+  if(linked&&att.tg.code)
+    html+='<span class="att-tg-code">MC-ATT-'+esc(att.tg.code)+"</span>";
+  if(linked){
+    html+='<a class="att-tool" href="'+esc(tgAttLink(att))+
+      '" target="_blank" rel="noopener noreferrer">افتحه من البوت</a>'+
+      '<button class="att-tool" type="button" data-att-act="tg-copy" data-att-id="'+
+      esc(att.id)+'">انسخ الكود</button>';
+    if(attHasLocal(att))
+      html+='<button class="att-tool" type="button" data-att-act="tg-drop-local" data-att-id="'+
+        esc(att.id)+'">'+(att._tgConfirm?"متأكد؟ امسح النسخة المحلية":"امسح النسخة المحلية وخليه على تيليجرام بس")+"</button>"+
+        '<button class="att-tool" type="button" data-att-act="tg-unlink" data-att-id="'+
+        esc(att.id)+'">فك ربط تيليجرام</button>';
+  }else if(attHasLocal(att)){
+    html+='<button class="att-tool" type="button" data-att-act="tg-send" data-att-id="'+
+      esc(att.id)+'">ابعت للبوت يخزّنه على تيليجرام</button>'+
+      '<button class="att-tool" type="button" data-att-act="tg-code-toggle" data-att-id="'+
+      esc(att.id)+'" aria-expanded="'+(att._tgOpen||pending?"true":"false")+
+      '">عندي كود من البوت</button>';
+  }
+  html+="</div>";
+  if(!linked&&attHasLocal(att)&&(att._tgOpen||pending))
+    html+='<div class="att-tg-link">'+
+      '<input type="text" data-att-tg-input="'+esc(att.id)+
+      '" autocomplete="off" dir="ltr" style="text-align:left" '+
+      'placeholder="MC-ATT-XXXXXX" aria-label="كود البوت أو رابطه أو معرّف الملف">'+
+      '<button class="att-tool" type="button" data-att-act="tg-link" data-att-id="'+
+      esc(att.id)+'">اربط الكود بالمرفق</button></div>';
+  return html;
+}
+function attTgOnlyHtml(att){
+  return '<div class="att-tg-only"><span class="att-kind">'+
+    (att.voice?VOICE_MIC_ICON:ATT_ICONS[att.kind])+"</span>"+
+    '<span class="att-tg-only-txt">المرفق ده مربوط بكود البوت على تيليجرام'+
+    (att.size?" · "+fmtSize(att.size):"")+
+    " — دوس «افتحه من البوت» وهيبعتهولك على طول، من غير ما ياخد مساحة من التطبيق.</span></div>"+
+    (att.transcript?'<p class="att-transcript" dir="auto"><span>نص الملاحظة الصوتية</span>'+
+      esc(att.transcript)+"</p>":"");
+}
 function attCardHtml(att){
   var head='<div class="att-head"><span class="att-kind">'+
     (att.voice?VOICE_MIC_ICON:ATT_ICONS[att.kind])+'</span>'+
@@ -22463,17 +23060,21 @@ function attCardHtml(att){
     (att.size?'<span class="att-size">'+fmtSize(att.size)+'</span>':"")+
     '<button class="att-del" type="button" data-att-act="delete" data-att-id="'+esc(att.id)+
     '" aria-label="امسح المرفق" title="امسح المرفق">✕</button></div>';
+  if(!attHasLocal(att))
+    return '<div class="att-card" data-att-id="'+esc(att.id)+'">'+head+
+      attTgOnlyHtml(att)+attTgRowHtml(att)+'</div>';
   if(att.kind==="image")
     return '<div class="att-card" data-att-id="'+esc(att.id)+'">'+head+
       '<img class="att-img" data-att-act="open-image" data-att-id="'+esc(att.id)+
-      '" src="'+esc(att.data)+'" alt="'+esc(att.name)+'" title="دوس عشان تكبّر الصورة"></div>';
+      '" src="'+esc(att.data)+'" alt="'+esc(att.name)+'" title="دوس عشان تكبّر الصورة">'+
+      attTgRowHtml(att)+'</div>';
   if(att.kind==="video")
     return '<div class="att-card" data-att-id="'+esc(att.id)+'">'+head+
       '<video class="att-video" controls playsinline preload="metadata" src="'+esc(att.data)+'"></video>'+
       '<div class="att-tools">'+
       '<button class="att-tool" type="button" data-att-act="pip" data-att-id="'+esc(att.id)+'">صورة جوه صورة</button>'+
       '<button class="att-tool" type="button" data-att-act="fullscreen" data-att-id="'+esc(att.id)+'">ملء الشاشة</button>'+
-      '</div></div>';
+      '</div>'+attTgRowHtml(att)+'</div>';
   if(att.kind==="file")
     return '<div class="att-card" data-att-id="'+esc(att.id)+'">'+head+
       '<div class="att-file-row"><span class="att-file-ext">'+esc(attExt(att.name))+'</span>'+
@@ -22482,7 +23083,7 @@ function attCardHtml(att){
       ' — نزّله وافتحه على جهازك.</span>'+
       '<a class="att-tool" href="'+esc(att.data)+'" download="'+esc(att.name)+'">'+
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg>'+
-      'نزّل الملف</a></div></div>';
+      'نزّل الملف</a></div>'+attTgRowHtml(att)+'</div>';
   var peaks=attPeaks[att.id]||fallbackPeaks(att);
   return '<div class="att-card" data-att-id="'+esc(att.id)+'">'+head+
     '<div class="att-wave" data-att-wave="'+esc(att.id)+'" role="button" tabindex="0" '+
@@ -22525,6 +23126,7 @@ function attCardHtml(att){
     '<div class="att-marks">'+attMarksHtml(att)+'</div>'+
     (att.transcript?'<p class="att-transcript" dir="auto"><span>نص الملاحظة الصوتية</span>'+
       esc(att.transcript)+'</p>':"")+
+    attTgRowHtml(att)+
   '</div>';
 }
 function renderTdAttachments(){
@@ -22610,6 +23212,11 @@ function ensureAttTrack(att){
   return i;
 }
 function playAttAudio(att,seekTo){
+  if(!attHasLocal(att)){
+    toast("المقطع ده على تيليجرام — افتحه من البوت وهيبعتهولك");
+    window.open(tgAttLink(att),"_blank","noopener");
+    return Promise.resolve();
+  }
   var i=ensureAttTrack(att);
   if(i===music.idx&&audioEl.src){
     stopFocusSound();
@@ -22696,8 +23303,8 @@ function addAttFiles(files,forcedKind){
       var kind=attKindOf(file,forcedKind);
       if(!kind) return;
       if(file.size>ATT_MAX_BYTES[kind]){
-        toast("«"+file.name+"» كبير ("+fmtSize(file.size)+") — الحد "+
-          fmtSize(ATT_MAX_BYTES[kind])+" عشان يتحفظ مع نسختك الاحتياطية، قصّره وحاول تاني");
+        toast("«"+file.name+"» كبير ("+fmtSize(file.size)+") — حد التخزين المحلي "+
+          fmtSize(ATT_MAX_BYTES[kind])+". ابعته للبوت على تيليجرام على طول وبعدين الصق كوده هنا في المحادثة أو اربطه من تفاصيل المهمة");
         return;
       }
       var read=kind==="image"?shrinkImage(file):readFileAsDataUrl(file);
@@ -22729,6 +23336,13 @@ document.querySelectorAll("[data-attach-kind]").forEach(function(btn){
   btn.addEventListener("click",function(){
     var kind=btn.dataset.attachKind;
     if(kind==="voice") return; /* التسجيل بيبدأ من وحدة الصوت تحت */
+    if(kind==="telegram"){
+      var panel=$("tdTgAdd"), open=panel.hidden;
+      panel.hidden=!open;
+      btn.setAttribute("aria-expanded",open?"true":"false");
+      if(open){ $("tdAttachHint").hidden=false; $("tdTgCode").focus(); }
+      return;
+    }
     $({image:"tdAttachImage",video:"tdAttachVideo",audio:"tdAttachAudio",
       file:"tdAttachFile"}[kind]).click();
   });
@@ -22741,6 +23355,65 @@ document.querySelectorAll("[data-attach-kind]").forEach(function(btn){
     e.target.value="";
   });
 });
+$("tdTgAddBtn").addEventListener("click",function(){
+  var tg=parseTgAttInput($("tdTgCode").value);
+  if(!tg){
+    toast("الصق كود البوت زي ما وصلك (MC-ATT-XXXXXX) أو رابطه أو معرّف الملف");
+    $("tdTgCode").focus();
+    return;
+  }
+  var kind=$("tdTgKind").value;
+  var name=$("tdTgName").value.trim()||
+    ({video:"فيديو على تيليجرام",image:"صورة على تيليجرام",
+      audio:"مقطع صوتي على تيليجرام",file:"ملف على تيليجرام"}[kind]);
+  var sizeMb=parseFloat($("tdTgSize").value);
+  tdDraftAttachments.push({id:nid(),kind:kind,name:name,mime:"",
+    size:isFinite(sizeMb)&&sizeMb>0?Math.round(sizeMb*1048576):0,
+    data:"",tg:tg,marks:[],ab:null,loop:false,speed:1});
+  $("tdTgName").value=""; $("tdTgCode").value=""; $("tdTgSize").value="";
+  $("tdTgAdd").hidden=true;
+  setAttachMenu(false);
+  renderTdAttachments();
+  toast("اتربط المرفق اللي على تيليجرام بالمهمة — دوس «احفظ» عشان يثبت معها");
+});
+/* إرسال مرفق محلي للبوت عشان يخزّنه على تيليجرام: مشاركة الملف من
+   الجهاز (تختار تيليجرام وبعده البوت)، ولو المشاركة مش متاحة بينزل
+   الملف ويتفتح البوت تبعته بنفسك. البوت بيرد بكود MC-ATT يتربط هنا */
+function sendAttToBot(att){
+  att.tg={code:"",fileId:"",status:"pending",at:Date.now()};
+  att._tgOpen=true;
+  renderTdAttachments();
+  var note="ابعته لبوت My companion♥️، وهيرد عليك بكود MC-ATT — "+
+    "الصقه هنا واربطه، وبعدها تقدر تمسح النسخة المحلية. "+
+    "ده محتاج البوت شغال على اللابتوب لحد نقل الاستضافة";
+  var file=null;
+  try{
+    var comma=att.data.indexOf(","), bin=atob(att.data.slice(comma+1));
+    var bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    file=new File([bytes],att.name,
+      {type:att.mime||"application/octet-stream"});
+  }catch(e){ file=null; }
+  if(file&&navigator.share&&navigator.canShare&&
+     navigator.canShare({files:[file]})){
+    navigator.share({files:[file]}).then(function(){
+      toast("اختار تيليجرام وبعده البوت — "+note);
+    }).catch(function(err){
+      if(err&&err.name==="AbortError"){
+        toast("ما اتبعتش حاجة — لما تبعته للبوت الصق كوده هنا");
+        return;
+      }
+      window.open(TG_BOT_URL+"?start=attach","_blank","noopener");
+      toast("افتح البوت وابعت الملف له — "+note);
+    });
+    return;
+  }
+  var a=document.createElement("a");
+  a.href=att.data; a.download=att.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  window.open(TG_BOT_URL+"?start=attach","_blank","noopener");
+  toast("نزّلنا الملف وفتحنا البوت — "+note);
+}
 $("tdNote").addEventListener("paste",function(e){
   var files=e.clipboardData&&e.clipboardData.files;
   if(files&&files.length){ e.preventDefault(); addAttFiles(files,""); }
@@ -22773,7 +23446,43 @@ $("tdAttachments").addEventListener("click",function(e){
   var att=attById(btn.dataset.attId);
   if(!att) return;
   var act=btn.dataset.attAct;
-  if(act==="delete"){
+  if(act==="tg-send"){
+    sendAttToBot(att);
+  }else if(act==="tg-code-toggle"){
+    att._tgOpen=!att._tgOpen;
+    renderTdAttachments();
+    var inp=$("tdAttachments").querySelector('[data-att-tg-input="'+att.id+'"]');
+    if(inp) inp.focus();
+  }else if(act==="tg-link"){
+    var box=$("tdAttachments").querySelector('[data-att-tg-input="'+att.id+'"]');
+    var tg=parseTgAttInput(box?box.value:"");
+    if(!tg){
+      toast("الصق كود البوت زي ما وصلك (MC-ATT-XXXXXX) أو رابطه أو معرّف الملف");
+      if(box) box.focus();
+      return;
+    }
+    att.tg=tg; att._tgOpen=false; att._tgConfirm=false;
+    renderTdAttachments();
+    toast("اتربط المرفق بتيليجرام — دوس «احفظ» عشان يثبت، وتقدر تمسح النسخة المحلية عشان التطبيق يفضل خفيف");
+  }else if(act==="tg-copy"){
+    copyTextToClipboard(att.tg&&att.tg.code?"MC-ATT-"+att.tg.code
+      :(att.tg?att.tg.fileId:""),"اتنسخ كود المرفق");
+  }else if(act==="tg-drop-local"){
+    if(!att._tgConfirm){
+      att._tgConfirm=true;
+      renderTdAttachments();
+      toast("اتأكد الأول إن البوت رد عليك بالكود وبعتلك المرفق لما دوست «افتحه من البوت» — النسخة المحلية هتتمسح والمرفق هيفضل على تيليجرام عند البوت، دوس تاني للتأكيد");
+      return;
+    }
+    att.data=""; att._tgConfirm=false;
+    removeAttTrack(att.id);
+    renderTdAttachments();
+    toast("اتمسحت النسخة المحلية — المرفق على تيليجرام بس دلوقتي، دوس «احفظ» عشان يثبت");
+  }else if(act==="tg-unlink"){
+    att.tg=null; att._tgConfirm=false;
+    renderTdAttachments();
+    toast("اتفك ربط تيليجرام — المرفق رجع محلي بس، دوس «احفظ» عشان يثبت");
+  }else if(act==="delete"){
     tdDraftAttachments=tdDraftAttachments.filter(function(a){return a.id!==att.id;});
     removeAttTrack(att.id);
     renderTdAttachments();
@@ -23710,7 +24419,18 @@ var SC_STATIC = [
   ["QR للينكات","tool:qr","qr","الأدوات"],
   ["اختيار عشوائي","tool:random","ra","الأدوات"],
   ["حفظ على جيميل","tool:backup","ba","الأدوات"],
-  ["قول رأيك","tool:feedback","fb","الأدوات"]
+  ["قول رأيك","tool:feedback","fb","الأدوات"],
+  ["مؤقت الأدوية","tool:meds","md","الأدوات"],
+  ["مترجم طبي","tool:medterms","mt","الأدوات"],
+  ["مسجل المصروفات","tool:expenses","ex","الأدوات"],
+  ["مواقيت الصلاة","tool:prayer","pr","الأدوات"],
+  ["عداد السبحة","tool:tasbih","ts","الأدوات"],
+  ["ضغط صور وPDF","tool:compress","cp","الأدوات"],
+  ["ماسح QR","tool:qrscan","qs","الأدوات"],
+  ["حاسبة القروض","tool:loan","ln","الأدوات"],
+  ["مخطط الوجبات","tool:meals","ml","الأدوات"],
+  ["مؤقت الطبخ","tool:cooking","ck","الأدوات"],
+  ["مفكرة صوتية","tool:voicenotes","vn","الأدوات"]
 ];
 var SC_CODE = {}, SC_BY_CODE = {};
 SC_STATIC.forEach(function(it){ SC_CODE[it[1]]=it[2]; SC_BY_CODE[it[2]]=it[1]; });
@@ -24273,6 +24993,1406 @@ function readBotHash(){
   try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
   queueBotPayload(payload);
 }
+
+/* ================= أدوات جديدة =================
+   مؤقت أدوية، مترجم طبي، مصروفات، مواقيت صلاة، سبحة، ضغط صور وPDF،
+   ماسح QR، قروض، مخطط وجبات، مؤقت طبخ، مفكرة صوتية، وسعرات وفلاش
+   من عنوان مهمة. بياناتها في state.toolsData: بتتحفظ على الجهاز
+   وبتيجي مع النسخة الاحتياطية، ونسخة قديمة من غيرها ما تمسحهاش.
+   اللي موجود أصلًا ما اتكررش: حاسبة الجرعات وIV وBMI في الحاسبات
+   السريعة، والفلاش كاردز والقوالب والمنبهات الذكية شغالين زي ما هما. */
+var NT_KEY="rafeeqi_tools_data";
+var ntLoaded=false;
+function ntDefault(){
+  return {meds:[],expenses:[],currency:"جنيه",customTerms:[],
+    tasbih:{count:0,total:0,rounds:0,target:33,phrase:"سبحان الله"},
+    prayer:{city:"القاهرة",lat:30.0444,lng:31.2357,method:"egypt",asr:1,alarm:false},
+    meals:{cells:{},shopping:""},
+    loan:{amount:"",down:"",rate:"",months:""},
+    voiceNotes:[]};
+}
+function ntNum(v,min,max){
+  var n=parseFloat(v); if(!isFinite(n)) return null;
+  if(min!==undefined&&n<min) return null;
+  if(max!==undefined&&n>max) return null;
+  return n;
+}
+function ntTimeOk(s){ return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s||"")); }
+function cleanToolsData(d){
+  var out=ntDefault();
+  if(!d||typeof d!=="object") return out;
+  if(Array.isArray(d.meds)) out.meds=d.meds.filter(function(m){
+    return m&&String(m.name||"").trim();
+  }).slice(-50).map(function(m){
+    return {id:m.id||nid(),name:String(m.name).trim().slice(0,80),
+      dose:String(m.dose||"").slice(0,120),
+      mode:m.mode==="interval"?"interval":"times",
+      times:(Array.isArray(m.times)?m.times:[]).filter(ntTimeOk).slice(0,12),
+      every:ntNum(m.every,0.25,72)||8,
+      first:ntTimeOk(m.first)?m.first:"08:00",
+      enabled:m.enabled!==false,
+      taken:(Array.isArray(m.taken)?m.taken:[]).map(String).slice(-200),
+      fired:String(m.fired||"")};
+  }).filter(function(m){ return m.mode==="interval"||m.times.length; });
+  if(Array.isArray(d.expenses)) out.expenses=d.expenses.filter(function(e){
+    return e&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||"")&&ntNum(e.amount,0.01)!==null;
+  }).slice(-1000).map(function(e){
+    return {id:e.id||nid(),date:String(e.date),amount:ntNum(e.amount),
+      cat:String(e.cat||"أخرى").slice(0,40),note:String(e.note||"").slice(0,120)};
+  });
+  if(typeof d.currency==="string"&&d.currency.trim())
+    out.currency=d.currency.trim().slice(0,20);
+  if(Array.isArray(d.customTerms)) out.customTerms=d.customTerms.filter(function(t){
+    return t&&String(t.en||"").trim()&&String(t.ar||"").trim();
+  }).slice(-300).map(function(t){
+    return {id:t.id||nid(),en:String(t.en).trim().slice(0,80),
+      ar:String(t.ar).trim().slice(0,120)};
+  });
+  if(d.tasbih&&typeof d.tasbih==="object"){
+    out.tasbih={count:Math.max(0,Math.round(+d.tasbih.count||0)),
+      total:Math.max(0,Math.round(+d.tasbih.total||0)),
+      rounds:Math.max(0,Math.round(+d.tasbih.rounds||0)),
+      target:[0,33,100,500,1000].indexOf(+d.tasbih.target)!==-1?+d.tasbih.target:33,
+      phrase:String(d.tasbih.phrase||"سبحان الله").slice(0,80)||"سبحان الله"};
+  }
+  if(d.prayer&&typeof d.prayer==="object"){
+    var p=d.prayer;
+    out.prayer={city:String(p.city||"القاهرة").slice(0,60),
+      lat:ntNum(p.lat,-90,90)!==null?ntNum(p.lat):30.0444,
+      lng:ntNum(p.lng,-180,180)!==null?ntNum(p.lng):31.2357,
+      method:["egypt","mwl","makkah","isna","karachi"].indexOf(p.method)!==-1?p.method:"egypt",
+      asr:+p.asr===2?2:1,alarm:!!p.alarm};
+  }
+  if(d.meals&&typeof d.meals==="object"){
+    var cells={};
+    if(d.meals.cells&&typeof d.meals.cells==="object")
+      Object.keys(d.meals.cells).forEach(function(k){
+        if(/^[0-6]-[0-2]$/.test(k))
+          cells[k]=String(d.meals.cells[k]||"").slice(0,120);
+      });
+    out.meals={cells:cells,shopping:String(d.meals.shopping||"").slice(0,4000)};
+  }
+  if(d.loan&&typeof d.loan==="object"){
+    ["amount","down","rate","months"].forEach(function(k){
+      var v=ntNum(d.loan[k],0);
+      out.loan[k]=v===null?"":String(v);
+    });
+  }
+  if(Array.isArray(d.voiceNotes)) out.voiceNotes=d.voiceNotes.filter(function(v){
+    return v&&typeof v.data==="string"&&
+      /^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=\s]+$/i.test(v.data);
+  }).slice(-100).map(function(v){
+    return {id:v.id||nid(),date:/^\d{4}-\d{2}-\d{2}$/.test(v.date||"")?v.date:iso(today),
+      time:ntTimeOk(v.time)?v.time:"",
+      title:String(v.title||"ملاحظة صوتية").slice(0,100),
+      transcript:String(v.transcript||"").slice(0,4000),
+      dur:Math.max(0,+v.dur||0),mime:String(v.mime||"audio/webm").slice(0,60),
+      size:Math.max(0,+v.size||0),data:v.data};
+  });
+  return out;
+}
+function ntHasData(d){
+  return !!(d&&(d.meds.length||d.expenses.length||d.customTerms.length||
+    d.voiceNotes.length||d.tasbih.total||Object.keys(d.meals.cells).length||
+    d.meals.shopping||d.loan.amount));
+}
+function toolsData(){
+  if(!state.toolsData||typeof state.toolsData!=="object")
+    state.toolsData=ntDefault();
+  if(!ntLoaded){
+    ntLoaded=true;
+    if(!ntHasData(state.toolsData)){
+      try{
+        var saved=cleanToolsData(JSON.parse(localStorage.getItem(NT_KEY)||"null"));
+        if(ntHasData(saved)) state.toolsData=saved;
+      }catch(e){ /* تخزين مقفول: تشتغل طول ما الصفحة مفتوحة */ }
+    }
+  }
+  return state.toolsData;
+}
+function saveToolsData(){
+  try{ localStorage.setItem(NT_KEY,JSON.stringify(state.toolsData)); return true; }
+  catch(e){ return false; }
+}
+function ntMoney(v){
+  var n=Math.round((+v||0)*100)/100;
+  return n.toLocaleString("en-GB",
+    {maximumFractionDigits:2});
+}
+function ntFmtTime(hhmm){
+  if(!ntTimeOk(hhmm)) return hhmm||"";
+  var p=hhmm.split(":"), h=+p[0];
+  if(state.lang==="en"){
+    var ap=h<12?"AM":"PM", h12=h%12||12;
+    return h12+":"+p[1]+" "+ap;
+  }
+  var apAr=h<12?"صباحًا":"مساءً", hAr=h%12||12;
+  return hAr+":"+p[1]+" "+apAr;
+}
+function ntWhenLabel(date){
+  var now=new Date(), diff=date-now;
+  var day=iso(date)===iso(now)?"النهاردة":
+    iso(date)===iso(addDays(now,1))?"بكره":fmtDay(date);
+  var mins=Math.round(diff/60000);
+  var rel="";
+  if(mins<0) rel=" (فاتت من "+Math.abs(mins)+" دقيقة)";
+  else if(mins===0) rel=" (دلوقتي)";
+  else if(mins<60) rel=" (بعد "+mins+" دقيقة)";
+  else if(mins<1440){
+    var h=Math.floor(mins/60), m=mins%60;
+    rel=" (بعد "+h+" ساعة"+(m?" و"+m+" دقيقة":"")+")";
+  }
+  return day+" "+ntFmtTime(hhmmOf(date))+rel;
+}
+
+/* ---------- مؤقت الأدوية ---------- */
+function medOccurrences(med,from,to){
+  /* كل مواعيد الجرعات بين from وto (Date) */
+  var out=[];
+  if(med.mode==="interval"){
+    var p=med.first.split(":"), anchor=new Date(from);
+    anchor.setHours(+p[0],+p[1],0,0);
+    anchor.setDate(anchor.getDate()-2);
+    var step=med.every*3600000;
+    var t=anchor.getTime();
+    if(t<from.getTime()) t+=Math.ceil((from.getTime()-t)/step)*step;
+    for(;t<=to.getTime()&&out.length<200;t+=step) out.push(new Date(t));
+  }else{
+    for(var d=new Date(from.getFullYear(),from.getMonth(),from.getDate());
+        d<=to; d.setDate(d.getDate()+1)){
+      med.times.forEach(function(tm){
+        var pp=tm.split(":");
+        var at=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+pp[0],+pp[1]);
+        if(at>=from&&at<=to) out.push(at);
+      });
+    }
+    out.sort(function(a,b){ return a-b; });
+  }
+  return out;
+}
+function medNext(med){
+  var now=new Date();
+  var occ=medOccurrences(med,new Date(now.getTime()-12*3600000),
+    new Date(now.getTime()+3*86400000));
+  for(var i=0;i<occ.length;i++){
+    var key=occ[i].toISOString();
+    if(med.taken.indexOf(key)===-1&&occ[i].getTime()>now.getTime()-30*60000)
+      return occ[i];
+  }
+  return occ.length?occ[occ.length-1]:null;
+}
+function renderMeds(){
+  var box=$("medList"); if(!box) return;
+  var meds=toolsData().meds;
+  if(!meds.length){
+    box.innerHTML='<p class="empty" style="margin-top:12px">لسه مفيش أدوية — ضيف أول دواء من فوق بمواعيده.</p>';
+    return;
+  }
+  box.innerHTML='<ul class="nt-list">'+meds.map(function(m){
+    var next=m.enabled?medNext(m):null;
+    var due=next&&Math.abs(next-new Date())<30*60000;
+    var sched=m.mode==="interval"
+      ? "كل "+m.every+" ساعة من "+ntFmtTime(m.first)
+      : m.times.map(ntFmtTime).join(" · ");
+    return '<li><div class="nt-main"><div class="nt-title">'+esc(m.name)+
+      (m.dose?' <span class="nt-chip">'+esc(m.dose)+"</span>":"")+"</div>"+
+      '<div class="nt-meta">'+esc(sched)+
+      (m.enabled&&next?"<br>الجرعة الجاية: "+esc(ntWhenLabel(next)):"")+
+      (!m.enabled?"<br>التنبيه موقوف":"")+"</div></div>"+
+      (due?'<span class="nt-chip due">معادها دلوقتي</span>':"")+
+      (m.enabled&&next?'<button class="btn small primary" type="button" data-med-taken="'+esc(m.id)+'">أخدتها ✓</button>':"")+
+      '<button class="btn small" type="button" data-med-toggle="'+esc(m.id)+'">'+
+        (m.enabled?"وقّف التنبيه":"فعّل التنبيه")+"</button>"+
+      '<button class="btn small danger" type="button" data-med-del="'+esc(m.id)+'">احذف</button></li>';
+  }).join("")+"</ul>";
+  if(state.lang==="en") translateNode(box);
+}
+$("medMode").addEventListener("change",function(){
+  var interval=this.value==="interval";
+  $("medTimesWrap").hidden=interval;
+  $("medEveryWrap").hidden=!interval;
+  $("medFirstWrap").hidden=!interval;
+});
+$("medForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name=$("medName").value.trim();
+  if(!name){ toast("اكتب اسم الدواء الأول"); $("medName").focus(); return; }
+  var mode=$("medMode").value, times=[], every=8, first="08:00";
+  if(mode==="interval"){
+    every=ntNum($("medEvery").value,0.25,72);
+    if(every===null){ toast("اكتب كل كام ساعة، من ربع ساعة لحد 72 ساعة"); return; }
+    first=ntTimeOk($("medFirst").value)?$("medFirst").value:"08:00";
+  }else{
+    times=$("medTimes").value.split(/[,\s،]+/).map(function(s){
+      var p=s.trim().split(":");
+      if(p.length!==2) return "";
+      var t=String(+p[0]).padStart(2,"0")+":"+String(+p[1]).padStart(2,"0");
+      return ntTimeOk(t)?t:"";
+    }).filter(Boolean);
+    times=times.filter(function(t,i){ return times.indexOf(t)===i; }).sort();
+    if(!times.length){
+      toast("اكتب مواعيد الجرعات زي 08:00, 20:00");
+      $("medTimes").focus(); return;
+    }
+  }
+  toolsData().meds.push({id:nid(),name:name,dose:$("medDose").value.trim(),
+    mode:mode,times:times,every:every,first:first,enabled:true,taken:[],fired:""});
+  saveToolsData();
+  $("medName").value=""; $("medDose").value="";
+  renderMeds();
+  toast("اتضاف دواء «"+name+"» — هنفكّرك بجرعاته");
+});
+$("medList").addEventListener("click",function(e){
+  var td=toolsData();
+  var taken=e.target.closest("[data-med-taken]");
+  var toggle=e.target.closest("[data-med-toggle]");
+  var del=e.target.closest("[data-med-del]");
+  if(taken){
+    var m=td.meds.find(function(x){ return x.id===taken.dataset.medTaken; });
+    if(!m) return;
+    var next=medNext(m);
+    if(next) m.taken.push(next.toISOString());
+    m.taken=m.taken.slice(-200);
+    saveToolsData(); renderMeds();
+    toast("تمام، اتسجلت جرعة «"+m.name+"» ✓");
+  }else if(toggle){
+    var m2=td.meds.find(function(x){ return x.id===toggle.dataset.medToggle; });
+    if(!m2) return;
+    m2.enabled=!m2.enabled;
+    saveToolsData(); renderMeds();
+    toast(m2.enabled?"اتفعّل تنبيه «"+m2.name+"»":"اتوقف تنبيه «"+m2.name+"»");
+  }else if(del){
+    var m3=td.meds.find(function(x){ return x.id===del.dataset.medDel; });
+    td.meds=td.meds.filter(function(x){ return x.id!==del.dataset.medDel; });
+    saveToolsData(); renderMeds();
+    toast("اتحذف دواء «"+(m3?m3.name:"")+"»");
+  }
+});
+function checkMedsDue(){
+  var now=new Date();
+  toolsData().meds.forEach(function(m){
+    if(!m.enabled) return;
+    var occ=medOccurrences(m,new Date(now.getTime()-15*60000),now);
+    occ.forEach(function(at){
+      var key=at.toISOString();
+      if(m.taken.indexOf(key)!==-1||m.fired===key) return;
+      m.fired=key; saveToolsData();
+      startAlarm("معاد دواء «"+m.name+"»",
+        (m.dose?m.dose+" — ":"")+"الجرعة معادها "+ntFmtTime(hhmmOf(at))+
+        ". دوس «أخدتها ✓» في أداة مؤقت الأدوية بعد ما تاخدها.",
+        "habit",{});
+      renderMeds();
+    });
+  });
+}
+
+/* ---------- المترجم الطبي ---------- */
+var MED_TERMS=[
+["Hypertension","ارتفاع ضغط الدم"],["Hypotension","انخفاض ضغط الدم"],
+["Blood pressure","ضغط الدم"],["Pulse","النبض"],["Heart rate","معدل ضربات القلب"],
+["Respiratory rate","معدل التنفس"],["Temperature","درجة الحرارة"],["Fever","حمى / سخونية"],
+["Oxygen saturation","تشبع الأكسجين"],["Vital signs","العلامات الحيوية"],
+["Diabetes","مرض السكري"],["Blood sugar","سكر الدم"],["Insulin","الأنسولين"],
+["Glucose","الجلوكوز"],["Hypoglycemia","انخفاض سكر الدم"],["Hyperglycemia","ارتفاع سكر الدم"],
+["Pain","ألم"],["Headache","صداع"],["Chest pain","ألم في الصدر"],
+["Abdominal pain","ألم في البطن"],["Back pain","ألم في الظهر"],["Dizziness","دوخة"],
+["Nausea","غثيان"],["Vomiting","قيء"],["Diarrhea","إسهال"],["Constipation","إمساك"],
+["Dyspnea","ضيق في التنفس"],["Cough","كحة / سعال"],["Edema","تورم / وذمة"],
+["Swelling","تورم"],["Bleeding","نزيف"],["Wound","جرح"],["Burn","حرق"],
+["Fracture","كسر"],["Bruise","كدمة"],["Rash","طفح جلدي"],["Allergy","حساسية"],
+["Infection","عدوى"],["Inflammation","التهاب"],["Fever of unknown origin","حمى مجهولة السبب"],
+["Antibiotic","مضاد حيوي"],["Dose","جرعة"],["Overdose","جرعة زائدة"],
+["Side effects","آثار جانبية"],["Contraindication","موانع الاستعمال"],
+["Precautions","احتياطات"],["Prescription","وصفة طبية / روشتة"],
+["Injection","حقن"],["Intravenous (IV)","وريدي"],["Intramuscular (IM)","عضلي"],
+["Subcutaneous (SC)","تحت الجلد"],["Oral","عن طريق الفم"],["Catheter","قسطرة"],
+["Urinary catheter","قسطرة بولية"],["Cannula","كانيولا"],["IV fluids","محاليل وريدية"],
+["Dressing","غيار / ضمادة"],["Suture","غرزة / خياطة"],["Sterilization","تعقيم"],
+["Anemia","أنيميا / فقر دم"],["Asthma","ربو"],["Pneumonia","التهاب رئوي"],
+["Stroke","سكتة دماغية"],["Heart failure","فشل القلب"],
+["Myocardial infarction","احتشاء عضلة القلب / جلطة قلبية"],["Angina","ذبحة صدرية"],
+["Kidney failure","فشل كلوي"],["Liver","الكبد"],["Kidney","الكلية"],
+["Lung","الرئة"],["Brain","المخ"],["Heart","القلب"],["Bone","عظمة"],
+["Muscle","عضلة"],["Joint","مفصل"],["Skin","الجلد"],["Vein","وريد"],
+["Artery","شريان"],["Nerve","عصب"],["Blood","دم"],["Urine","بول"],
+["Surgery","جراحة / عملية"],["Anesthesia","تخدير"],["Recovery","إفاقة / تعافي"],
+["Diagnosis","تشخيص"],["Symptoms","أعراض"],["Treatment","علاج"],
+["Admission","دخول المستشفى"],["Discharge","خروج من المستشفى"],
+["Referral","تحويل"],["Follow-up","متابعة"],["Chronic","مزمن"],["Acute","حاد"],
+["Benign","حميد"],["Malignant","خبيث"],["Tumor","ورم"],["Cancer","سرطان"],
+["Pregnancy","حمل"],["Labor","مخاض / ولادة"],["Breastfeeding","رضاعة طبيعية"],
+["Newborn","مولود جديد"],["Elderly","مسن"],["Disability","إعاقة"],
+["Rehabilitation","تأهيل"],["Physiotherapy","علاج طبيعي"],["Nutrition","تغذية"],
+["Diet","نظام غذائي"],["Obesity","سمنة"],["Weight loss","فقدان الوزن"],
+["Appetite","شهية"],["Fatigue","إرهاق"],["Weakness","ضعف"],["Numbness","تنميل / خدر"],
+["Seizure","نوبة تشنج"],["Unconscious","فاقد الوعي"],
+["CPR","الإنعاش القلبي الرئوي"],["Dehydration","جفاف"],["Poisoning","تسمم"],
+["Vaccine","لقاح"],["Virus","فيروس"],["Bacteria","بكتيريا"],["Sample","عينة"],
+["Laboratory","معمل / مختبر"],["Blood test","تحليل دم"],["Urine test","تحليل بول"],
+["X-ray","أشعة سينية"],["Ultrasound","موجات فوق صوتية / سونار"],
+["MRI","رنين مغناطيسي"],["CT scan","أشعة مقطعية"],["ECG","رسم قلب"],
+["Cholesterol","كوليسترول"],["Monitoring","مراقبة / متابعة"],
+["Isolation","عزل"],["Quarantine","حجر صحي"],["Pandemic","جائحة"],
+["Triage","فرز الحالات"],["Emergency","طوارئ"],["Intensive care unit (ICU)","العناية المركزة"],
+["Ventilator","جهاز تنفس صناعي"],["Oxygen mask","قناع أكسجين"],
+["Blood transfusion","نقل دم"],["Dialysis","غسيل كلى"],["Chemotherapy","علاج كيماوي"],
+["Radiotherapy","علاج إشعاعي"],["Biopsy","عينة نسيج / خزعة"],
+["Ulcer","قرحة"],["Gastritis","التهاب المعدة"],["Hepatitis","التهاب الكبد"],
+["Appendicitis","التهاب الزائدة الدودية"],["Gallstones","حصوات المرارة"],
+["Kidney stones","حصوات الكلى"],["Urinary tract infection","التهاب مجرى البول"],
+["Thyroid","الغدة الدرقية"],["Hormone","هرمون"],["Vitamin deficiency","نقص فيتامينات"]
+];
+function renderMedTerms(){
+  var box=$("mtList"); if(!box) return;
+  var q=($("mtSearch").value||"").trim().toLowerCase();
+  var custom=toolsData().customTerms.map(function(t){
+    return {en:t.en,ar:t.ar,id:t.id,custom:true};
+  });
+  var all=custom.concat(MED_TERMS.map(function(t){ return {en:t[0],ar:t[1]}; }));
+  var shown=all.filter(function(t){
+    return !q||t.en.toLowerCase().indexOf(q)!==-1||t.ar.indexOf(q)!==-1;
+  }).slice(0,60);
+  box.innerHTML=shown.length?'<ul class="nt-list">'+shown.map(function(t){
+    return '<li><div class="nt-main"><span class="nt-term-en" dir="ltr">'+esc(t.en)+
+      '</span> — <span class="nt-title">'+esc(t.ar)+"</span>"+
+      (t.custom?' <span class="nt-chip on">مصطلحك</span>':"")+"</div>"+
+      '<button class="btn small" type="button" data-mt-speak="'+esc(t.en)+'">انطق</button>'+
+      '<button class="btn small" type="button" data-mt-flash="'+esc(t.en)+
+        '" data-mt-ar="'+esc(t.ar)+'">فلاش كارد</button>'+
+      (t.custom?'<button class="btn small danger" type="button" data-mt-del="'+
+        esc(t.id)+'">احذف</button>':"")+"</li>";
+  }).join("")+"</ul>"
+    :'<p class="empty" style="margin-top:12px">مفيش مصطلح بالاسم ده — جرّب كلمة تانية أو ضيفه كمصطلح خاص بيك من تحت.</p>';
+  if(state.lang==="en") translateNode(box);
+}
+$("mtSearch").addEventListener("input",renderMedTerms);
+$("mtList").addEventListener("click",function(e){
+  var speak=e.target.closest("[data-mt-speak]");
+  var flash=e.target.closest("[data-mt-flash]");
+  var del=e.target.closest("[data-mt-del]");
+  if(speak){ speakText(speak.dataset.mtSpeak,"en"); return; }
+  if(flash){
+    var front=flash.dataset.mtFlash, back=flash.dataset.mtAr;
+    if(state.flashcards.some(function(c){ return c.front===front&&c.back===back; })){
+      toast("الكارت ده موجود أصلًا في فلاش كاردز"); return;
+    }
+    state.flashcards.push({id:nid(),front:front,back:back});
+    flashOrder=null; renderFlash();
+    toast("اتضاف «"+front+"» لفلاش كاردز");
+    return;
+  }
+  if(del){
+    var td=toolsData();
+    td.customTerms=td.customTerms.filter(function(t){ return t.id!==del.dataset.mtDel; });
+    saveToolsData(); renderMedTerms();
+    toast("اتحذف المصطلح");
+  }
+});
+$("mtForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var en=$("mtEn").value.trim(), ar=$("mtAr").value.trim();
+  if(!en||!ar){ toast("اكتب المصطلح ومعناه الأول"); return; }
+  toolsData().customTerms.unshift({id:nid(),en:en,ar:ar});
+  saveToolsData();
+  $("mtEn").value=""; $("mtAr").value=""; $("mtSearch").value="";
+  renderMedTerms();
+  toast("اتضاف مصطلح «"+en+"» لمصطلحاتك");
+});
+
+/* ---------- مسجل المصروفات ---------- */
+function renderExpenses(){
+  var box=$("expList"), sum=$("expSummary");
+  if(!box||!sum) return;
+  var td=toolsData(), cur=td.currency||"جنيه";
+  if(!$("expDate").value) $("expDate").value=iso(today);
+  if(document.activeElement!==$("expCurrency")) $("expCurrency").value=cur;
+  var now=new Date(), todayIso=iso(now), month=todayIso.slice(0,7);
+  var todaySum=0, monthSum=0, byCat={};
+  td.expenses.forEach(function(e){
+    if(e.date===todayIso) todaySum+=e.amount;
+    if(e.date.slice(0,7)===month){
+      monthSum+=e.amount;
+      byCat[e.cat]=(byCat[e.cat]||0)+e.amount;
+    }
+  });
+  var cats=Object.keys(byCat).sort(function(a,b){ return byCat[b]-byCat[a]; });
+  sum.innerHTML='<div class="nt-summary">'+
+    '<div class="nt-stat"><b>'+ntMoney(todaySum)+'</b><span>مصروفات النهاردة ('+esc(cur)+")</span></div>"+
+    '<div class="nt-stat"><b>'+ntMoney(monthSum)+'</b><span>مصروفات الشهر ده ('+esc(cur)+")</span></div>"+
+    '<div class="nt-stat"><b>'+td.expenses.length+'</b><span>مصروف متسجل</span></div></div>'+
+    (cats.length?'<p class="tool-note">أكتر حاجة صرفت عليها الشهر ده: '+
+      cats.slice(0,3).map(function(c){
+        return esc(c)+" ("+ntMoney(byCat[c])+" "+esc(cur)+")";
+      }).join(" · ")+"</p>":"");
+  var recent=td.expenses.slice().sort(function(a,b){
+    return b.date.localeCompare(a.date);
+  }).slice(0,40);
+  box.innerHTML=recent.length?'<ul class="nt-list">'+recent.map(function(e){
+    return '<li><div class="nt-main"><span class="nt-title">'+ntMoney(e.amount)+
+      " "+esc(cur)+'</span> <span class="nt-chip">'+esc(e.cat)+"</span>"+
+      '<div class="nt-meta">'+esc(fmtDay(parseIso(e.date)))+
+      (e.note?" — "+esc(e.note):"")+"</div></div>"+
+      '<button class="btn small danger" type="button" data-exp-del="'+esc(e.id)+'">احذف</button></li>';
+  }).join("")+"</ul>"
+    :'<p class="empty" style="margin-top:12px">لسه مفيش مصروفات متسجلة — سجّل أول مصروف من فوق.</p>';
+  if(state.lang==="en"){ translateNode(sum); translateNode(box); }
+}
+$("expForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var amount=ntNum($("expAmount").value,0.01);
+  if(amount===null){ toast("اكتب مبلغ المصروف الأول"); $("expAmount").focus(); return; }
+  var td=toolsData();
+  td.currency=$("expCurrency").value.trim().slice(0,20)||"جنيه";
+  td.expenses.push({id:nid(),date:$("expDate").value||iso(today),
+    amount:amount,cat:$("expCat").value,note:$("expNote").value.trim()});
+  saveToolsData();
+  $("expAmount").value=""; $("expNote").value="";
+  renderExpenses();
+  toast("اتسجل مصروف "+ntMoney(amount)+" "+td.currency);
+});
+$("expList").addEventListener("click",function(e){
+  var del=e.target.closest("[data-exp-del]");
+  if(!del) return;
+  var td=toolsData();
+  td.expenses=td.expenses.filter(function(x){ return x.id!==del.dataset.expDel; });
+  saveToolsData(); renderExpenses();
+  toast("اتحذف المصروف");
+});
+
+/* ---------- مواقيت الصلاة (حساب فلكي على الجهاز) ---------- */
+var PR_CITIES=[
+["القاهرة",30.0444,31.2357],["الجيزة",30.0131,31.2089],
+["العاشر من رمضان",30.3089,31.7419],["الإسكندرية",31.2001,29.9187],
+["المنصورة",31.0409,31.3785],["طنطا",30.7865,31.0004],
+["الزقازيق",30.5877,31.5020],["بنها",30.4667,31.1833],
+["شبين الكوم",30.5549,31.0076],["دمنهور",31.0364,30.4682],
+["كفر الشيخ",31.1107,30.9388],["دمياط",31.4175,31.8144],
+["بورسعيد",31.2653,32.3019],["الإسماعيلية",30.5965,32.2715],
+["السويس",29.9668,32.5498],["الفيوم",29.3084,30.8428],
+["بني سويف",29.0661,31.0994],["المنيا",28.1099,30.7503],
+["أسيوط",27.1783,31.1859],["سوهاج",26.5570,31.6948],
+["قنا",26.1551,32.7160],["الأقصر",25.6872,32.6396],
+["أسوان",24.0889,32.8998],["الغردقة",27.2579,33.8116],
+["شرم الشيخ",27.9158,34.3300],["مكة المكرمة",21.4225,39.8262],
+["المدينة المنورة",24.4672,39.6111],["الرياض",24.7136,46.6753],
+["جدة",21.4858,39.1925],["دبي",25.2048,55.2708],
+["الكويت",29.3759,47.9774],["الدوحة",25.2854,51.5310],
+["عمّان",31.9454,35.9284],["بيروت",33.8938,35.5018],
+["بغداد",33.3152,44.3661],["القدس",31.7683,35.2137]
+];
+var PR_METHODS={
+  egypt:{fajr:19.5,isha:17.5},mwl:{fajr:18,isha:17},
+  makkah:{fajr:18.5,ishaMin:90},isna:{fajr:15,isha:15},
+  karachi:{fajr:18,isha:18}
+};
+var PR_NAMES=[["fajr","الفجر"],["sunrise","الشروق"],["dhuhr","الظهر"],
+  ["asr","العصر"],["maghrib","المغرب"],["isha","العشاء"]];
+function prRad(d){ return d*Math.PI/180; }
+function prDeg(r){ return r*180/Math.PI; }
+function prFixAngle(a){ a=a%360; return a<0?a+360:a; }
+function prFixHour(h){ h=h%24; return h<0?h+24:h; }
+function prayerTimes(date,lat,lng,method,asrFactor){
+  /* خوارزمية PrayTimes المعروفة لحساب مواقيت الصلاة فلكيًا */
+  var m=PR_METHODS[method]||PR_METHODS.egypt;
+  var tz=-date.getTimezoneOffset()/60;
+  var y=date.getFullYear(), mo=date.getMonth()+1, d=date.getDate();
+  var jd=(Date.UTC(y,mo-1,d)/86400000)+2440587.5-lng/(15*24);
+  function sunPos(j){
+    var D=j-2451545.0;
+    var g=prFixAngle(357.529+0.98560028*D);
+    var q=prFixAngle(280.459+0.98564736*D);
+    var L=prFixAngle(q+1.915*Math.sin(prRad(g))+0.020*Math.sin(prRad(2*g)));
+    var e=23.439-0.00000036*D;
+    var RA=prFixHour(prDeg(Math.atan2(Math.cos(prRad(e))*Math.sin(prRad(L)),
+      Math.cos(prRad(L))))/15);
+    var decl=prDeg(Math.asin(Math.sin(prRad(e))*Math.sin(prRad(L))));
+    var eqt=q/15-RA;
+    return {decl:decl,eqt:eqt};
+  }
+  function midDay(t){ return prFixHour(12-sunPos(jd+t).eqt); }
+  function angleTime(angle,t,dir){
+    var decl=sunPos(jd+t).decl;
+    var noon=midDay(t);
+    var cosH=( -Math.sin(prRad(angle))-Math.sin(prRad(decl))*Math.sin(prRad(lat)) )/
+      (Math.cos(prRad(decl))*Math.cos(prRad(lat)));
+    if(cosH<-1||cosH>1) return null;
+    var H=prDeg(Math.acos(cosH))/15;
+    return noon+(dir==="ccw"?-H:H);
+  }
+  function asrTime(t){
+    var decl=sunPos(jd+t).decl;
+    var angle=-prDeg(Math.atan(1/(asrFactor+
+      Math.tan(prRad(Math.abs(lat-decl))))));
+    return angleTime(angle,t,"cw");
+  }
+  var times={fajr:5,sunrise:6,dhuhr:12,asr:13,maghrib:18,isha:18};
+  for(var i=0;i<2;i++){
+    var t={fajr:times.fajr/24,sunrise:times.sunrise/24,dhuhr:times.dhuhr/24,
+      asr:times.asr/24,maghrib:times.maghrib/24,isha:times.isha/24};
+    times={
+      fajr:angleTime(m.fajr,t.fajr,"ccw"),
+      sunrise:angleTime(0.833,t.sunrise,"ccw"),
+      dhuhr:midDay(t.dhuhr),
+      asr:asrTime(t.asr),
+      maghrib:angleTime(0.833,t.maghrib,"cw"),
+      isha:m.ishaMin?null:angleTime(m.isha,t.isha,"cw")
+    };
+    if(m.ishaMin&&times.maghrib!==null) times.isha=times.maghrib+m.ishaMin/60;
+  }
+  var out={};
+  Object.keys(times).forEach(function(k){
+    if(times[k]===null||!isFinite(times[k])){ out[k]=null; return; }
+    var h=prFixHour(times[k]+tz-lng/15);
+    var at=new Date(y,mo-1,d,0,0,0,0);
+    at.setMinutes(Math.round(h*60));
+    out[k]=at;
+  });
+  if(out.dhuhr) out.dhuhr=new Date(out.dhuhr.getTime()+60000);
+  return out;
+}
+var prFiredKey="";
+function renderPrayer(){
+  var box=$("prTimes"); if(!box) return;
+  var td=toolsData(), p=td.prayer;
+  var sel=$("prCity");
+  if(!sel.options.length){
+    sel.innerHTML=PR_CITIES.map(function(c){
+      return '<option value="'+esc(c[0])+'">'+esc(c[0])+"</option>";
+    }).join("")+'<option value="__custom">موقعي الحالي</option>';
+  }
+  var known=PR_CITIES.some(function(c){ return c[0]===p.city; });
+  sel.value=known?p.city:"__custom";
+  $("prMethod").value=p.method;
+  $("prAsr").value=String(p.asr);
+  $("prAlarm").checked=!!p.alarm;
+  if(!$("prDate").value) $("prDate").value=iso(today);
+  var date=parseIso($("prDate").value||iso(today));
+  var times=prayerTimes(date,p.lat,p.lng,p.method,p.asr);
+  var now=new Date(), isToday=iso(date)===iso(now), nextKey="", nextAt=null;
+  if(isToday){
+    PR_NAMES.forEach(function(n){
+      if(n[0]==="sunrise") return;
+      var at=times[n[0]];
+      if(at&&at>now&&(!nextAt||at<nextAt)){ nextAt=at; nextKey=n[0]; }
+    });
+    if(!nextAt){
+      var tomorrow=prayerTimes(addDays(now,1),p.lat,p.lng,p.method,p.asr);
+      nextAt=tomorrow.fajr; nextKey="fajr";
+    }
+  }
+  var nextName=(PR_NAMES.find(function(n){ return n[0]===nextKey; })||[])[1]||"";
+  box.innerHTML='<div class="nt-prayer-grid">'+PR_NAMES.map(function(n){
+    var at=times[n[0]];
+    return '<div class="nt-prayer'+(n[0]===nextKey&&isToday?" next":"")+'">'+
+      '<div class="nt-pname">'+n[1]+'</div><div class="nt-ptime">'+
+      (at?ntFmtTime(hhmmOf(at)):"—")+"</div></div>";
+  }).join("")+"</div>"+
+  (isToday&&nextAt?'<p class="nt-next-line">الصلاة الجاية: '+esc(nextName)+
+    " الساعة <b>"+esc(ntFmtTime(hhmmOf(nextAt)))+"</b> — "+
+    esc(ntWhenLabel(nextAt).replace(/^.*?\(/,"(").replace(/\)$/,""))+"</p>":"")+
+  '<p class="tool-note">'+esc(p.city)+" · "+esc(fmtFull(date))+"</p>";
+  if(state.lang==="en") translateNode(box);
+}
+function prSaveFromControls(){
+  var td=toolsData(), p=td.prayer;
+  var city=$("prCity").value;
+  var found=PR_CITIES.find(function(c){ return c[0]===city; });
+  if(found){ p.city=found[0]; p.lat=found[1]; p.lng=found[2]; }
+  p.method=$("prMethod").value;
+  p.asr=+$("prAsr").value===2?2:1;
+  p.alarm=$("prAlarm").checked;
+  saveToolsData(); renderPrayer();
+}
+["prCity","prMethod","prAsr","prAlarm","prDate"].forEach(function(id){
+  $(id).addEventListener("change",prSaveFromControls);
+});
+$("prLocate").addEventListener("click",function(){
+  if(!navigator.geolocation){
+    toast("تحديد الموقع مش متاح في المتصفح ده — اختار مدينتك من القائمة");
+    return;
+  }
+  toast("بنحدد موقعك…");
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var p=toolsData().prayer;
+    p.city="موقعي الحالي";
+    p.lat=Math.round(pos.coords.latitude*10000)/10000;
+    p.lng=Math.round(pos.coords.longitude*10000)/10000;
+    saveToolsData(); renderPrayer();
+    toast("اتحدد موقعك واتحسبت المواقيت عليه");
+  },function(){
+    toast("معرفناش نحدد موقعك — اسمح بالموقع أو اختار مدينتك من القائمة");
+  },{timeout:10000});
+});
+function checkPrayerDue(){
+  var p=toolsData().prayer;
+  if(!p.alarm) return;
+  var now=new Date();
+  var times=prayerTimes(now,p.lat,p.lng,p.method,p.asr);
+  PR_NAMES.forEach(function(n){
+    if(n[0]==="sunrise") return;
+    var at=times[n[0]];
+    if(!at) return;
+    var diff=now-at, key=iso(now)+"-"+n[0];
+    if(diff>=0&&diff<120000&&prFiredKey!==key){
+      prFiredKey=key;
+      startAlarm("حان وقت صلاة "+n[1],
+        "الساعة "+ntFmtTime(hhmmOf(at))+" في "+p.city,"summary",{});
+    }
+  });
+}
+
+/* ---------- عداد السبحة ---------- */
+var TS_PHRASES=["سبحان الله","الحمد لله","الله أكبر","لا إله إلا الله",
+  "أستغفر الله","اللهم صلِّ على محمد","سبحان الله وبحمده",
+  "سبحان الله العظيم","لا حول ولا قوة إلا بالله"];
+function renderTasbih(){
+  var box=$("tsPhrases"); if(!box) return;
+  var ts=toolsData().tasbih;
+  box.innerHTML=TS_PHRASES.map(function(ph){
+    return '<button class="sound-btn" type="button" data-ts-phrase="'+esc(ph)+
+      '" aria-pressed="'+(ts.phrase===ph?"true":"false")+'">'+esc(ph)+"</button>";
+  }).join("");
+  $("tsPhrase").textContent=ts.phrase;
+  $("tsCount").textContent=ts.count;
+  $("tsTarget").value=String(ts.target);
+  $("tsBar").style.width=ts.target
+    ? Math.min(100,ts.count/ts.target*100)+"%" : "0%";
+  $("tsStats").innerHTML='<div class="nt-summary">'+
+    '<div class="nt-stat"><b>'+ts.count+(ts.target?" / "+ts.target:"")+
+      '</b><span>الجولة دي</span></div>'+
+    '<div class="nt-stat"><b>'+ts.rounds+'</b><span>جولة كملتها</span></div>'+
+    '<div class="nt-stat"><b>'+ts.total+'</b><span>مجموع تسبيحك</span></div></div>';
+  if(state.lang==="en"){ translateNode(box); translateNode($("tsStats")); }
+}
+$("tsPhrases").addEventListener("click",function(e){
+  var b=e.target.closest("[data-ts-phrase]"); if(!b) return;
+  var ts=toolsData().tasbih;
+  ts.phrase=b.dataset.tsPhrase; ts.count=0;
+  saveToolsData(); renderTasbih();
+});
+$("tsUseCustom").addEventListener("click",function(){
+  var v=$("tsCustom").value.trim();
+  if(!v){ toast("اكتب الذكر الأول"); $("tsCustom").focus(); return; }
+  var ts=toolsData().tasbih;
+  ts.phrase=v.slice(0,80); ts.count=0;
+  saveToolsData(); renderTasbih();
+  toast("بقى ذكرك «"+ts.phrase+"»");
+});
+$("tsTarget").addEventListener("change",function(){
+  toolsData().tasbih.target=+this.value;
+  saveToolsData(); renderTasbih();
+});
+$("tsBtn").addEventListener("click",function(){
+  var ts=toolsData().tasbih;
+  ts.count++; ts.total++;
+  if(ts.target&&ts.count>=ts.target){
+    ts.rounds++; ts.count=0;
+    if(navigator.vibrate) navigator.vibrate([200,100,200]);
+    toast("كملت جولة "+ts.target+" من «"+ts.phrase+"» — تقبل الله");
+  }else if(navigator.vibrate){
+    navigator.vibrate(15);
+  }
+  saveToolsData(); renderTasbih();
+});
+$("tsUndo").addEventListener("click",function(){
+  var ts=toolsData().tasbih;
+  if(ts.count>0){ ts.count--; if(ts.total>0) ts.total--; }
+  saveToolsData(); renderTasbih();
+});
+$("tsResetRound").addEventListener("click",function(){
+  toolsData().tasbih.count=0;
+  saveToolsData(); renderTasbih();
+  toast("اتصفّرت الجولة");
+});
+$("tsResetAll").addEventListener("click",function(){
+  var ts=toolsData().tasbih;
+  if(this.dataset.armed!=="1"){
+    this.dataset.armed="1";
+    this.textContent="متأكد؟ دوس تاني للتصفير";
+    var btn=this;
+    setTimeout(function(){ btn.dataset.armed=""; btn.textContent="صفّر الكل"; },3000);
+    return;
+  }
+  this.dataset.armed=""; this.textContent="صفّر الكل";
+  ts.count=0; ts.total=0; ts.rounds=0;
+  saveToolsData(); renderTasbih();
+  toast("اتصفّر عداد السبحة كله");
+});
+
+/* ---------- ضغط صور وPDF وماسح QR (مكتبات بتتحمل عند الحاجة بس) ---------- */
+var ntLibCache={};
+function ntLoadLib(url,globalName){
+  if(window[globalName]) return Promise.resolve(window[globalName]);
+  if(ntLibCache[url]) return ntLibCache[url];
+  ntLibCache[url]=new Promise(function(resolve,reject){
+    var s=document.createElement("script");
+    s.src=url;
+    s.onload=function(){
+      if(window[globalName]) resolve(window[globalName]);
+      else reject(new Error("lib"));
+    };
+    s.onerror=function(){ reject(new Error("lib")); };
+    document.head.appendChild(s);
+  });
+  return ntLibCache[url];
+}
+function ntDownload(blob,name){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+}
+$("cpQuality").addEventListener("input",function(){
+  $("cpQualityVal").textContent=this.value+"٪";
+});
+$("cpImgBtn").addEventListener("click",function(){ $("cpImgFiles").click(); });
+$("cpPdfBtn").addEventListener("click",function(){ $("cpPdfFile").click(); });
+function cpCompressImage(file,quality,maxW){
+  return new Promise(function(resolve,reject){
+    var url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      try{
+        var scale=maxW&&img.naturalWidth>maxW?maxW/img.naturalWidth:1;
+        var w=Math.max(1,Math.round(img.naturalWidth*scale));
+        var h=Math.max(1,Math.round(img.naturalHeight*scale));
+        var canvas=document.createElement("canvas");
+        canvas.width=w; canvas.height=h;
+        var ctx=canvas.getContext("2d");
+        ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);
+        canvas.toBlob(function(blob){
+          URL.revokeObjectURL(url);
+          if(blob) resolve({blob:blob,w:w,h:h});
+          else reject(new Error("img"));
+        },"image/jpeg",quality);
+      }catch(e){ URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); reject(new Error("img")); };
+    img.src=url;
+  });
+}
+$("cpImgFiles").addEventListener("change",function(e){
+  var files=Array.prototype.slice.call(e.target.files||[]);
+  e.target.value="";
+  if(!files.length) return;
+  var quality=(+$("cpQuality").value||70)/100;
+  var maxW=+$("cpMaxW").value||0;
+  var box=$("cpResults");
+  box.innerHTML="";
+  $("cpStatus").textContent="بنضغط "+files.length+" صورة…";
+  var done=0;
+  files.forEach(function(file){
+    cpCompressImage(file,quality,maxW).then(function(r){
+      var name=file.name.replace(/\.[^.]+$/,"")+"-مضغوطة.jpg";
+      var pct=file.size?Math.max(0,Math.round((1-r.blob.size/file.size)*100)):0;
+      var li=document.createElement("div");
+      li.className="nt-result-box";
+      li.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">'+
+        '<img class="nt-thumb" alt="">'+
+        '<div style="flex:1 1 180px;min-width:0"><div class="nt-title">'+esc(name)+"</div>"+
+        '<div class="nt-meta">كانت '+fmtSize(file.size)+" وبقت "+fmtSize(r.blob.size)+
+        (pct?" — أصغر بـ"+pct+"٪":"")+" · "+r.w+"×"+r.h+"</div></div>"+
+        '<button class="btn small primary" type="button">نزّل الصورة المضغوطة</button></div>';
+      li.querySelector("img").src=URL.createObjectURL(r.blob);
+      li.querySelector("button").addEventListener("click",function(){
+        ntDownload(r.blob,name);
+      });
+      box.appendChild(li);
+      if(state.lang==="en") translateNode(li);
+    }).catch(function(){
+      toast("معرفناش نضغط «"+file.name+"» — جرّب صورة تانية");
+    }).then(function(){
+      done++;
+      if(done===files.length) $("cpStatus").textContent="خلص ضغط الصور — نزّل اللي يعجبك من تحت.";
+    });
+  });
+});
+$("cpPdfFile").addEventListener("change",function(e){
+  var file=e.target.files&&e.target.files[0];
+  e.target.value="";
+  if(!file) return;
+  var quality=(+$("cpQuality").value||70)/100;
+  var maxW=+$("cpMaxW").value||1280;
+  var status=$("cpStatus"), box=$("cpResults");
+  status.textContent="بنجهّز أدوات ضغط الـPDF…";
+  Promise.all([
+    ntLoadLib("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","pdfjsLib"),
+    ntLoadLib("https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js","PDFLib")
+  ]).then(function(libs){
+    var pdfjsLib=libs[0], PDFLib=libs[1];
+    pdfjsLib.GlobalWorkerOptions.workerSrc=
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    return file.arrayBuffer().then(function(buf){
+      return pdfjsLib.getDocument({data:buf}).promise;
+    }).then(function(pdf){
+      var total=pdf.numPages;
+      return PDFLib.PDFDocument.create().then(function(out){
+        var chain=Promise.resolve();
+        var renderPage=function(n){
+          return pdf.getPage(n).then(function(page){
+            var base=page.getViewport({scale:1});
+            var scale=Math.min(2,Math.max(0.5,(maxW||1280)/base.width));
+            var viewport=page.getViewport({scale:scale});
+            var canvas=document.createElement("canvas");
+            canvas.width=Math.round(viewport.width);
+            canvas.height=Math.round(viewport.height);
+            var ctx=canvas.getContext("2d");
+            ctx.fillStyle="#ffffff";
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+            return page.render({canvasContext:ctx,viewport:viewport}).promise
+              .then(function(){
+                return new Promise(function(resolve){
+                  canvas.toBlob(function(b){ resolve(b); },"image/jpeg",quality);
+                });
+              }).then(function(blob){
+                return blob.arrayBuffer();
+              }).then(function(bytes){
+                return out.embedJpg(bytes);
+              }).then(function(jpg){
+                var p=out.addPage([base.width,base.height]);
+                p.drawImage(jpg,{x:0,y:0,width:base.width,height:base.height});
+                status.textContent="بنضغط صفحة "+n+" من "+total+"…";
+              });
+          });
+        };
+        for(var n=1;n<=total;n++){
+          (function(pageNo){
+            chain=chain.then(function(){ return renderPage(pageNo); });
+          })(n);
+        }
+        return chain.then(function(){ return out.save(); });
+      });
+    });
+  }).then(function(bytes){
+    var blob=new Blob([bytes],{type:"application/pdf"});
+    var name=file.name.replace(/\.pdf$/i,"")+"-مضغوط.pdf";
+    var pct=file.size?Math.max(0,Math.round((1-blob.size/file.size)*100)):0;
+    status.textContent="خلص ضغط الـPDF.";
+    box.innerHTML='<div class="nt-result-box"><div class="nt-title">'+esc(name)+"</div>"+
+      '<div class="nt-meta">كان '+fmtSize(file.size)+" وبقى "+fmtSize(blob.size)+
+      (pct?" — أصغر بـ"+pct+"٪":" — الحجم ما قلش، جرّب جودة أقل أو عرض أصغر")+"</div>"+
+      '<div class="tool-row"><button class="btn small primary" type="button" id="cpPdfDownload">نزّل الـPDF المضغوط</button></div></div>';
+    $("cpPdfDownload").addEventListener("click",function(){ ntDownload(blob,name); });
+    if(state.lang==="en") translateNode(box);
+  }).catch(function(){
+    status.textContent="";
+    toast("معرفناش نضغط الـPDF ده — اتأكد إنه ملف PDF سليم وإن النت شغال أول مرة");
+  });
+});
+
+/* ---------- ماسح QR ---------- */
+var qsStream=null, qsRaf=null, qsDetector=null;
+function qsShowResult(text){
+  var box=$("qsResult");
+  var isUrl=/^https?:\/\/\S+$/i.test(text.trim());
+  box.hidden=false;
+  box.innerHTML='<div class="nt-title">نتيجة المسح</div>'+
+    '<p dir="auto" style="margin:6px 0;word-break:break-all">'+esc(text)+"</p>"+
+    '<div class="tool-row">'+
+    '<button class="btn small" type="button" id="qsCopy">انسخ النتيجة</button>'+
+    (isUrl?'<a class="btn small primary" href="'+esc(text.trim())+
+      '" target="_blank" rel="noopener noreferrer" style="text-decoration:none">افتح اللينك ↗</a>':"")+
+    "</div>";
+  $("qsCopy").addEventListener("click",function(){
+    copyTextToClipboard(text,"اتنسخت نتيجة المسح");
+  });
+  if(state.lang==="en") translateNode(box);
+}
+function qsDecodeCanvas(canvas){
+  if("BarcodeDetector" in window){
+    if(!qsDetector){
+      try{ qsDetector=new window.BarcodeDetector({formats:["qr_code"]}); }
+      catch(e){ qsDetector=null; }
+    }
+    if(qsDetector){
+      return qsDetector.detect(canvas).then(function(codes){
+        return codes.length?codes[0].rawValue:"";
+      }).catch(function(){ return ""; });
+    }
+  }
+  return ntLoadLib("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js","jsQR")
+    .then(function(jsQR){
+      var ctx=canvas.getContext("2d");
+      var data=ctx.getImageData(0,0,canvas.width,canvas.height);
+      var code=jsQR(data.data,canvas.width,canvas.height);
+      return code?code.data:"";
+    }).catch(function(){ return ""; });
+}
+function qsStopCamera(){
+  if(qsRaf) cancelAnimationFrame(qsRaf);
+  qsRaf=null;
+  if(qsStream){
+    qsStream.getTracks().forEach(function(t){ t.stop(); });
+    qsStream=null;
+  }
+  var v=$("qsVideo");
+  v.srcObject=null; v.hidden=true;
+  $("qsStart").hidden=false;
+  $("qsStop").hidden=true;
+}
+$("qsStop").addEventListener("click",function(){
+  qsStopCamera();
+  $("qsStatus").textContent="اتقفلت الكاميرا.";
+});
+$("qsStart").addEventListener("click",function(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast("الكاميرا مش متاحة في المتصفح ده — امسح من صورة بدلها");
+    return;
+  }
+  $("qsStatus").textContent="بنفتح الكاميرا…";
+  navigator.mediaDevices.getUserMedia({
+    video:{facingMode:"environment"},audio:false
+  }).then(function(stream){
+    qsStream=stream;
+    var v=$("qsVideo");
+    v.srcObject=stream; v.hidden=false;
+    $("qsStart").hidden=true;
+    $("qsStop").hidden=false;
+    $("qsStatus").textContent="وجّه الكاميرا على كود QR…";
+    return v.play();
+  }).then(function(){
+    var canvas=document.createElement("canvas"), busy=false, last=0;
+    var loop=function(ts){
+      if(!qsStream) return;
+      qsRaf=requestAnimationFrame(loop);
+      var v=$("qsVideo");
+      if(busy||ts-last<250||v.readyState<2||!v.videoWidth) return;
+      last=ts; busy=true;
+      var scale=Math.min(1,720/v.videoWidth);
+      canvas.width=Math.round(v.videoWidth*scale);
+      canvas.height=Math.round(v.videoHeight*scale);
+      canvas.getContext("2d").drawImage(v,0,0,canvas.width,canvas.height);
+      qsDecodeCanvas(canvas).then(function(text){
+        busy=false;
+        if(text&&qsStream){
+          qsStopCamera();
+          $("qsStatus").textContent="اتقرا الكود ✓";
+          if(navigator.vibrate) navigator.vibrate(80);
+          qsShowResult(text);
+        }
+      });
+    };
+    qsRaf=requestAnimationFrame(loop);
+  }).catch(function(err){
+    qsStopCamera();
+    $("qsStatus").textContent="";
+    if(err&&(err.name==="NotAllowedError"||err.name==="SecurityError"))
+      toast("محتاج إذن الكاميرا عشان تمسح — اسمح بيه من إعدادات المتصفح وحاول تاني");
+    else
+      toast("معرفناش نفتح الكاميرا — جرّب المسح من صورة");
+  });
+});
+$("qsImgBtn").addEventListener("click",function(){ $("qsImgFile").click(); });
+$("qsImgFile").addEventListener("change",function(e){
+  var file=e.target.files&&e.target.files[0];
+  e.target.value="";
+  if(!file) return;
+  $("qsStatus").textContent="بنقرا الكود من الصورة…";
+  var url=URL.createObjectURL(file), img=new Image();
+  img.onload=function(){
+    var scale=Math.min(1,1400/img.naturalWidth);
+    var canvas=document.createElement("canvas");
+    canvas.width=Math.round(img.naturalWidth*scale);
+    canvas.height=Math.round(img.naturalHeight*scale);
+    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+    URL.revokeObjectURL(url);
+    qsDecodeCanvas(canvas).then(function(text){
+      if(text){
+        $("qsStatus").textContent="اتقرا الكود ✓";
+        qsShowResult(text);
+      }else{
+        $("qsStatus").textContent="";
+        toast("مش لاقي كود QR واضح في الصورة دي — جرّب صورة أقرب وأوضح");
+      }
+    });
+  };
+  img.onerror=function(){
+    URL.revokeObjectURL(url);
+    $("qsStatus").textContent="";
+    toast("الصورة دي ما اتفتحتش — جرّب صورة تانية");
+  };
+  img.src=url;
+});
+
+/* ---------- حاسبة القروض ---------- */
+function renderLoan(){
+  var loan=toolsData().loan;
+  if(document.activeElement!==$("lnAmount")) $("lnAmount").value=loan.amount;
+  if(document.activeElement!==$("lnDown")) $("lnDown").value=loan.down;
+  if(document.activeElement!==$("lnRate")) $("lnRate").value=loan.rate;
+  if(document.activeElement!==$("lnMonths")) $("lnMonths").value=loan.months;
+}
+$("lnCalc").addEventListener("click",function(){
+  var amount=ntNum($("lnAmount").value,0.01);
+  var down=ntNum($("lnDown").value,0)||0;
+  var rate=ntNum($("lnRate").value,0);
+  var months=Math.round(ntNum($("lnMonths").value,1,600)||0);
+  if(amount===null||rate===null||!months){
+    toast("اكتب مبلغ القرض والفايدة والمدة بالشهور الأول");
+    return;
+  }
+  if(down>=amount){
+    toast("المقدم لازم يبقى أقل من مبلغ القرض");
+    return;
+  }
+  var td=toolsData();
+  td.loan={amount:String(amount),down:String(down),rate:String(rate),
+    months:String(months)};
+  saveToolsData();
+  var principal=amount-down, r=rate/100/12;
+  var pay=r>0?principal*r/(1-Math.pow(1+r,-months)):principal/months;
+  var total=pay*months, interest=total-principal;
+  var endDate=new Date(today.getFullYear(),today.getMonth()+months,1);
+  var balance=principal, rows=[], yearPaid=0, yearInterest=0;
+  for(var i=1;i<=months;i++){
+    var intPart=balance*r, princPart=pay-intPart;
+    balance=Math.max(0,balance-princPart);
+    yearPaid+=pay; yearInterest+=intPart;
+    if(i%12===0||i===months){
+      rows.push({year:Math.ceil(i/12),paid:yearPaid,interest:yearInterest,
+        balance:balance});
+      yearPaid=0; yearInterest=0;
+    }
+  }
+  $("lnResult").innerHTML='<div class="nt-summary">'+
+    '<div class="nt-stat"><b>'+ntMoney(pay)+'</b><span>القسط الشهري</span></div>'+
+    '<div class="nt-stat"><b>'+ntMoney(total)+'</b><span>إجمالي اللي هتدفعه</span></div>'+
+    '<div class="nt-stat"><b>'+ntMoney(interest)+'</b><span>إجمالي الفايدة</span></div>'+
+    '<div class="nt-stat"><b>'+esc(fmtDay(endDate))+" "+endDate.getFullYear()+
+      '</b><span>تخلّص على</span></div></div>'+
+    '<p class="tool-note">أصل القرض بعد المقدم: '+ntMoney(principal)+
+    " على "+months+" شهر بفايدة سنوية "+rate+"٪.</p>"+
+    '<details class="tool-more"><summary>جدول السداد سنة بسنة</summary>'+
+    '<table class="nt-table"><thead><tr><th>السنة</th><th>دفعت فيها</th>'+
+    "<th>منها فايدة</th><th>المتبقي بعدها</th></tr></thead><tbody>"+
+    rows.map(function(row){
+      return "<tr><td>"+row.year+"</td><td>"+ntMoney(row.paid)+"</td><td>"+
+        ntMoney(row.interest)+"</td><td>"+ntMoney(row.balance)+"</td></tr>";
+    }).join("")+"</tbody></table></details>";
+  if(state.lang==="en") translateNode($("lnResult"));
+});
+
+/* ---------- مخطط الوجبات ---------- */
+var MEAL_NAMES=["الفطار","الغداء","العشا"];
+var ntMealsSig="";
+function renderMeals(){
+  var grid=$("mealGrid"); if(!grid) return;
+  var meals=toolsData().meals;
+  var sig=JSON.stringify(meals);
+  if(sig===ntMealsSig&&grid.children.length) return;
+  ntMealsSig=sig;
+  grid.innerHTML=DAY_NAMES.map(function(day,di){
+    return '<div class="nt-meal-day"><h3>'+day+"</h3>"+
+      MEAL_NAMES.map(function(meal,mi){
+        var key=di+"-"+mi;
+        return '<label class="field">'+meal+
+          '<input type="text" data-meal-cell="'+key+'" value="'+
+          esc(meals.cells[key]||"")+'" placeholder="هتاكل إيه؟" autocomplete="off"></label>';
+      }).join("")+"</div>";
+  }).join("");
+  if(document.activeElement!==$("mealShopping"))
+    $("mealShopping").value=meals.shopping||"";
+  if(state.lang==="en") translateNode(grid);
+}
+$("mealGrid").addEventListener("input",function(e){
+  var inp=e.target.closest("[data-meal-cell]"); if(!inp) return;
+  toolsData().meals.cells[inp.dataset.mealCell]=inp.value.slice(0,120);
+  ntMealsSig=JSON.stringify(toolsData().meals);
+  saveToolsData();
+});
+$("mealShopping").addEventListener("input",function(){
+  toolsData().meals.shopping=this.value.slice(0,4000);
+  ntMealsSig=JSON.stringify(toolsData().meals);
+  saveToolsData();
+});
+$("mealCopy").addEventListener("click",function(){
+  var meals=toolsData().meals, lines=["خطة وجبات الأسبوع",""];
+  DAY_NAMES.forEach(function(day,di){
+    var parts=MEAL_NAMES.map(function(meal,mi){
+      var v=(meals.cells[di+"-"+mi]||"").trim();
+      return v?meal+": "+v:"";
+    }).filter(Boolean);
+    lines.push(day+(parts.length?" — "+parts.join(" · "):" — لسه ما اتخططش"));
+  });
+  if(meals.shopping.trim())
+    lines.push("","قائمة المشتريات:",meals.shopping.trim());
+  copyTextToClipboard(lines.join("\n"),"اتنسخت خطة وجبات الأسبوع");
+});
+$("mealClear").addEventListener("click",function(){
+  if(this.dataset.armed!=="1"){
+    this.dataset.armed="1";
+    this.textContent="متأكد؟ دوس تاني للمسح";
+    var btn=this;
+    setTimeout(function(){ btn.dataset.armed=""; btn.textContent="امسح الخطة"; },3000);
+    return;
+  }
+  this.dataset.armed=""; this.textContent="امسح الخطة";
+  toolsData().meals={cells:{},shopping:""};
+  saveToolsData(); renderMeals();
+  toast("اتمسحت خطة الوجبات");
+});
+
+/* ---------- مؤقت الطبخ ---------- */
+var CK_PRESETS=[["بيض مسلوق",10],["رز",18],["مكرونة",10],["بطاطس مسلوقة",25],
+  ["فراخ في الفرن",45],["لحمة بتستوي",90],["شاي يخمر",5],["كيكة في الفرن",35]];
+var ckTimers=[], ckInterval=null;
+function ckFmt(sec){
+  sec=Math.max(0,Math.ceil(sec));
+  var h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60;
+  return (h?h+":"+String(m).padStart(2,"0"):String(m))+
+    ":"+String(s).padStart(2,"0");
+}
+function renderCooking(){
+  var presets=$("ckPresets"), box=$("ckList");
+  if(!presets||!box) return;
+  if(!presets.children.length){
+    presets.innerHTML=CK_PRESETS.map(function(p){
+      return '<button class="sound-btn" type="button" data-ck-preset="'+esc(p[0])+
+        '" data-ck-min="'+p[1]+'">'+esc(p[0])+" · "+p[1]+" دقيقة</button>";
+    }).join("");
+    if(state.lang==="en") translateNode(presets);
+  }
+  if(!ckTimers.length){
+    box.innerHTML='<p class="empty" style="margin-top:12px">مفيش مؤقتات شغالة — اختار من الجاهز أو شغّل مؤقت من عندك.</p>';
+    if(state.lang==="en") translateNode(box);
+    return;
+  }
+  var now=Date.now();
+  box.innerHTML='<ul class="nt-list">'+ckTimers.map(function(t){
+    var left=t.paused?t.leftMs:t.endsAt-now;
+    var pct=t.totalMs?Math.max(0,Math.min(100,(1-left/t.totalMs)*100)):0;
+    return '<li><div class="nt-main"><span class="nt-title">'+esc(t.name)+"</span>"+
+      ' <span class="nt-chip'+(t.paused?"":" on")+'">'+
+      (t.paused?"واقف مؤقتًا":"شغال")+"</span>"+
+      '<div class="timer-num" style="font-size:2rem;text-align:start">'+
+      ckFmt(left/1000)+"</div>"+
+      '<div class="nt-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></div></div>'+
+      '<button class="btn small" type="button" data-ck-toggle="'+esc(t.id)+'">'+
+        (t.paused?"كمّل":"وقّف مؤقتًا")+"</button>"+
+      '<button class="btn small" type="button" data-ck-plus="'+esc(t.id)+'">+ دقيقة</button>'+
+      '<button class="btn small danger" type="button" data-ck-del="'+esc(t.id)+'">إلغاء</button></li>';
+  }).join("")+"</ul>";
+  if(state.lang==="en") translateNode(box);
+}
+function ckTick(){
+  var now=Date.now(), changed=false;
+  ckTimers.slice().forEach(function(t){
+    if(!t.paused&&t.endsAt<=now){
+      ckTimers=ckTimers.filter(function(x){ return x.id!==t.id; });
+      changed=true;
+      startAlarm("خلص مؤقت «"+t.name+"»",
+        "المؤقت خلص — بص على الأكل قبل ما يتحرق.","quick",{force:true});
+    }
+  });
+  if(changed||ckTimers.some(function(t){ return !t.paused; })) renderCooking();
+  if(!ckTimers.length&&ckInterval){
+    clearInterval(ckInterval); ckInterval=null;
+  }
+}
+function ckAdd(name,seconds){
+  if(!name||!(seconds>0)) return;
+  ckTimers.push({id:nid(),name:name,totalMs:seconds*1000,
+    endsAt:Date.now()+seconds*1000,leftMs:seconds*1000,paused:false});
+  if(!ckInterval) ckInterval=setInterval(ckTick,500);
+  renderCooking();
+  toast("اشتغل مؤقت «"+name+"» — "+ckFmt(seconds));
+}
+$("ckPresets").addEventListener("click",function(e){
+  var b=e.target.closest("[data-ck-preset]"); if(!b) return;
+  ckAdd(b.dataset.ckPreset,(+b.dataset.ckMin)*60);
+});
+$("ckForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name=$("ckName").value.trim()||"مؤقت طبخ";
+  var seconds=(Math.max(0,+$("ckMin").value||0)*60)+
+    Math.min(59,Math.max(0,+$("ckSec").value||0));
+  if(!seconds){ toast("اكتب وقت المؤقت بالدقايق الأول"); $("ckMin").focus(); return; }
+  ckAdd(name,seconds);
+  $("ckName").value=""; $("ckMin").value=""; $("ckSec").value="";
+});
+$("ckList").addEventListener("click",function(e){
+  var toggle=e.target.closest("[data-ck-toggle]");
+  var plus=e.target.closest("[data-ck-plus]");
+  var del=e.target.closest("[data-ck-del]");
+  var id=toggle?toggle.dataset.ckToggle:
+    plus?plus.dataset.ckPlus:del?del.dataset.ckDel:"";
+  var t=ckTimers.find(function(x){ return x.id===id; });
+  if(!t) return;
+  if(toggle){
+    if(t.paused){
+      t.endsAt=Date.now()+t.leftMs; t.paused=false;
+    }else{
+      t.leftMs=Math.max(0,t.endsAt-Date.now()); t.paused=true;
+    }
+  }else if(plus){
+    t.totalMs+=60000;
+    if(t.paused) t.leftMs+=60000; else t.endsAt+=60000;
+    toast("زودنا دقيقة على مؤقت «"+t.name+"»");
+  }else if(del){
+    ckTimers=ckTimers.filter(function(x){ return x.id!==id; });
+    toast("اتلغى مؤقت «"+t.name+"»");
+  }
+  renderCooking();
+});
+
+/* ---------- المفكرة الصوتية ---------- */
+var vnRec=null;
+var ntVoiceSig="";
+function renderVoiceNotes(){
+  var box=$("vnList"); if(!box) return;
+  var notes=toolsData().voiceNotes.slice().reverse();
+  var sig=notes.map(function(v){ return v.id; }).join(",");
+  if(sig===ntVoiceSig&&box.children.length) return;
+  ntVoiceSig=sig;
+  box.innerHTML=notes.length?'<ul class="nt-list">'+notes.map(function(v){
+    return '<li><div class="nt-main"><span class="nt-title">'+esc(v.title)+"</span>"+
+      '<div class="nt-meta">'+esc(fmtDay(parseIso(v.date)))+
+      (v.time?" · "+esc(ntFmtTime(v.time)):"")+" · "+fmtDur(v.dur)+
+      (v.size?" · "+fmtSize(v.size):"")+"</div>"+
+      (v.transcript?'<div dir="auto" style="margin-top:4px">'+esc(v.transcript)+"</div>":"")+
+      '<audio class="nt-audio" controls preload="metadata" src="'+v.data+'"></audio></div>'+
+      '<button class="btn small" type="button" data-vn-download="'+esc(v.id)+'">نزّلها</button>'+
+      (v.transcript?'<button class="btn small" type="button" data-vn-copy="'+
+        esc(v.id)+'">انسخ النص</button>':"")+
+      '<button class="btn small danger" type="button" data-vn-del="'+
+        esc(v.id)+'">احذف</button></li>';
+  }).join("")+"</ul>"
+    :'<p class="empty" style="margin-top:12px">لسه مفيش تسجيلات — دوس «سجّل ملاحظة صوتية» واتكلم.</p>';
+  if(state.lang==="en") translateNode(box);
+}
+$("vnRecord").addEventListener("click",function(){
+  if(!voiceSupported()){
+    toast("التسجيل الصوتي مش متاح في المتصفح ده — جرّب كروم، واتأكد إنك سامح باستخدام الميكروفون.");
+    return;
+  }
+  if(!vnRec){
+    vnRec=createVoiceRecorder($("vnRec"),{
+      maxSec:300,keepUrl:false,
+      previewTitle:"ملاحظتك الصوتية جاهزة",
+      primaryLabel:"احفظ في المفكرة",
+      textLabel:"نص الملاحظة (اختياري) — عدّله أو اكتبه لو التفريغ ما اشتغلش",
+      textPlaceholder:"اكتب أو عدّل نص اللي قلته…",
+      onState:function(st){ $("vnRecord").disabled=st!=="idle"; },
+      onDone:function(v){
+        if(v.blob.size>8*1024*1024){
+          toast("التسجيل كبير أوي عشان يتحفظ مع نسختك الاحتياطية — سجّل واحد أقصر.");
+          return;
+        }
+        readFileAsDataUrl(v.blob).then(function(data){
+          var now=new Date();
+          var title=v.transcript
+            ? v.transcript.split(/\s+/).slice(0,6).join(" ")
+            : "ملاحظة صوتية "+fmtDay(now);
+          toolsData().voiceNotes.push({id:nid(),date:iso(now),
+            time:hhmmOf(now),title:title,transcript:v.transcript,
+            dur:Math.round(v.dur*10)/10,mime:v.mime,size:v.blob.size,data:data});
+          var saved=saveToolsData();
+          renderVoiceNotes();
+          toast(saved?"اتحفظت ملاحظتك الصوتية في المفكرة ✓"
+            :"اتحفظت في الصفحة، بس مساحة الجهاز مليانة — نزّلها أو امسح تسجيلات قديمة");
+        }).catch(function(){
+          toast("معرفناش نحفظ التسجيل — حاول تاني.");
+        });
+      }
+    });
+  }
+  vnRec.start();
+});
+$("vnList").addEventListener("click",function(e){
+  var dl=e.target.closest("[data-vn-download]");
+  var copy=e.target.closest("[data-vn-copy]");
+  var del=e.target.closest("[data-vn-del]");
+  var id=dl?dl.dataset.vnDownload:copy?copy.dataset.vnCopy:
+    del?del.dataset.vnDel:"";
+  var td=toolsData();
+  var v=td.voiceNotes.find(function(x){ return x.id===id; });
+  if(!v) return;
+  if(dl){
+    var a=document.createElement("a");
+    a.href=v.data;
+    a.download=v.title.replace(/[\\/:*?"<>|]/g,"")+"."+voiceExt(v.mime);
+    document.body.appendChild(a); a.click(); a.remove();
+  }else if(copy){
+    copyTextToClipboard(v.transcript,"اتنسخ نص الملاحظة الصوتية");
+  }else if(del){
+    td.voiceNotes=td.voiceNotes.filter(function(x){ return x.id!==id; });
+    saveToolsData(); renderVoiceNotes();
+    toast("اتحذفت الملاحظة الصوتية");
+  }
+});
+
+/* ---------- سعراتك اليومية (جوه الحاسبات السريعة) ---------- */
+$("calBtn").addEventListener("click",function(){
+  var sex=$("calSex").value, age=ntNum($("calAge").value,1,120);
+  var w=ntNum($("calW").value,1), h=ntNum($("calH").value,1);
+  var act=parseFloat($("calAct").value)||1.375;
+  if(age===null||w===null||h===null){
+    showCalc("calResult","اكتب السن والوزن والطول الأول.");
+    return;
+  }
+  var bmr=10*w+6.25*h-5*age+(sex==="m"?5:-161);
+  var tdee=bmr*act;
+  showCalc("calResult",
+    'احتياجك اليومي حوالي <span class="big">'+Math.round(tdee)+"</span> سعرة"+
+    "<br>معدل حرقك الأساسي: <b>"+Math.round(bmr)+"</b> سعرة"+
+    "<br>للتخسيس بهدوء: <b>"+Math.round(tdee-500)+"</b> سعرة · "+
+    "للزيادة بهدوء: <b>"+Math.round(tdee+300)+"</b> سعرة");
+  if(state.lang==="en") translateNode($("calResult"));
+});
+
+/* ---------- فلاش كارد من عنوان مهمة ---------- */
+function renderFlashTaskOptions(){
+  var sel=$("flashTaskSel"); if(!sel) return;
+  var current=sel.value, opts=[];
+  state.days.forEach(function(day,di){
+    (day.tasks||[]).forEach(function(t){
+      if(t.text) opts.push({value:di+"|"+t.text,
+        label:DAY_NAMES[di]+" — "+t.text});
+    });
+  });
+  sel.innerHTML=opts.length?opts.map(function(o){
+    return '<option value="'+esc(o.value)+'">'+esc(o.label)+"</option>";
+  }).join(""):'<option value="">لسه مفيش مهام في أسبوعك</option>';
+  if(current&&opts.some(function(o){ return o.value===current; }))
+    sel.value=current;
+}
+$("flashTaskBtn").addEventListener("click",function(){
+  var value=$("flashTaskSel").value;
+  var back=$("flashTaskBack").value.trim();
+  if(!value){ toast("ضيف مهمة في أسبوعك الأول وبعدين اعملها فلاش كارد"); return; }
+  var front=value.slice(value.indexOf("|")+1);
+  if(!back){ toast("اكتب ضهر الكارت — الإجابة أو الملخص"); $("flashTaskBack").focus(); return; }
+  if(state.flashcards.some(function(c){ return c.front===front&&c.back===back; })){
+    toast("الكارت ده موجود أصلًا في فلاش كاردز"); return;
+  }
+  state.flashcards.push({id:nid(),front:front,back:back});
+  flashOrder=null; renderFlash();
+  $("flashTaskBack").value="";
+  toast("بقت مهمة «"+front+"» فلاش كارد للمراجعة");
+});
+
+/* ---------- رسم الأدوات الجديدة ومراجعة المواعيد ---------- */
+function renderNewTools(){
+  if(typeof MED_TERMS==="undefined") return;
+  toolsData();
+  renderMeds(); renderMedTerms(); renderExpenses(); renderPrayer();
+  renderTasbih(); renderLoan(); renderMeals(); renderCooking();
+  renderVoiceNotes(); renderFlashTaskOptions();
+}
+setInterval(function(){
+  checkMedsDue(); checkPrayerDue();
+  if(openToolName==="prayer") renderPrayer();
+  if(openToolName==="meds") renderMeds();
+},20000);
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){
+    qsStopCamera();
+  }else{
+    checkMedsDue(); checkPrayerDue();
+  }
+});
+
 
 /* ================= Language: العربية / English ================= */
 var I18N=[
@@ -26081,6 +28201,223 @@ var I18N=[
 ["اتنسخت رسالة الأسبوع — الصقها لصاحبك في أي مكان","Week message copied — paste it to your friend anywhere"],
 ["اتنسخت رسالة الأسبوع — الصقها في بوت My companion♥️ وابعتها، وبعدين حوّلها لصحابك","Week message copied — paste it in the My companion♥️ bot, send it, then forward it to your friends"],
 ["حصلت مشكلة واحنا بنجهّز الصورة — جرّب تاني","Something went wrong preparing the image — try again"],
+["من تيليجرام", "From Telegram"],
+["الصق كود البوت لمرفق كبير", "Paste the bot code for a large attachment"],
+["اسم المرفق", "Attachment name"],
+["مثال: فيديو شرح الدرس", "e.g. Lesson explanation video"],
+["نوع المرفق", "Attachment type"],
+["كود البوت أو رابطه أو معرّف الملف", "Bot code, its link, or the file ID"],
+["حجم المرفق بالميجا (اختياري)", "Attachment size in MB (optional)"],
+["مثال: 85", "e.g. 85"],
+["اربط المرفق بالمهمة", "Link the attachment to the task"],
+["افتح البوت وابعت المرفق", "Open the bot and send the attachment"],
+["للمرفقات الكبيرة — خصوصًا الفيديو اللي عدّى حد التخزين المحلي (30 MB): ابعت الملف لبوت My companion♥️ على تيليجرام على طول، فهيتحفظ عند تيليجرام والبوت هيرد عليك بكود شكله MC-ATT-XXXXXX (أو رابط فيه الكود)، الصقه هنا وهيتربط بالمهمة ويظهر في ملاحظتها والسجل والمحادثة من غير ما ياخد مساحة من التطبيق، والدوس عليه يفتح البوت يبعتهولك. ده محتاج البوت يكون شغال على اللابتوب لحد ما الاستضافة تتنقل، فلو البوت واقف استنى لما يشتغل وجرّب تاني.", "For large attachments — especially video over the local storage limit (30 MB): send the file straight to the My companion♥️ bot on Telegram; it is stored by Telegram and the bot replies with a code like MC-ATT-XXXXXX (or a link containing it). Paste it here and it links to the task and shows in its note, history, and conversation without taking app space; tapping it opens the bot to send it back to you. This needs the bot running on the laptop until hosting moves, so if the bot is off, wait until it is back and try again."],
+["المرفقات والملاحظة الصوتية بيتحفظوا مع المهمة لما تدوس «احفظ»، وبيروحوا مع نسختك الاحتياطية. الصور بتتضغط قبل الحفظ، والحاجات الصغيرة بتتخزن محليًا على طول عشان تفتح بسرعة، والكبير — خصوصًا الفيديو — أنسب له تيليجرام عن طريق البوت من زر «ابعت للبوت يخزّنه» على المرفق أو «من تيليجرام» في المشبك، وده محتاج البوت شغال على اللابتوب لحد نقل الاستضافة. تقدر كمان تلصق صورة أو ملف على طول في خانة الملاحظة.", "Attachments and the voice note are saved with the task when you tap Save, and travel with your backup. Images are compressed before saving, small things are stored locally right away so they open fast, and large ones — especially video — suit Telegram via the bot, from the “Send to the bot to store it” button on the attachment or “From Telegram” in the paperclip; that needs the bot running on the laptop until hosting moves. You can also paste an image or file straight into the note box."],
+["على تيليجرام + نسخة محلية", "On Telegram + local copy"],
+["محفوظ على تيليجرام عند البوت", "Stored on Telegram with the bot"],
+["محفوظ على تيليجرام", "Stored on Telegram"],
+["مستني كود البوت", "Waiting for the bot code"],
+["محلي — كبير، تيليجرام أنسب له", "Local — large, Telegram suits it better"],
+["محلي سريع", "Local, fast"],
+["افتحه من البوت", "Open it from the bot"],
+["انسخ الكود", "Copy the code"],
+["متأكد؟ امسح النسخة المحلية", "Sure? Delete the local copy"],
+["امسح النسخة المحلية وخليه على تيليجرام بس", "Delete the local copy, keep it on Telegram only"],
+["فك ربط تيليجرام", "Unlink Telegram"],
+["ابعت للبوت يخزّنه على تيليجرام", "Send to the bot to store it on Telegram"],
+["عندي كود من البوت", "I have a code from the bot"],
+["اربط الكود بالمرفق", "Link the code to the attachment"],
+["المرفق ده محفوظ على تيليجرام عند البوت", "This attachment is stored on Telegram with the bot"],
+[" — دوس «افتحه من البوت» وهيبعتهولك على طول، من غير ما ياخد مساحة من التطبيق.", " — tap “Open it from the bot” and it will send it right back, without taking app space."],
+["فيديو على تيليجرام", "Video on Telegram"],
+["صورة على تيليجرام", "Image on Telegram"],
+["مقطع صوتي على تيليجرام", "Audio clip on Telegram"],
+["ملف على تيليجرام", "File on Telegram"],
+["مرفق تيليجرام", "Telegram attachment"],
+["تيليجرام", "Telegram"],
+["والمرفق الكبير ابعته للبوت على تيليجرام والصق كوده (MC-ATT-…) هنا وهربطه بمهمة تختارها.", "For a large attachment, send it to the bot on Telegram and paste its code (MC-ATT-…) here and I will link it to a task you pick."],["تيليجرام (بكود البوت) + نسخة محلية", "Telegram (bot code) + local copy"],
+["على تيليجرام بكود البوت", "On Telegram by bot code"],
+["المرفق ده مربوط بكود البوت على تيليجرام", "This attachment is linked by the bot code on Telegram"],
+["الصحة والتمريض","Health & nursing"],["الأكل والطبخ","Food & cooking"],
+["الصلاة والذكر","Prayer & dhikr"],["مؤقت الأدوية","Medication timer"],
+["مترجم طبي","Medical translator"],["حاسبة القروض","Loan calculator"],
+["مسجل المصروفات","Expense tracker"],["مخطط الوجبات","Meal planner"],
+["مؤقت الطبخ","Cooking timer"],["مواقيت الصلاة","Prayer times"],
+["عداد السبحة","Tasbih counter"],["ضغط صور وPDF","Compress images & PDF"],
+["ماسح QR","QR scanner"],["المفكرة الصوتية","Voice notebook"],["مفكرة صوتية","Voice notebook"],
+["سجّل كل دواء بمواعيده، وهنحسب لك الجرعة الجاية ونرن لك زي المنبه لما معادها ييجي وانت فاتح التطبيق. اختار مواعيد ثابتة كل يوم، أو جرعة كل كام ساعة من أول جرعة. دوس «أخدتها ✓» بعد كل جرعة عشان تتسجل وما ترنش تاني.","Record each medicine with its times and we will work out your next dose and ring like an alarm when it is due while the app is open. Choose fixed times every day, or a dose every few hours from the first one. Tap “Taken ✓” after each dose so it is logged and does not ring again."],
+["اسم الدواء","Medicine name"],["مثال: دواء الضغط","e.g. Blood pressure medicine"],
+["الجرعة (اختياري)","Dose (optional)"],["مثال: قرص واحد بعد الأكل","e.g. One tablet after food"],
+["طريقة التكرار","Repeat method"],["مواعيد ثابتة كل يوم","Fixed times every day"],
+["كل كام ساعة","Every few hours"],["المواعيد (ساعة:دقيقة، وافصل بفاصلة)","Times (hour:minute, separated by commas)"],
+["كل كام ساعة؟","Every how many hours?"],["أول جرعة الساعة","First dose at"],
+["ضيف الدواء","Add medicine"],["لسه مفيش أدوية — ضيف أول دواء من فوق بمواعيده.","No medicines yet — add your first one above with its times."],
+["الجرعة الجاية:","Next dose:"],["التنبيه موقوف","Reminder paused"],
+["معادها دلوقتي","Due now"],["أخدتها ✓","Taken ✓"],
+["وقّف التنبيه","Pause reminder"],["فعّل التنبيه","Turn reminder on"],
+["اكتب اسم الدواء الأول","Write the medicine name first"],
+["اكتب كل كام ساعة، من ربع ساعة لحد 72 ساعة","Write every how many hours, from a quarter hour to 72 hours"],
+["اكتب مواعيد الجرعات زي 08:00, 20:00","Write dose times like 08:00, 20:00"],
+["اتضاف دواء «","Medicine added: “"],["» — هنفكّرك بجرعاته","” — we will remind you of its doses"],
+["تمام، اتسجلت جرعة «","Done, dose logged for “"],
+["اتفعّل تنبيه «","Reminder on for “"],["اتوقف تنبيه «","Reminder paused for “"],
+["اتحذف دواء «","Medicine deleted: “"],["معاد دواء «","Time for medicine “"],
+["الجرعة معادها","The dose is due at"],
+[". دوس «أخدتها ✓» في أداة مؤقت الأدوية بعد ما تاخدها.",". Tap “Taken ✓” in the medication timer after you take it."],
+["مترجم طبي — مصطلحات التمريض","Medical translator — nursing terms"],
+["دوّر بالمصطلح الإنجليزي أو معناه بالعربي، ودوس «انطق» عشان تسمع نطقه، أو «فلاش كارد» عشان يتحفظ في كروت المراجعة. وتقدر تضيف مصطلحاتك الخاصة تحت وهتتحفظ معاك.","Search by the English term or its Arabic meaning, tap “Pronounce” to hear it, or “Flashcard” to save it in your review cards. You can also add your own terms below and they will be kept."],
+["دوّر على مصطلح","Search for a term"],["مثال: hypertension أو ضغط","e.g. hypertension"],
+["مصطلحك","Your term"],["انطق","Pronounce"],["فلاش كارد","Flashcard"],
+["مفيش مصطلح بالاسم ده — جرّب كلمة تانية أو ضيفه كمصطلح خاص بيك من تحت.","No term with that name — try another word or add it as your own term below."],
+["ضيف مصطلح خاص بيك","Add your own term"],["المصطلح بالإنجليزي","Term in English"],
+["معناه بالعربي","Its meaning in Arabic"],["مثال: فرز الحالات","e.g. Sorting cases by priority"],
+["ضيف المصطلح","Add term"],["الكارت ده موجود أصلًا في فلاش كاردز","That card is already in flashcards"],
+["اتضاف «","Added “"],["» لفلاش كاردز","” to flashcards"],["اتحذف المصطلح","Term deleted"],
+["اكتب المصطلح ومعناه الأول","Write the term and its meaning first"],
+["اتضاف مصطلح «","Term added: “"],["» لمصطلحاتك","” to your terms"],
+["سجّل كل مصروف بمبلغه وتصنيفه، وهنجمع لك مصروفات النهاردة والشهر ده، ونرتب لك أكتر حاجة بتصرف عليها. مصروفاتك بتتحفظ على جهازك وبتروح مع نسختك الاحتياطية.","Record each expense with its amount and category, and we will total today and this month and rank what you spend most on. Your expenses are saved on your device and travel with your backup."],
+["المبلغ","Amount"],["التصنيف","Category"],["أكل وشرب","Food & drink"],
+["مواصلات","Transport"],["صحة ودواء","Health & medicine"],["بيت وفواتير","Home & bills"],
+["شغل ودراسة","Work & study"],["ملابس","Clothes"],["ترفيه","Entertainment"],
+["هدايا وصدقة","Gifts & charity"],["أخرى","Other"],["على إيه؟ (اختياري)","On what? (optional)"],
+["مثال: غدا بره","e.g. Lunch out"],["العملة","Currency"],["جنيه","EGP"],
+["سجّل المصروف","Record expense"],["مصروفات النهاردة","Spent today"],
+["مصروفات الشهر ده","Spent this month"],["مصروف متسجل","expenses recorded"],
+["أكتر حاجة صرفت عليها الشهر ده:","Your biggest spending this month:"],
+["لسه مفيش مصروفات متسجلة — سجّل أول مصروف من فوق.","No expenses recorded yet — record your first one above."],
+["اكتب مبلغ المصروف الأول","Write the expense amount first"],
+["اتسجل مصروف","Expense recorded:"],["اتحذف المصروف","Expense deleted"],
+["المواقيت بتتحسب على جهازك من مكانك وطريقة الحساب اللي تختارها، من غير إنترنت. اختار مدينتك أو حدّد موقعك، وفعّل «نبّهني عند كل صلاة» لو عايز منبه يرن عند دخول الوقت وانت فاتح التطبيق. التوقيت على ساعة جهازك، فاختار مدينة في نفس توقيتك.","Times are calculated on your device from your place and the method you choose, with no internet. Pick your city or detect your location, and turn on “Alert me at each prayer” if you want an alarm when the time begins while the app is open. Times follow your device clock, so pick a city in your timezone."],
+["المدينة","City"],["طريقة الحساب","Calculation method"],
+["الهيئة المصرية العامة للمساحة","Egyptian General Authority of Survey"],
+["رابطة العالم الإسلامي","Muslim World League"],["أم القرى — مكة","Umm al-Qura — Makkah"],
+["أمريكا الشمالية ISNA","North America (ISNA)"],["كراتشي","Karachi"],
+["العصر","Asr"],["الجمهور (مصر والشافعي والمالكي)","Majority (Egypt, Shafi'i & Maliki)"],
+["الحنفي","Hanafi"],["حدّد موقعي","Detect my location"],
+["نبّهني عند كل صلاة","Alert me at each prayer"],["موقعي الحالي","My current location"],
+["الفجر","Fajr"],["الشروق","Sunrise"],["الظهر","Dhuhr"],["المغرب","Maghrib"],["العشاء","Isha"],
+["الصلاة الجاية:","Next prayer:"],["الساعة","at"],
+["تحديد الموقع مش متاح في المتصفح ده — اختار مدينتك من القائمة","Location is not available in this browser — pick your city from the list"],
+["بنحدد موقعك…","Detecting your location…"],
+["اتحدد موقعك واتحسبت المواقيت عليه","Location detected and times calculated for it"],
+["معرفناش نحدد موقعك — اسمح بالموقع أو اختار مدينتك من القائمة","We could not detect your location — allow location or pick your city from the list"],
+["حان وقت صلاة","It is time for"],[" في "," in "],
+["اختار الذكر والهدف، ودوس على الدايرة الكبيرة مع كل تسبيحة. لما توصل للهدف هيهتز الموبايل وتبدأ جولة جديدة، وعدّادك بيتحفظ على جهازك وبيروح مع نسختك الاحتياطية.","Choose the dhikr and target, and tap the big circle with each count. When you reach the target your phone vibrates and a new round begins; your counter is saved on your device and travels with your backup."],
+["أو ذكر من عندك","Or your own dhikr"],["اكتب الذكر ودوس استخدمه","Write the dhikr and tap Use it"],
+["هدف الجولة","Round target"],["من غير هدف","No target"],
+["استخدم الذكر ده","Use this dhikr"],["دوس هنا مع كل تسبيحة","Tap here with each count"],
+["الجولة دي","This round"],["جولة كملتها","rounds completed"],["مجموع تسبيحك","Your total count"],
+["ارجع واحدة","Undo one"],["صفّر الجولة","Reset round"],["صفّر الكل","Reset all"],
+["سبحان الله وبحمده","Subhan Allah wa bihamdih"],["سبحان الله العظيم","Subhan Allah al-Azim"],
+["لا حول ولا قوة إلا بالله","La hawla wa la quwwata illa billah"],
+["اللهم صلِّ على محمد","Allahumma salli ala Muhammad"],["أستغفر الله","Astaghfirullah"],
+["لا إله إلا الله","La ilaha illallah"],["الله أكبر","Allahu Akbar"],
+["الحمد لله","Alhamdulillah"],["سبحان الله","Subhan Allah"],
+["اكتب الذكر الأول","Write the dhikr first"],["بقى ذكرك «","Your dhikr is now “"],
+["كملت جولة","You completed a round of"],["من «","of “"],["— تقبل الله","— may Allah accept it"],
+["اتصفّرت الجولة","Round reset"],["متأكد؟ دوس تاني للتصفير","Sure? Tap again to reset"],
+["اتصفّر عداد السبحة كله","Tasbih counter fully reset"],["سبّح","Count"],
+["اختار صورة أو أكتر وهنصغّر حجمها بجودة تختارها وتنزّلها على طول، وكل ده على جهازك من غير ما تترفع لأي مكان. وملف الـPDF بيتحوّل لصفحات مضغوطة أصغر بكتير، بس خلي بالك: النص جواه بيبقى صورة ومش هيتحدد ولا يتنسخ.","Pick one or more images and we will shrink them at the quality you choose for immediate download, all on your device with nothing uploaded anywhere. A PDF becomes much smaller compressed pages, but note: its text becomes an image and cannot be selected or copied."],
+["جودة الضغط:","Compression quality:"],["أقصى عرض للصورة","Maximum image width"],
+["الحجم الأصلي","Original size"],["1920 بكسل","1920 px"],["1280 بكسل","1280 px"],["800 بكسل","800 px"],
+["اختار صور واضغطها","Pick images to compress"],["اختار PDF واضغطه","Pick a PDF to compress"],
+["بنضغط","Compressing"],["صورة…","images…"],["خلص ضغط الصور — نزّل اللي يعجبك من تحت.","Images compressed — download the ones you like below."],
+["معرفناش نضغط «","We could not compress “"],["» — جرّب صورة تانية","” — try another image"],
+["مضغوطة","compressed"],["كانت","Was"],["وبقت","now"],["أصغر بـ","smaller by"],
+["نزّل الصورة المضغوطة","Download compressed image"],
+["بنجهّز أدوات ضغط الـPDF…","Preparing the PDF compression tools…"],
+["بنضغط صفحة","Compressing page"],[" من "," of "],["خلص ضغط الـPDF.","PDF compressed."],
+["وبقى","now"],["الحجم ما قلش، جرّب جودة أقل أو عرض أصغر","size did not drop; try lower quality or smaller width"],
+["نزّل الـPDF المضغوط","Download compressed PDF"],["مضغوط","compressed"],
+["معرفناش نضغط الـPDF ده — اتأكد إنه ملف PDF سليم وإن النت شغال أول مرة","We could not compress this PDF — make sure it is a valid PDF and that the internet works the first time"],
+["افتح الكاميرا ووجّهها على أي كود QR وهنقراه على طول، أو ارفع صورة فيها الكود. لو الكود لينك هتلاقي زرار يفتحه، وتقدر تنسخ النتيجة في أي وقت.","Open the camera and point it at any QR code and we will read it right away, or upload an image containing the code. If the code is a link you will get a button to open it, and you can copy the result any time."],
+["افتح الكاميرا وامسح","Open camera & scan"],["اقفل الكاميرا","Close camera"],
+["امسح من صورة","Scan from an image"],["نتيجة المسح","Scan result"],
+["انسخ النتيجة","Copy result"],["افتح اللينك ↗","Open link ↗"],
+["اتنسخت نتيجة المسح","Scan result copied"],["اتقفلت الكاميرا.","Camera closed."],
+["الكاميرا مش متاحة في المتصفح ده — امسح من صورة بدلها","Camera is not available in this browser — scan from an image instead"],
+["بنفتح الكاميرا…","Opening the camera…"],["وجّه الكاميرا على كود QR…","Point the camera at a QR code…"],
+["اتقرا الكود ✓","Code read ✓"],
+["محتاج إذن الكاميرا عشان تمسح — اسمح بيه من إعدادات المتصفح وحاول تاني","Camera permission is needed to scan — allow it in browser settings and try again"],
+["معرفناش نفتح الكاميرا — جرّب المسح من صورة","We could not open the camera — try scanning from an image"],
+["بنقرا الكود من الصورة…","Reading the code from the image…"],
+["مش لاقي كود QR واضح في الصورة دي — جرّب صورة أقرب وأوضح","No clear QR code in this image — try a closer, clearer image"],
+["الصورة دي ما اتفتحتش — جرّب صورة تانية","That image did not open — try another one"],
+["حاسبة القروض والأقساط","Loan & installment calculator"],
+["اكتب مبلغ القرض والفايدة السنوية والمدة، وهنحسب لك القسط الشهري وإجمالي اللي هتدفعه والفايدة كلها، وجدول سنة بسنة لحد ما تخلّص. دي حسابات تقريبية، والرقم النهائي بيبقى حسب عقد البنك أو شركة التمويل.","Write the loan amount, annual interest and term, and we will work out your monthly installment, the total you will pay and all the interest, with a year-by-year table until you finish. These are approximate figures; the final number follows your bank or finance company contract."],
+["مبلغ القرض","Loan amount"],["المقدم (اختياري)","Down payment (optional)"],
+["الفايدة السنوية ٪","Annual interest %"],["المدة بالشهور","Term in months"],
+["احسب القسط","Calculate installment"],["القسط الشهري","Monthly installment"],
+["إجمالي اللي هتدفعه","Total you will pay"],["إجمالي الفايدة","Total interest"],
+["تخلّص على","You finish by"],["أصل القرض بعد المقدم:","Principal after down payment:"],
+["شهر بفايدة سنوية","months at annual interest"],["جدول السداد سنة بسنة","Year-by-year repayment table"],
+["السنة","Year"],["دفعت فيها","Paid that year"],["منها فايدة","of which interest"],
+["المتبقي بعدها","Remaining after it"],
+["اكتب مبلغ القرض والفايدة والمدة بالشهور الأول","Write the loan amount, interest and term in months first"],
+["المقدم لازم يبقى أقل من مبلغ القرض","The down payment must be less than the loan amount"],
+["مخطط الوجبات الأسبوعي","Weekly meal planner"],
+["اكتب فطار وغدا وعشا كل يوم من السبت للجمعة، وخطتك بتتحفظ لوحدها وانت بتكتب وبتروح مع نسختك الاحتياطية. واكتب قائمة مشترياتك تحت، أو انسخ الخطة كلها وابعتها للي تحب.","Write breakfast, lunch and dinner for each day from Saturday to Friday; your plan saves itself as you type and travels with your backup. Write your shopping list below, or copy the whole plan and send it to whoever you like."],
+["الفطار","Breakfast"],["الغداء","Lunch"],["عشا","Dinner"],["هتاكل إيه؟","What will you eat?"],
+["قائمة المشتريات","Shopping list"],["اكتب اللي محتاج تشتريه، كل حاجة في سطر…","Write what you need to buy, one thing per line…"],
+["انسخ خطة الأسبوع","Copy the week plan"],["امسح الخطة","Clear the plan"],
+["خطة وجبات الأسبوع","Weekly meal plan"],["لسه ما اتخططش","not planned yet"],
+["اتنسخت خطة وجبات الأسبوع","Weekly meal plan copied"],
+["متأكد؟ دوس تاني للمسح","Sure? Tap again to clear"],["اتمسحت خطة الوجبات","Meal plan cleared"],
+["شغّل أكتر من مؤقت في نفس الوقت، واحد للرز وواحد للفرن وواحد للبيض، وكل واحد هيرن زي المنبه لما يخلص وانت فاتح التطبيق. اختار من الجاهز أو اكتب اسم ووقت من عندك.","Run several timers at once — one for the rice, one for the oven, one for the eggs — and each rings like an alarm when it finishes while the app is open. Pick a preset or write your own name and time."],
+["بيض مسلوق","Boiled eggs"],["رز ·","Rice ·"],["مكرونة","Pasta"],["بطاطس مسلوقة","Boiled potatoes"],
+["فراخ في الفرن","Chicken in the oven"],["لحمة بتستوي","Meat cooking"],["شاي يخمر","Tea steeping"],
+["كيكة في الفرن","Cake in the oven"],["دقيقة","min"],["اسم المؤقت","Timer name"],
+["مثال: صينية بطاطس","e.g. Potato tray"],["الدقايق","Minutes"],["الثواني","Seconds"],
+["شغّل المؤقت","Start timer"],["مفيش مؤقتات شغالة — اختار من الجاهز أو شغّل مؤقت من عندك.","No timers running — pick a preset or start your own."],
+["واقف مؤقتًا","Paused"],["شغال","Running"],["كمّل","Resume"],["+ دقيقة","+1 minute"],
+["اكتب وقت المؤقت بالدقايق الأول","Write the timer time in minutes first"],
+["مؤقت طبخ","Cooking timer"],["اشتغل مؤقت «","Timer started: “"],
+["خلص مؤقت «","Timer finished: “"],["المؤقت خلص — بص على الأكل قبل ما يتحرق.","The timer is done — check the food before it burns."],
+["زودنا دقيقة على مؤقت «","Added a minute to timer “"],["اتلغى مؤقت «","Timer cancelled: “"],
+["سجّل أفكارك وملاحظاتك بصوتك بدل ما تكتبها، ولو متصفحك بيدعم التفريغ هتلاقي كلامك مكتوب تحت التسجيل تقدر تعدّله قبل الحفظ. تسجيلاتك بتتحفظ على جهازك وبتروح مع نسختك الاحتياطية، فخليها قصيرة عشان النسخة ما تكبرش.","Record your ideas and notes in your voice instead of typing them; if your browser supports transcription your words appear under the recording to edit before saving. Recordings are saved on your device and travel with your backup, so keep them short so the backup does not grow."],
+["سجّل ملاحظة صوتية","Record a voice note"],["لسه مفيش تسجيلات — دوس «سجّل ملاحظة صوتية» واتكلم.","No recordings yet — tap “Record a voice note” and speak."],
+["نزّلها","Download"],["انسخ النص","Copy text"],
+["التسجيل الصوتي مش متاح في المتصفح ده — جرّب كروم، واتأكد إنك سامح باستخدام الميكروفون.","Voice recording is not available in this browser — try Chrome, and make sure microphone use is allowed."],
+["ملاحظتك الصوتية جاهزة","Your voice note is ready"],["احفظ في المفكرة","Save to notebook"],
+["نص الملاحظة (اختياري) — عدّله أو اكتبه لو التفريغ ما اشتغلش","Note text (optional) — edit it or write it if transcription did not work"],
+["اكتب أو عدّل نص اللي قلته…","Write or edit what you said…"],
+["التسجيل كبير أوي عشان يتحفظ مع نسختك الاحتياطية — سجّل واحد أقصر.","The recording is too large to keep with your backup — record a shorter one."],
+["ملاحظة صوتية","Voice note"],["اتحفظت ملاحظتك الصوتية في المفكرة ✓","Your voice note is saved in the notebook ✓"],
+["اتحفظت في الصفحة، بس مساحة الجهاز مليانة — نزّلها أو امسح تسجيلات قديمة","Saved in the page, but device storage is full — download it or delete old recordings"],
+["معرفناش نحفظ التسجيل — حاول تاني.","We could not save the recording — try again."],
+["اتنسخ نص الملاحظة الصوتية","Voice note text copied"],["اتحذفت الملاحظة الصوتية","Voice note deleted"],
+["سعراتك اليومية","Your daily calories"],
+["بنحسب معدل حرقك الأساسي واحتياجك اليومي من السعرات حسب نشاطك، وهدف التخسيس أو الزيادة حواليه. أرقام تقريبية للإرشاد، مش بديل عن متابعة طبية.","We calculate your basal metabolic rate and daily calorie needs for your activity, with gentle loss and gain targets around it. Approximate guidance figures, not a substitute for medical follow-up."],
+["النوع","Sex"],["رجل","Male"],["امرأة","Female"],["السن (سنة)","Age (years)"],
+["نشاطك اليومي","Daily activity"],["قليل الحركة","Sedentary"],["نشاط خفيف","Light activity"],
+["نشاط متوسط","Moderate activity"],["نشاط عالي","High activity"],
+["رياضي / شغل بدني تقيل","Athlete / heavy physical work"],["احسب سعراتي","Calculate my calories"],
+["اكتب السن والوزن والطول الأول.","Write your age, weight and height first."],
+["احتياجك اليومي حوالي","Your daily need is about"],["سعرة","calories"],
+["معدل حرقك الأساسي:","Your basal metabolic rate:"],
+["للتخسيس بهدوء:","For gentle weight loss:"],["للزيادة بهدوء:","For gentle weight gain:"],
+["فلاش كارد من عنوان مهمة","Flashcard from a task title"],
+["اختار أي مهمة من مهام أسبوعك وهيبقى عنوانها وش الكارت، واكتب ضهره الإجابة أو الملخص اللي عايز تفتكره، فيتحفظ مع كروت المراجعة على طول.","Pick any task from your week and its title becomes the card front; write the answer or summary you want to remember on the back, and it is saved with your review cards right away."],
+["المهمة","Task"],["ضهر الكارت — الإجابة أو الملخص","Card back — answer or summary"],
+["اكتب اللي عايز تفتكره من المهمة دي","Write what you want to remember from this task"],
+["اعملها فلاش كارد","Make it a flashcard"],["لسه مفيش مهام في أسبوعك","No tasks in your week yet"],
+["ضيف مهمة في أسبوعك الأول وبعدين اعملها فلاش كارد","Add a task to your week first, then make it a flashcard"],
+["اكتب ضهر الكارت — الإجابة أو الملخص","Write the card back — the answer or summary"],
+["بقت مهمة «","Task “"],["» فلاش كارد للمراجعة","” is now a review flashcard"],
+["كل ","Every "],["ساعة من","hours from"],["صباحًا","AM"],["مساءً","PM"],
+["فاتت من","overdue by"],[" (بعد "," (in "],[" (فاتت من "," (overdue by "],[" دقيقة)"," minutes)"],[" ساعة و"," hours and "],[" ساعة)"," hours)"],["دلوقتي","now"],
+["بكره","Tomorrow"],["النهاردة","Today"],
+["القاهرة","Cairo"],["الجيزة","Giza"],["العاشر من رمضان","10th of Ramadan City"],
+["الإسكندرية","Alexandria"],["المنصورة","Mansoura"],["طنطا","Tanta"],
+["الزقازيق","Zagazig"],["بنها","Benha"],["شبين الكوم","Shebin El Kom"],
+["دمنهور","Damanhur"],["كفر الشيخ","Kafr El Sheikh"],["دمياط","Damietta"],
+["بورسعيد","Port Said"],["الإسماعيلية","Ismailia"],["السويس","Suez"],
+["الفيوم","Faiyum"],["بني سويف","Beni Suef"],["المنيا","Minya"],
+["أسيوط","Asyut"],["سوهاج","Sohag"],["قنا","Qena"],["الأقصر","Luxor"],
+["أسوان","Aswan"],["الغردقة","Hurghada"],["شرم الشيخ","Sharm El Sheikh"],
+["مكة المكرمة","Makkah"],["المدينة المنورة","Madinah"],["الرياض","Riyadh"],
+["جدة","Jeddah"],["دبي","Dubai"],["الكويت","Kuwait City"],["الدوحة","Doha"],
+["عمّان","Amman"],["بيروت","Beirut"],["بغداد","Baghdad"],["القدس","Jerusalem"],
 ];
 I18N.sort(function(a,b){return b[0].length-a[0].length;});
 var origText=new WeakMap(), origAttr=new WeakMap(), langObserver=null;
@@ -26503,7 +28840,7 @@ document.querySelectorAll(".drawer .tab").forEach(function(t){
 $("logoutBtn").addEventListener("click",function(){ if(menuOpen) setMenu(false); });
 
 /* ================= Render all ================= */
-function renderAll(){ generateWeeklyTasks(true); renderToday(); renderTodayTools(); renderDaySummary(); renderStats(); renderWeekProgress(); renderStreak(); renderCheer(); renderHomeCountdowns(); renderWeek(); renderHistory(); renderCalendar(); renderNotifyStatus(); renderFlash(); renderFocusStats(); renderShortcuts(); renderQuickCmds(); renderFriendGroup(); }
+function renderAll(){ generateWeeklyTasks(true); renderToday(); renderTodayTools(); renderDaySummary(); renderStats(); renderWeekProgress(); renderStreak(); renderCheer(); renderHomeCountdowns(); renderWeek(); renderHistory(); renderCalendar(); renderNotifyStatus(); renderFlash(); renderFocusStats(); renderShortcuts(); renderQuickCmds(); renderFriendGroup(); renderNewTools(); }
 applyExplain(explainOn(),false);
 renderAll();
 drawTimer();
