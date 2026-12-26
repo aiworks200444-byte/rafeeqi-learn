@@ -2508,6 +2508,16 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     box-shadow:var(--shadow)}
   .listen-play svg{width:34px; height:34px; fill:currentColor}
   .listen-speed{justify-content:center; margin-top:14px}
+  .listen-offline{margin-top:16px; padding-top:14px;
+    border-top:1px solid var(--line)}
+  .listen-offline .wnote{margin:0 auto; max-width:520px}
+  .listen-offline-actions{display:flex; flex-wrap:wrap; gap:10px;
+    justify-content:center; margin-top:12px}
+  .listen-offline-actions .btn{min-height:46px}
+  .listen-offline-meta{margin-top:10px !important}
+  .surah-btn .offline-mark{margin-inline-start:auto; flex:none;
+    color:var(--accent-text,var(--accent)); font-size:.78rem;
+    font-weight:900; white-space:nowrap}
   .reciter-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
     gap:8px}
   .reciter-btn{border:1px solid var(--line); background:var(--card);
@@ -2589,9 +2599,13 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow)}
   .mushaf-page img{width:100%; height:auto; display:block; transform:translateY(-3.7%);
     user-select:none; -webkit-user-drag:none}
-  .mushaf-loading{position:absolute; inset:auto 0 18px; margin:0 auto; width:fit-content;
+  .mushaf-loading{position:absolute; inset-inline:16px; top:50%;
+    transform:translateY(-50%); z-index:2; margin:0 auto;
+    width:fit-content; max-width:calc(100% - 32px);
     border:1px solid var(--line); background:var(--card); color:var(--ink);
-    border-radius:999px; padding:8px 18px; font-weight:700; font-family:inherit}
+    border-radius:18px; padding:12px 18px; font-weight:800;
+    font-family:inherit; line-height:1.7; text-align:center;
+    box-shadow:var(--shadow)}
   .mushaf-nav{display:flex; align-items:center; justify-content:center; gap:14px;
     margin-top:14px; flex-wrap:wrap}
   .mushaf-page-num{font-family:Rubik,sans-serif; font-weight:800;
@@ -4020,6 +4034,53 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   .login-card{text-align:center}
   .login-card h1{font-size:1.7rem; margin:0 0 8px}
   .login-name{white-space:nowrap; unicode-bidi:isolate}
+  .login-title-row{display:flex; align-items:center; justify-content:center;
+    gap:16px; margin-bottom:8px}
+  .login-title-row h1{margin:0}
+  /* زر فيديو الشرح — تصميم ٣: دايرة بيضاء بمثلث وردي وظل خفيف،
+     والنص تحتها، جنب اسم التطبيق في صفحة الدخول */
+  .guide-video-btn{flex:none; border:0; background:none; color:var(--ink);
+    font-family:inherit; font-weight:800; font-size:.82rem; line-height:1.35;
+    display:flex; flex-direction:column; align-items:center; gap:5px;
+    padding:2px 4px; cursor:pointer}
+  .guide-video-circle{width:58px; height:58px; border-radius:50%;
+    background:#fff; color:var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 8px 22px rgba(60,30,45,.18),0 2px 6px rgba(60,30,45,.10);
+    transition:transform .18s ease,box-shadow .18s ease}
+  .guide-video-circle svg{width:26px; height:26px; fill:currentColor;
+    margin-inline-start:3px}
+  .guide-video-btn:hover .guide-video-circle,
+  .guide-video-btn:focus-visible .guide-video-circle{
+    transform:translateY(-1px) scale(1.04);
+    box-shadow:0 11px 26px rgba(60,30,45,.22),0 3px 8px rgba(60,30,45,.12)}
+  .guide-video-btn:focus-visible{outline:3px solid var(--accent);
+    outline-offset:3px; border-radius:16px}
+  .guide-video-dialog{position:fixed; inset:0; z-index:90;
+    background:rgba(20,12,18,.62); display:flex; align-items:center;
+    justify-content:center; padding:18px 14px;
+    padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .guide-video-dialog[hidden]{display:none}
+  .guide-video-card{width:min(720px,100%); background:var(--card);
+    color:var(--ink); border:1px solid var(--line); border-radius:22px;
+    box-shadow:var(--shadow); padding:16px}
+  .guide-video-head{display:flex; align-items:center; gap:12px;
+    margin-bottom:12px}
+  .guide-video-head h2{margin:0; flex:1; text-align:center; font-size:1.2rem}
+  .guide-video-close{flex:none; width:44px; height:44px; min-height:44px;
+    border-radius:50%; border:1px solid var(--line); background:var(--card2);
+    color:var(--ink); font-family:inherit; font-size:1rem; cursor:pointer}
+  .guide-video-card video{display:block; width:100%; max-height:72dvh;
+    background:#000; border-radius:16px}
+  .guide-video-status{margin:12px 4px 2px; color:var(--muted);
+    font-weight:700; line-height:1.7; text-align:center}
+  .guide-video-status:empty{display:none}
+  @media (max-width:520px){
+    .login-title-row{gap:10px}
+    .login-title-row h1{font-size:1.32rem}
+    .guide-video-circle{width:52px; height:52px}
+    .guide-video-btn{font-size:.76rem}
+  }
   .login-def{margin:0 auto 22px; color:var(--muted); max-width:44ch}
   .login-actions{display:flex; flex-direction:column; gap:10px}
   .login-actions .btn{display:inline-flex; align-items:center; justify-content:center;
@@ -6641,7 +6702,13 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
       </div>
     </div>
 
-    <h1 id="loginTitle">أهلاً بكم في <span class="login-name">My companion♥️</span></h1>
+    <div class="login-title-row">
+      <h1 id="loginTitle">أهلاً بكم في <span class="login-name">My companion♥️</span></h1>
+      <button class="guide-video-btn" id="guideVideoBtn" type="button" aria-haspopup="dialog" aria-controls="guideVideoDialog" aria-label="شغّل فيديو الشرح">
+        <span class="guide-video-circle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        <span>فيديو الشرح</span>
+      </button>
+    </div>
     <p class="login-def">نظّم مهامك وتابع تقدمك كل يوم.</p>
 
     <div class="login-actions">
@@ -6661,6 +6728,17 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
         <button class="btn primary" type="submit">افتح جدولي الخاص</button>
       </form>
     </div>
+  </div>
+</div>
+
+<div class="guide-video-dialog" id="guideVideoDialog" hidden role="dialog" aria-modal="true" aria-labelledby="guideVideoTitle">
+  <div class="guide-video-card">
+    <div class="guide-video-head">
+      <h2 id="guideVideoTitle">فيديو الشرح</h2>
+      <button class="guide-video-close" id="guideVideoClose" type="button" aria-label="اقفل فيديو الشرح">✕</button>
+    </div>
+    <video id="guideVideo" controls playsinline preload="none"></video>
+    <p class="guide-video-status" id="guideVideoStatus" role="status" aria-live="polite"></p>
   </div>
 </div>
 
@@ -8136,15 +8214,23 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
           </div>
           <div class="chip-row listen-speed" id="listenSpeed"></div>
           <p class="wnote">التشغيل بيكمل في الخلفية</p>
+          <div class="listen-offline">
+            <p class="wnote" id="listenOfflineStatus" role="status" aria-live="polite">أول مرة كل سورة محتاجة نت. شغّلها أو نزّلها، وبعدها هتشتغل من جهازك بدون نت.</p>
+            <div class="listen-offline-actions">
+              <button class="btn primary" type="button" id="listenDownloadBtn">نزّل للاستماع بدون نت</button>
+              <button class="btn" type="button" id="listenClearOfflineBtn">امسح السور المحفوظة</button>
+            </div>
+            <p class="wnote listen-offline-meta" id="listenOfflineMeta" aria-live="polite"></p>
+          </div>
         </div>
         <div class="wcard"><h3>القارئ</h3><div class="reciter-grid" id="reciterGrid"></div><p class="wnote" id="listenAvail" hidden></p></div>
         <div class="wcard"><h3>السورة</h3>
           <input class="mushaf-search" id="listenSearch" type="search" placeholder="ابحث باسم السورة…" aria-label="ابحث باسم السورة" autocomplete="off" style="margin-bottom:0">
           <div class="surah-grid" id="listenSurahs"></div>
         </div>
-        <p class="worship-source">الصوت: MP3Quran.net</p>
+        <p class="worship-source">الصوت: MP3Quran.net · السورة اللي عليها «✓ أوفلاين» محفوظة على جهازك</p>
       </div>
-      <audio id="quranAudio" preload="metadata" playsinline></audio>
+      <audio id="quranAudio" preload="none" playsinline></audio>
     </div>
   </section>
 
@@ -8970,9 +9056,19 @@ var MC_SYNC_KEY="sb_publishable_q2xjTXjG79_j6j9hEpshDw_l8H6WQ0_";
 var MC_SYNC_CODE_KEY="rafeeqi_sync_key_v1";
 var MC_SYNC_LAST_KEY="rafeeqi_sync_last_v1";
 var MC_INBOX_DONE_KEY="rafeeqi_sync_inbox_done_v1";
+var MC_SYNC_PENDING_KEY="rafeeqi_sync_pending_v1";
 var mcSyncTimer=null, mcSyncInFlight=false, mcSyncPending=false;
 var mcPullInFlight=false;
 var mcSyncLastContent="", mcSyncState="idle"; /* idle|sending|ok|error|offline */
+try{ mcSyncPending=localStorage.getItem(MC_SYNC_PENDING_KEY)==="1"; }
+catch(e){}
+function mcSetSyncPending(on){
+  mcSyncPending=!!on;
+  try{
+    if(mcSyncPending) localStorage.setItem(MC_SYNC_PENDING_KEY,"1");
+    else localStorage.removeItem(MC_SYNC_PENDING_KEY);
+  }catch(e){}
+}
 function mcSyncCode(){
   try{
     var code=localStorage.getItem(MC_SYNC_CODE_KEY)||"";
@@ -9106,6 +9202,14 @@ function mcSyncPayload(){
     v:1,
     name:mcTrim(state.name,40),
     lang:state.lang||"ar",
+    settings:{
+      theme:document.documentElement.dataset.theme||"6",
+      mode:document.documentElement.dataset.mode||"light",
+      explain:document.documentElement.dataset.explain==="on",
+      notifyInPage:!!state.notifyInPage,
+      notifyOff:!!state.notifyOff,
+      notifyTime:state.notifyTime||"09:00"
+    },
     tz:(window.Intl&&Intl.DateTimeFormat().resolvedOptions().timeZone)||"Africa/Cairo",
     updatedAt:now.toISOString(),
     today:todayIso, weekStart:wsIso,
@@ -9178,12 +9282,12 @@ function renderMcSync(){
     stEl.textContent=en?"Syncing now…":"جاري المزامنة دلوقتي…";
   else if(mcSyncState==="offline"||navigator.onLine===false)
     stEl.textContent=en
-      ?"No connection — your changes will sync as soon as it is back."
-      :"النت مقطوع — تغييراتك هتتزامن أول ما يرجع.";
-  else if(mcSyncState==="error")
+      ?"No connection — your changes are saved on this device and will sync as soon as it is back."
+      :"النت مقطوع — تغييراتك محفوظة على الجهاز وهتتزامن لوحدها أول ما يرجع.";
+  else if(mcSyncState==="error"||mcSyncPending)
     stEl.textContent=en
-      ?"The last sync did not go through — it will retry by itself."
-      :"آخر مزامنة ما وصلتش — هتتحاول تاني لوحدها.";
+      ?"Some changes are saved on this device and still waiting to sync — it will retry by itself."
+      :"فيه تغييرات محفوظة على الجهاز ولسه مستنية المزامنة — هتتحاول تاني لوحدها.";
   else if(lastDate&&!isNaN(lastDate))
     stEl.textContent=(en?"Last synced: ":"آخر مزامنة: ")+
       lastDate.toLocaleString(en?"en-GB":"ar-EG",
@@ -9207,13 +9311,17 @@ function mcSyncNow(manual){
     renderMcSync();
     return;
   }
-  if(!mcCryptoReady()||!mcSyncCode()) return;
-  if(mcSyncInFlight){ mcSyncPending=true; return; }
+  if(!mcCryptoReady()||!mcSyncCode()){
+    mcSetSyncPending(true);
+    return;
+  }
+  if(mcSyncInFlight){ mcSetSyncPending(true); return; }
   if(navigator.onLine===false){
-    mcSyncState="offline"; mcSyncPending=true; renderMcSync(); return;
+    mcSyncState="offline"; mcSetSyncPending(true); renderMcSync(); return;
   }
   var content="";
   try{ content=stateContent(); }catch(e){}
+  mcSetSyncPending(true);
   mcSyncInFlight=true; mcSyncState="sending"; renderMcSync();
   var ctrl=(window.AbortController)?new AbortController():null;
   var killer=ctrl?setTimeout(function(){ ctrl.abort(); },15000):null;
@@ -9238,26 +9346,32 @@ function mcSyncNow(manual){
       mcSyncState="ok"; mcSyncLastContent=content;
       try{ localStorage.setItem(MC_SYNC_LAST_KEY,new Date().toISOString()); }
       catch(e){}
+      /* ما نمسحش علامة الانتظار إلا لو مفيش تغيير أحدث حصل
+         أثناء الإرسال؛ لو حصل، يفضل محفوظ ويتبعت في محاولة تانية */
+      var latest="";
+      try{ latest=stateContent(); }catch(e){}
+      if(!latest||latest===content) mcSetSyncPending(false);
       if(manual&&typeof toast==="function")
         toast(state.lang==="en"?"Synced ✓":"اتزامنت ✓");
     }else{
-      mcSyncState="error"; mcSyncPending=true;
+      mcSyncState="error"; mcSetSyncPending(true);
       if(manual&&typeof toast==="function")
         toast(state.lang==="en"
           ?"Sync did not go through — it will retry by itself"
           :"المزامنة ما وصلتش — هتتحاول تاني لوحدها");
     }
     renderMcSync();
-    if(mcSyncPending){ mcSyncPending=false; scheduleMcSync(4000); }
+    if(mcSyncPending) scheduleMcSync(4000);
   }).catch(function(){
     if(killer) clearTimeout(killer);
-    mcSyncInFlight=false; mcSyncState="error"; mcSyncPending=true;
+    mcSyncInFlight=false; mcSyncState="error"; mcSetSyncPending(true);
     renderMcSync();
     scheduleMcSync(8000);
   });
 }
 function scheduleMcSync(delay){
   if(!mcSyncEnabled()) return;
+  mcSetSyncPending(true);
   clearTimeout(mcSyncTimer);
   mcSyncTimer=setTimeout(function(){ mcSyncNow(false); },
     typeof delay==="number"?delay:2500);
@@ -9415,7 +9529,9 @@ setInterval(function(){
   mcPullInbox();
   if(!mcSyncEnabled()||mcSyncInFlight) return;
   try{
-    if(stateContent()&&stateContent()!==mcSyncLastContent) scheduleMcSync(600);
+    if(mcSyncPending||
+       (stateContent()&&stateContent()!==mcSyncLastContent))
+      scheduleMcSync(600);
   }catch(e){}
 },15000);
 
@@ -12418,6 +12534,7 @@ function applyExplain(on,save){
   });
   if(save){
     try{ localStorage.setItem("rafeeqi_explain",on?"1":"0"); }catch(e){}
+    if(typeof scheduleMcSync==="function") scheduleMcSync();
     toast(state.lang==="en"
       ? (on?"Guides are on — explanations show across the app"
            :"Guides are off — cleaner look; open the book switch any time to bring them back")
@@ -18413,6 +18530,7 @@ function hxGuard(d){
   var em=$("hxEmail");
   if(em) em.addEventListener("input",function(){
     state.email=em.value.trim();
+    scheduleSaveState();
     var be=$("backupEmail"); if(be) be.value=state.email;
   });
   var pdfBtn=$("hxPdfBtn"),pngBtn=$("hxPngBtn"),
@@ -18451,9 +18569,12 @@ function hxGuard(d){
       return;
     }
     state.email=email;
+    scheduleSaveState();
     /* نفتح نافذة جيميل من دلوقتي عشان المتصفح ما يمنعهاش،
-       وبعد ما الملفات تجهز وتنزل نوجّهها لرسالة جاهزة */
-    var win=window.open("about:blank","_blank");
+       وبعد ما الملفات تجهز وتنزل نوجّهها لرسالة جاهزة.
+       أوفلاين بننزّل الملفات بس، وجيميل يستنى رجوع النت. */
+    var win=navigator.onLine===false
+      ? null : window.open("about:blank","_blank");
     hxBusy=true; hxSetBusy(gmailBtn,true);
     Promise.all([hxPdfBlob(d),hxPngBlob(d)]).then(function(blobs){
       hxDownload(blobs[0],hxFileBase()+".pdf");
@@ -18479,7 +18600,9 @@ function hxGuard(d){
           "&su="+encodeURIComponent(subject)+
           "&body="+encodeURIComponent(body);
       }
-      if(win){ win.location.assign(url);
+      if(navigator.onLine===false){
+        toast("إنت أوف لاين، فنزّلنا سجلك PDF وصورة على جهازك. جيميل محتاج نت — ابعتهم لنفسك لما يرجع.");
+      }else if(win){ win.location.assign(url);
         toast(email
           ? "نزل الـPDF والصورة، وفتحنا جيميل — ارفقهم ودوس «إرسال»"
           : "نزل الـPDF والصورة وفتحنا جيميل — ارفقهم ودوس «إرسال»");
@@ -20387,8 +20510,8 @@ function renderWird(){
     '<div class="wcard"><h3>صفحات كل يوم</h3>'+
     '<div class="chip-row">'+chips+"</div>"+
     '<div class="zakat-form" style="margin-top:14px">'+
-      '<label class="wfield">عدد صفحاتك<input id="wirdPerInput" type="number" min="1" max="60" inputmode="numeric" value="'+w.perDay+'"></label>'+
-      '<label class="wfield">صفحة البداية<input id="wirdStartInput" type="number" min="1" max="604" inputmode="numeric" value="'+w.page+'"></label>'+
+      '<label class="wfield">عدد صفحاتك<input id="wirdPerInput" type="number" min="1" max="60" inputmode="numeric" aria-label="عدد صفحات الورد كل يوم" value="'+w.perDay+'"></label>'+
+      '<label class="wfield">صفحة البداية<input id="wirdStartInput" type="number" min="1" max="604" inputmode="numeric" aria-label="صفحة بداية الورد" value="'+w.page+'"></label>'+
     "</div>"+
     '<div class="wird-actions"><button class="btn small" type="button" id="wirdFromMushaf">ابدأ من آخر صفحة قرأتها</button></div>'+
     "</div>"+
@@ -20653,22 +20776,22 @@ function renderZakat(){
   $("zakatBody").innerHTML=
     '<div class="wcard"><div class="zakat-form">'+
       '<label class="wfield wide">المال المدخر (جنيه)'+
-        '<input data-zakat="money" type="number" min="0" inputmode="decimal" value="'+esc(z.money)+'"></label>'+
+        '<input data-zakat="money" type="number" min="0" inputmode="decimal" aria-label="المال المدخر بالجنيه" value="'+esc(z.money)+'"></label>'+
       '<label class="wfield">وزن الذهب (جرام)'+
-        '<input data-zakat="goldGrams" type="number" min="0" inputmode="decimal" value="'+esc(z.goldGrams)+'"></label>'+
+        '<input data-zakat="goldGrams" type="number" min="0" inputmode="decimal" aria-label="وزن الذهب بالجرام" value="'+esc(z.goldGrams)+'"></label>'+
       '<label class="wfield">العيار'+
-        '<select data-zakat="karat">'+
+        '<select data-zakat="karat" aria-label="عيار الذهب">'+
           [24,21,18].map(function(k){
             return '<option value="'+k+'"'+(z.karat===k?" selected":"")+">عيار "+k+"</option>";
           }).join("")+
         "</select></label>"+
       '<label class="wfield wide"><span id="zakatPriceLabel">سعر جرام الذهب عيار '+z.karat+' (جنيه)</span>'+
-        '<input data-zakat="goldPrice" type="number" min="0" inputmode="decimal" value="'+esc(z.goldPrice)+'"></label>'+
+        '<input data-zakat="goldPrice" type="number" min="0" inputmode="decimal" aria-label="سعر جرام الذهب بالجنيه" value="'+esc(z.goldPrice)+'"></label>'+
       '<label class="wfield wide">ديون عليك تُخصم (جنيه)'+
-        '<input data-zakat="debts" type="number" min="0" inputmode="decimal" value="'+esc(z.debts)+'"></label>'+
+        '<input data-zakat="debts" type="number" min="0" inputmode="decimal" aria-label="ديون عليك تُخصم بالجنيه" value="'+esc(z.debts)+'"></label>'+
     "</div>"+
     '<label class="wcheck" style="margin-top:8px">'+
-      '<input type="checkbox" id="zakatHawl"'+(z.hawl?" checked":"")+">"+
+      '<input type="checkbox" id="zakatHawl" aria-label="عدّى عليه سنة هجرية"'+(z.hawl?" checked":"")+">"+
       "عدّى عليه سنة هجرية (حول)</label></div>"+
     '<div class="wcard" id="zakatResult">'+zakatResultHtml(z)+"</div>";
   function refresh(){
@@ -20745,7 +20868,7 @@ function renderAdhan(){
       }).join("")+
     "</div>"+
     '<label class="wcheck" style="margin-top:10px">'+
-      '<input type="checkbox" id="adhanAtTime"'+(atAdhan?" checked":"")+">"+
+      '<input type="checkbox" id="adhanAtTime" aria-label="نبّهني عند الأذان نفسه"'+(atAdhan?" checked":"")+">"+
       "ونبّهني عند الأذان نفسه</label></div>"+
     '<div class="wcard"><h3>مواقيت النهاردة</h3>'+rows+"</div>";
   $("adhanBell").addEventListener("click",function(){
@@ -20829,11 +20952,13 @@ var RECITERS=[
   {id:"suqair",name:"يوسف الصقير",base:"https://archive.org/download/002_20250314/",
    have:"1,2,3,8,12,13,15,21,25,31,32,36,37,41,44,45,46,47,49,51,52,53,55,61,62,63,67,68,69,71,72,73,74,75,76,78,79,83,93,99,100,101,102,114"},
   {id:"minshawi",name:"محمد صديق المنشاوي",base:"https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/"},
-  {id:"alafasy",name:"مشاري راشد العفاسي",base:"https://cdn.mp3quran.net/audio/mishary-alafasy/r1/"},
+  {id:"alafasy",name:"مشاري راشد العفاسي",base:"https://cdn.mp3quran.net/audio/mishary-alafasy/r1/",
+   fallbackBase:"https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/"},
   {id:"sudais",name:"عبد الرحمن السديس",base:"https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/"},
   {id:"shuraim",name:"سعود الشريم",base:"https://cdn.mp3quran.net/audio/saud-shuraim/r1/"},
   {id:"ghamdi",name:"سعد الغامدي",base:"https://cdn.mp3quran.net/audio/saad-ghamdi/r1/"},
-  {id:"abdulbasit",name:"عبد الباسط عبد الصمد",base:"https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/"},
+  {id:"abdulbasit",name:"عبد الباسط عبد الصمد",base:"https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/",
+   fallbackBase:"https://cdn.islamic.network/quran/audio-surah/128/ar.abdulbasitmurattal/"},
   {id:"husary",name:"محمود خليل الحصري",base:"https://cdn.mp3quran.net/audio/mahmoud-husary/r1/"},
   {id:"islam",name:"إسلام صبحي",base:"https://cdn.mp3quran.net/audio/islam-sobhi/r1/",
    have:"1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,38,41,42,43,44,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"},
@@ -20844,6 +20969,19 @@ var RECITERS=[
 ];
 var LISTEN_KEY="rafeeqi_listen_v1";
 var listenQuery="", listenLoaded=false, listenRestorePos=0, listenSaveAt=0;
+/* كاش سور القرآن أوفلاين: التطبيق نفسه بيخزن السورة كاملة في
+   Cache Storage بعد ما تشتغل أو لما تنزّلها، لأن الـSW ممنوع
+   يعترض الصوت. المفتاح هو رابط السورة الأساسي نفسه، فكل قارئ
+   وسورة لهم نسختهم، والتشغيل بعد كده من blob محلي من غير نت. */
+var QURAN_AUDIO_CACHE="rafeeqi-quran-audio-v1";
+var QURAN_AUDIO_META_KEY="rafeeqi_quran_audio_meta_v1";
+var listenCached={}, listenCacheScanPromise=null, listenCacheScanned=false;
+var listenDownloading={};
+var listenCurrentKey="", listenSourceKind="", listenFallbackTried=false;
+var listenLoadFailed=false, listenLoadToken=0, listenPlayWanted=false;
+var listenObjectUrl="", listenObjectKey="";
+var listenPrewarmKey="", listenPrewarmUrl="", listenPrewarmPromise=null;
+var listenErrorGuardUntil=0, listenAutoCacheKey="";
 function listenLoad(){
   var st={reciter:"luhaidan",surah:1,speed:1,position:0};
   try{
@@ -20882,6 +21020,288 @@ function listenFmt(sec){
   var h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60;
   return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0");
 }
+function listenTrackUrl(reciter,surah){
+  return reciter.base+String(surah).padStart(3,"0")+".mp3";
+}
+function listenFallbackUrl(reciter,surah){
+  return reciter.fallbackBase?reciter.fallbackBase+surah+".mp3":"";
+}
+function listenCacheSupported(){
+  return !!window.caches&&window.isSecureContext!==false;
+}
+function listenMetaLoad(){
+  try{
+    var raw=JSON.parse(localStorage.getItem(QURAN_AUDIO_META_KEY)||"{}");
+    return raw&&typeof raw==="object"?raw:{};
+  }catch(e){ return {}; }
+}
+function listenMetaSave(){
+  try{
+    var meta={};
+    Object.keys(listenCached).forEach(function(url){
+      meta[url]={reciter:listenCached[url].reciter,
+        surah:listenCached[url].surah,size:listenCached[url].size||0};
+    });
+    localStorage.setItem(QURAN_AUDIO_META_KEY,JSON.stringify(meta));
+  }catch(e){}
+}
+function listenParseCachedUrl(url){
+  for(var i=0;i<RECITERS.length;i++){
+    var reciter=RECITERS[i];
+    if(url.indexOf(reciter.base)===0){
+      var rest=url.slice(reciter.base.length);
+      if(/^\d{3}\.mp3$/.test(rest))
+        return {reciter:reciter.id,surah:+rest.slice(0,3)};
+    }
+  }
+  return null;
+}
+function listenIsCached(reciter,surah){
+  return !!listenCached[listenTrackUrl(reciter,surah)];
+}
+function listenCachedTotals(){
+  var count=0, size=0, unknown=false;
+  Object.keys(listenCached).forEach(function(url){
+    count++;
+    if(listenCached[url].size>0) size+=listenCached[url].size;
+    else unknown=true;
+  });
+  return {count:count,size:size,unknown:unknown};
+}
+function listenFormatSize(bytes){
+  if(!bytes) return "";
+  var mb=bytes/1048576;
+  return (mb<10?mb.toFixed(1):String(Math.round(mb)))+" ميجا";
+}
+function renderListenOffline(){
+  var status=$("listenOfflineStatus"), meta=$("listenOfflineMeta");
+  var download=$("listenDownloadBtn"), clear=$("listenClearOfflineBtn");
+  if(!status||!meta||!download||!clear) return;
+  var st=listenLoad(), reciter=listenReciter();
+  var url=listenTrackUrl(reciter,st.surah);
+  var cached=!!listenCached[url];
+  var downloading=!!listenDownloading[url];
+  var totals=listenCachedTotals();
+  if(!listenCacheSupported()){
+    status.textContent="الحفظ للاستماع بدون نت مش متاح في المتصفح ده. التشغيل بالنت شغال عادي.";
+  }else if(downloading){
+    status.textContent="بننزّل سورة "+listenSurahName(st.surah)+" بصوت "+
+      reciter.name+" على جهازك…";
+  }else if(cached){
+    status.textContent="سورة "+listenSurahName(st.surah)+" بصوت "+
+      reciter.name+" محفوظة على جهازك ✓ وتشتغل بدون نت.";
+  }else if(navigator.onLine===false){
+    status.textContent="إنت أوف لاين، وسورة "+listenSurahName(st.surah)+
+      " بصوت "+reciter.name+" لسه مش محفوظة. شغّلها أو نزّلها مرة بالنت الأول، وبعدها هتشتغل بدون نت.";
+  }else{
+    status.textContent="أول مرة كل سورة محتاجة نت. شغّلها أو دوس «نزّل للاستماع بدون نت»، وبعدها هتشتغل من جهازك بدون نت.";
+  }
+  download.textContent=downloading?"بينزّل السورة…"
+    :cached?"محفوظة بدون نت ✓":"نزّل للاستماع بدون نت";
+  download.disabled=!listenCacheSupported()||cached||downloading;
+  clear.disabled=!totals.count;
+  meta.textContent=totals.count
+    ? "المحفوظ على الجهاز: "+totals.count+" سورة"+
+      (totals.size?" · حوالي "+listenFormatSize(totals.size):"")+
+      (totals.unknown?" (فيه سور حجمها مش معروف)":"")+
+      ". ممكن الجهاز يمسح المحفوظ لو المساحة ضاقت أو التطبيق ما اتفتحش فترة."
+    : "لسه مفيش سور محفوظة على الجهاز.";
+}
+function listenScanCache(){
+  if(!listenCacheSupported()){
+    listenCacheScanned=true;
+    renderListenOffline();
+    return Promise.resolve(false);
+  }
+  if(listenCacheScanPromise) return listenCacheScanPromise;
+  var meta=listenMetaLoad();
+  listenCacheScanPromise=caches.open(QURAN_AUDIO_CACHE).then(function(cache){
+    return cache.keys().then(function(requests){
+      return Promise.all(requests.map(function(req){
+        var parsed=listenParseCachedUrl(req.url);
+        if(!parsed) return null;
+        var known=meta[req.url];
+        var size=known&&+known.size>0?+known.size:0;
+        if(size) return {url:req.url,reciter:parsed.reciter,
+          surah:parsed.surah,size:size};
+        return cache.match(req).then(function(res){
+          if(!res) return null;
+          var len=+(res.headers.get("content-length")||0);
+          if(len>0) return {url:req.url,reciter:parsed.reciter,
+            surah:parsed.surah,size:len};
+          return res.clone().blob().then(function(blob){
+            return {url:req.url,reciter:parsed.reciter,
+              surah:parsed.surah,size:blob.size};
+          }).catch(function(){
+            return {url:req.url,reciter:parsed.reciter,
+              surah:parsed.surah,size:0};
+          });
+        }).catch(function(){ return null; });
+      }));
+    });
+  }).then(function(entries){
+    listenCached={};
+    (entries||[]).forEach(function(entry){
+      if(entry) listenCached[entry.url]=entry;
+    });
+    listenCacheScanned=true;
+    listenMetaSave();
+    renderListenLists();
+    if(!listenLoaded) listenPrewarmTrack(listenReciter(),listenLoad().surah);
+    return true;
+  }).catch(function(){
+    listenCacheScanned=true;
+    renderListenOffline();
+    return false;
+  }).then(function(result){
+    listenCacheScanPromise=null;
+    return result;
+  });
+  return listenCacheScanPromise;
+}
+function listenStoreCachedResponse(url,response,reciter,surah){
+  var size=+(response.headers.get("content-length")||0);
+  var type=response.headers.get("content-type")||"audio/mpeg";
+  return caches.open(QURAN_AUDIO_CACHE).then(function(cache){
+    return cache.put(url,response.clone()).catch(function(){
+      /* رد archive.org بييجي بعد تحويل: لو المتصفح رفض حفظه
+         زي ما هو، بنبني رد صوتي نضيف من نفس الملف ونحفظه */
+      return response.blob().then(function(blob){
+        size=blob.size;
+        return cache.put(url,new Response(blob,{
+          status:200,
+          headers:{"Content-Type":type,
+            "Content-Length":String(blob.size)}
+        }));
+      });
+    });
+  }).then(function(){
+    listenCached[url]={url:url,reciter:reciter.id,surah:surah,size:size};
+    listenMetaSave();
+    renderListenLists();
+    return true;
+  });
+}
+function listenFetchAndStore(fetchUrl,storeUrl,reciter,surah){
+  return fetch(fetchUrl,{credentials:"omit",cache:"no-store"})
+    .then(function(res){
+      if(!res.ok||res.status!==200) throw new Error("audio download");
+      var type=(res.headers.get("content-type")||"").toLowerCase();
+      if(type&&type.indexOf("audio/")!==0&&
+         type.indexOf("application/octet-stream")!==0)
+        throw new Error("audio download");
+      return listenStoreCachedResponse(storeUrl,res,reciter,surah);
+    });
+}
+function listenDownloadTrack(reciter,surah,opts){
+  opts=opts||{};
+  var url=listenTrackUrl(reciter,surah);
+  if(listenCached[url]) return Promise.resolve(true);
+  if(listenDownloading[url]) return listenDownloading[url];
+  if(!listenCacheSupported()){
+    if(!opts.quiet)
+      toast("الحفظ بدون نت مش متاح في المتصفح ده");
+    renderListenOffline();
+    return Promise.resolve(false);
+  }
+  if(navigator.onLine===false){
+    if(!opts.quiet)
+      toast("إنت أوف لاين — سورة "+listenSurahName(surah)+" بصوت "+
+        reciter.name+" محتاجة نت أول مرة عشان تتنزّل");
+    renderListenOffline();
+    return Promise.resolve(false);
+  }
+  var job=listenFetchAndStore(url,url,reciter,surah).catch(function(err){
+    var fallback=listenFallbackUrl(reciter,surah);
+    if(!fallback) throw err;
+    return listenFetchAndStore(fallback,url,reciter,surah);
+  }).then(function(){
+    if(listenDownloading[url]===job) delete listenDownloading[url];
+    renderListenLists();
+    if(!opts.quiet)
+      toast("اتحفظت سورة "+listenSurahName(surah)+" بصوت "+
+        reciter.name+" على جهازك ✓ هتشتغل بدون نت");
+    return true;
+  }).catch(function(){
+    if(listenDownloading[url]===job) delete listenDownloading[url];
+    renderListenOffline();
+    if(!opts.quiet)
+      toast("معرفناش ننزّل سورة "+listenSurahName(surah)+" بصوت "+
+        reciter.name+" — المشكلة غالبًا من النت، جرّب تاني");
+    return false;
+  });
+  listenDownloading[url]=job;
+  renderListenOffline();
+  return job;
+}
+function listenInvalidateCached(url){
+  if(listenCached[url]){
+    delete listenCached[url];
+    listenMetaSave();
+  }
+  if(listenCacheSupported())
+    caches.open(QURAN_AUDIO_CACHE).then(function(cache){
+      return cache.delete(url);
+    }).catch(function(){});
+  renderListenLists();
+}
+function listenClearOffline(){
+  var totals=listenCachedTotals();
+  if(!totals.count){
+    toast("لسه مفيش سور محفوظة على الجهاز");
+    return;
+  }
+  var done=function(){
+    listenCached={};
+    listenMetaSave();
+    if(listenPrewarmUrl&&listenPrewarmUrl!==listenObjectUrl)
+      URL.revokeObjectURL(listenPrewarmUrl);
+    listenPrewarmKey=""; listenPrewarmUrl=""; listenPrewarmPromise=null;
+    listenAutoCacheKey="";
+    renderListenLists();
+    toast("اتمسحت السور المحفوظة من الجهاز");
+  };
+  if(!listenCacheSupported()){ done(); return; }
+  caches.delete(QURAN_AUDIO_CACHE).then(done).catch(function(){
+    toast("معرفناش نمسح السور المحفوظة — جرّب تاني");
+  });
+}
+function listenPrewarmTrack(reciter,surah){
+  var url=listenTrackUrl(reciter,surah);
+  if(!listenCached[url]||!listenCacheSupported())
+    return Promise.resolve("");
+  if(listenObjectKey===url&&listenObjectUrl)
+    return Promise.resolve(listenObjectUrl);
+  if(listenPrewarmKey===url&&listenPrewarmUrl)
+    return Promise.resolve(listenPrewarmUrl);
+  if(listenPrewarmKey===url&&listenPrewarmPromise)
+    return listenPrewarmPromise;
+  if(listenPrewarmUrl&&listenPrewarmUrl!==listenObjectUrl)
+    URL.revokeObjectURL(listenPrewarmUrl);
+  listenPrewarmKey=url; listenPrewarmUrl="";
+  listenPrewarmPromise=caches.open(QURAN_AUDIO_CACHE).then(function(cache){
+    return cache.match(url);
+  }).then(function(res){
+    if(!res) throw new Error("cache miss");
+    return res.blob();
+  }).then(function(blob){
+    var objectUrl=URL.createObjectURL(blob);
+    if(listenPrewarmKey!==url){
+      URL.revokeObjectURL(objectUrl);
+      return "";
+    }
+    listenPrewarmUrl=objectUrl;
+    listenPrewarmPromise=null;
+    return objectUrl;
+  }).catch(function(){
+    if(listenPrewarmKey===url){
+      listenPrewarmKey=""; listenPrewarmUrl=""; listenPrewarmPromise=null;
+    }
+    listenInvalidateCached(url);
+    return "";
+  });
+  return listenPrewarmPromise;
+}
 var PLAY_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 var PAUSE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 function updateListenPlayBtn(){
@@ -20894,7 +21314,7 @@ function updateQuranMini(){
   var audio=$("quranAudio"), mini=$("quranMini");
   if(!audio||!mini) return;
   var st=listenLoad();
-  var show=listenLoaded&&$("listenView").hidden;
+  var show=listenLoaded&&!listenLoadFailed&&$("listenView").hidden;
   mini.classList.toggle("show",show);
   document.body.classList.toggle("has-quran-mini",show);
   $("quranMiniTitle").textContent="سورة "+listenSurahName(st.surah)+
@@ -20913,49 +21333,205 @@ function listenMediaSession(){
     navigator.mediaSession.playbackState=audio.paused?"paused":"playing";
     var handlers={
       play:function(){ listenPlay(); },
-      pause:function(){ audio.pause(); },
+      pause:function(){ listenPlayWanted=false; audio.pause(); },
       previoustrack:function(){ listenStep(-1,true); },
       nexttrack:function(){ listenStep(1,true); },
-      seekbackward:function(){ audio.currentTime=Math.max(0,audio.currentTime-10); },
-      seekforward:function(){ audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10); },
-      seekto:function(d){ if(d&&isFinite(d.seekTime)) audio.currentTime=d.seekTime; }
+      seekbackward:function(){
+        if(listenLoaded&&audio.src)
+          audio.currentTime=Math.max(0,audio.currentTime-10);
+      },
+      seekforward:function(){
+        if(listenLoaded&&audio.src)
+          audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10);
+      },
+      seekto:function(d){
+        if(listenLoaded&&audio.src&&d&&isFinite(d.seekTime))
+          audio.currentTime=d.seekTime;
+      }
     };
     Object.keys(handlers).forEach(function(k){
       try{ navigator.mediaSession.setActionHandler(k,handlers[k]); }catch(e){}
     });
   }catch(e){}
 }
+function listenPauseOtherAudio(){
+  ["musicAudio","focusAudio"].forEach(function(id){
+    var other=$(id);
+    if(other&&!other.paused) other.pause();
+  });
+}
+function listenShowPlaybackError(reciter,surah){
+  listenLoadFailed=true;
+  listenLoaded=false;
+  listenPlayWanted=false;
+  updateListenPlayBtn();
+  updateQuranMini();
+  renderListenOffline();
+  if(navigator.onLine===false)
+    toast("سورة "+listenSurahName(surah)+" بصوت "+reciter.name+
+      " لسه مش محفوظة على جهازك، ومحتاجة نت أول مرة عشان تشتغل وتتحفظ");
+  else
+    toast("معرفناش نشغّل سورة "+listenSurahName(surah)+" بصوت "+
+      reciter.name+" — المشكلة غالبًا من النت، جرّب تاني أو اختار قارئ تاني");
+}
+function listenStartAudio(src,kind,token,restorePos){
+  var audio=$("quranAudio"), st=listenLoad();
+  var oldObjectUrl=listenObjectUrl;
+  if(kind==="cache"){
+    listenObjectUrl=src;
+    listenObjectKey=listenCurrentKey;
+    if(listenPrewarmUrl===src){
+      listenPrewarmKey=""; listenPrewarmUrl=""; listenPrewarmPromise=null;
+    }
+  }else{
+    listenObjectUrl=""; listenObjectKey="";
+  }
+  listenSourceKind=kind;
+  listenLoaded=true;
+  listenLoadFailed=false;
+  listenPlayWanted=true;
+  listenRestorePos=restorePos||0;
+  audio.src=src;
+  audio.load();
+  audio.playbackRate=st.speed;
+  if(oldObjectUrl&&oldObjectUrl!==src) URL.revokeObjectURL(oldObjectUrl);
+  var p;
+  try{ p=audio.play(); }catch(e){ p=Promise.reject(e); }
+  if(p&&p.catch) p.catch(function(err){
+    listenHandlePlaybackFailure(token,err);
+  });
+  updateListenPlayBtn();
+  updateQuranMini();
+  listenMediaSession();
+}
+function listenHandlePlaybackFailure(token,err){
+  if(token!==listenLoadToken) return;
+  if(err&&err.name==="AbortError") return;
+  var st=listenLoad(), reciter=listenReciter();
+  var url=listenTrackUrl(reciter,st.surah);
+  if(listenSourceKind==="cache"){
+    listenInvalidateCached(url);
+    if(navigator.onLine!==false){
+      listenErrorGuardUntil=Date.now()+700;
+      listenFallbackTried=false;
+      listenStartAudio(url,"primary",token,listenRestorePos);
+    }else{
+      listenShowPlaybackError(reciter,st.surah);
+    }
+    return;
+  }
+  var fallback=listenFallbackUrl(reciter,st.surah);
+  if(listenSourceKind==="primary"&&fallback&&!listenFallbackTried&&
+     navigator.onLine!==false){
+    listenFallbackTried=true;
+    listenErrorGuardUntil=Date.now()+700;
+    listenStartAudio(fallback,"fallback",token,listenRestorePos);
+    return;
+  }
+  listenShowPlaybackError(reciter,st.surah);
+}
+function listenPlayCurrent(restorePos){
+  var st=listenLoad(), reciter=listenReciter(), audio=$("quranAudio");
+  var url=listenTrackUrl(reciter,st.surah);
+  var token=++listenLoadToken;
+  listenCurrentKey=url;
+  listenFallbackTried=false;
+  listenLoadFailed=false;
+  listenPauseOtherAudio();
+  if(listenCached[url]){
+    if(listenObjectKey===url&&listenObjectUrl&&
+       audio.src===listenObjectUrl&&listenLoaded){
+      if(audio.ended) audio.currentTime=0;
+      listenPlayWanted=true;
+      var p;
+      try{ p=audio.play(); }catch(e){ p=Promise.reject(e); }
+      if(p&&p.catch) p.catch(function(err){
+        listenHandlePlaybackFailure(token,err);
+      });
+      updateListenPlayBtn();
+      return;
+    }
+    if(listenPrewarmKey===url&&listenPrewarmUrl){
+      listenStartAudio(listenPrewarmUrl,"cache",token,restorePos);
+      return;
+    }
+    listenPlayWanted=true;
+    listenPrewarmTrack(reciter,st.surah).then(function(objectUrl){
+      if(token!==listenLoadToken) return;
+      if(objectUrl){
+        listenStartAudio(objectUrl,"cache",token,restorePos);
+      }else if(navigator.onLine!==false){
+        listenStartAudio(url,"primary",token,restorePos);
+      }else{
+        listenShowPlaybackError(reciter,st.surah);
+      }
+    });
+    return;
+  }
+  if(navigator.onLine===false){
+    listenPlayWanted=false;
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+    listenSourceKind="";
+    listenShowPlaybackError(reciter,st.surah);
+    return;
+  }
+  listenStartAudio(url,"primary",token,restorePos);
+}
 function listenLoadTrack(autoplay,restorePos){
   var st=listenLoad(), reciter=listenReciter(), audio=$("quranAudio");
   if(!reciterHas(reciter,st.surah)){
     st=listenSave({surah:1,position:0});
   }
-  listenRestorePos=restorePos?st.position:0;
-  audio.src=reciter.base+String(st.surah).padStart(3,"0")+".mp3";
-  audio.playbackRate=st.speed;
-  listenLoaded=true;
+  var url=listenTrackUrl(reciter,st.surah);
   $("listenSurahName").textContent="سورة "+listenSurahName(st.surah);
   $("listenReciterName").textContent=reciter.name;
   $("listenSeek").value=0;
+  $("listenSeek").max=0;
   $("listenCur").textContent="0:00";
   $("listenDur").textContent="0:00";
+  if(autoplay){
+    /* src وload وplay في نفس حدث اللمس، من غير fetch أو await
+       قبلهم لو السورة مش محفوظة أو نسختها المحفوظة جاهزة */
+    listenPlayCurrent(restorePos?st.position:0);
+  }else{
+    listenLoadToken++;
+    listenCurrentKey=url;
+    listenSourceKind="";
+    listenFallbackTried=false;
+    listenLoadFailed=false;
+    listenPlayWanted=false;
+    listenLoaded=false;
+    listenRestorePos=restorePos?st.position:0;
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+    audio.playbackRate=st.speed;
+    if(listenObjectUrl) URL.revokeObjectURL(listenObjectUrl);
+    listenObjectUrl=""; listenObjectKey="";
+    listenPrewarmTrack(reciter,st.surah);
+  }
   renderListenLists();
   updateQuranMini();
   listenMediaSession();
-  if(autoplay) listenPlay();
 }
 function listenPlay(){
-  var audio=$("quranAudio");
-  if(!listenLoaded){ listenLoadTrack(false,true); }
-  ["musicAudio","focusAudio"].forEach(function(id){
-    var other=$(id);
-    if(other&&!other.paused) other.pause();
-  });
-  var p=audio.play();
-  if(p&&p.catch) p.catch(function(){
-    toast("معرفناش نشغّل التلاوة — اتأكد من النت وجرّب تاني");
+  var st=listenLoad(), reciter=listenReciter(), audio=$("quranAudio");
+  var url=listenTrackUrl(reciter,st.surah);
+  if(listenLoaded&&!listenLoadFailed&&audio.src&&listenCurrentKey===url){
+    listenPauseOtherAudio();
+    if(audio.ended) audio.currentTime=0;
+    listenPlayWanted=true;
+    var token=listenLoadToken, p;
+    try{ p=audio.play(); }catch(e){ p=Promise.reject(e); }
+    if(p&&p.catch) p.catch(function(err){
+      listenHandlePlaybackFailure(token,err);
+    });
     updateListenPlayBtn();
-  });
+    return;
+  }
+  listenLoadTrack(true,true);
 }
 function listenStep(dir,autoplay){
   var st=listenLoad(), reciter=listenReciter(), n=st.surah;
@@ -20984,11 +21560,20 @@ function renderListenLists(){
     avail.textContent="";
   }
   $("reciterGrid").querySelectorAll("[data-reciter]").forEach(function(b){
+    b.addEventListener("pointerdown",function(){
+      var next=RECITERS.find(function(r){
+        return r.id===b.dataset.reciter;
+      });
+      if(next)
+        listenPrewarmTrack(next,reciterHas(next,st.surah)?st.surah:1);
+    },{passive:true});
     b.addEventListener("click",function(){
-      if(b.dataset.reciter===listenLoad().reciter) return;
-      var wasPlaying=listenLoaded&&!$("quranAudio").paused;
+      if(b.dataset.reciter===listenLoad().reciter){
+        if(!listenLoaded||$("quranAudio").paused) listenPlay();
+        return;
+      }
       listenSave({reciter:b.dataset.reciter,position:0});
-      listenLoadTrack(wasPlaying,false);
+      listenLoadTrack(true,false);
       toast("القارئ: "+listenReciter().name);
     });
   });
@@ -20998,14 +21583,20 @@ function renderListenLists(){
   });
   $("listenSurahs").innerHTML=list.length?list.map(function(s){
     var has=reciterHas(reciter,s[0]);
+    var offline=has&&listenIsCached(reciter,s[0]);
     return '<button class="surah-btn'+(s[0]===st.surah?" on":"")+'" type="button"'+
       ' data-listen-surah="'+s[0]+'"'+(has?"":" disabled")+
       ' aria-pressed="'+(s[0]===st.surah?"true":"false")+'"'+
       (has?"":' title="غير متاحة عند القارئ ده"')+">"+
-      '<span class="sn">'+s[0]+"</span>"+esc(s[1])+"</button>";
+      '<span class="sn">'+s[0]+"</span>"+esc(s[1])+
+      (offline?'<span class="offline-mark">✓ أوفلاين</span>':"")+
+      "</button>";
   }).join("")
   : '<p class="wnote" style="margin:0">مفيش سورة بالاسم ده.</p>';
   $("listenSurahs").querySelectorAll("[data-listen-surah]").forEach(function(b){
+    b.addEventListener("pointerdown",function(){
+      listenPrewarmTrack(reciter,+b.dataset.listenSurah);
+    },{passive:true});
     b.addEventListener("click",function(){
       listenSave({surah:+b.dataset.listenSurah,position:0});
       listenLoadTrack(true,false);
@@ -21024,19 +21615,26 @@ function renderListenLists(){
       renderListenLists();
     });
   });
+  renderListenOffline();
 }
 function renderListen(){
   var st=listenLoad();
   $("listenSurahName").textContent="سورة "+listenSurahName(st.surah);
   $("listenReciterName").textContent=listenReciter().name;
   renderListenLists();
+  listenScanCache();
+  if(!listenLoaded) listenPrewarmTrack(listenReciter(),st.surah);
   updateListenPlayBtn();
   updateQuranMini();
 }
 $("listenPlay").addEventListener("click",function(){
   var audio=$("quranAudio");
-  if(!listenLoaded){ listenLoadTrack(true,true); return; }
-  if(audio.paused) listenPlay(); else audio.pause();
+  if(listenLoaded&&!listenLoadFailed&&audio.src&&!audio.paused){
+    listenPlayWanted=false;
+    audio.pause();
+    return;
+  }
+  listenPlay();
 });
 $("listenPrev").addEventListener("click",function(){
   listenStep(-1,listenLoaded&&!$("quranAudio").paused);
@@ -21046,10 +21644,12 @@ $("listenNext").addEventListener("click",function(){
 });
 $("listenBack10").addEventListener("click",function(){
   var audio=$("quranAudio");
+  if(!listenLoaded||!audio.src){ toast("شغّل السورة الأول"); return; }
   audio.currentTime=Math.max(0,audio.currentTime-10);
 });
 $("listenFwd10").addEventListener("click",function(){
   var audio=$("quranAudio");
+  if(!listenLoaded||!audio.src){ toast("شغّل السورة الأول"); return; }
   audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10);
 });
 $("listenSeek").addEventListener("input",function(){
@@ -21101,33 +21701,64 @@ $("listenSearch").addEventListener("input",function(){
     }catch(e){}
   });
   audio.addEventListener("play",function(){
+    listenLoaded=true;
+    listenLoadFailed=false;
     updateListenPlayBtn(); updateQuranMini(); listenMediaSession();
   });
+  audio.addEventListener("playing",function(){
+    listenLoaded=true;
+    listenLoadFailed=false;
+    updateListenPlayBtn(); updateQuranMini(); listenMediaSession();
+    /* أول ما السورة تشتغل فعلًا بالنت، نسخة كاملة منها بتتحفظ
+       في الخلفية من غير ما توقف التشغيل، فتشتغل بعد كده أوفلاين */
+    var st=listenLoad(), reciter=listenReciter();
+    var url=listenTrackUrl(reciter,st.surah);
+    if(listenSourceKind!=="cache"&&listenCurrentKey===url&&
+       !listenCached[url]&&navigator.onLine!==false&&
+       listenAutoCacheKey!==url){
+      listenAutoCacheKey=url;
+      listenDownloadTrack(reciter,st.surah,{quiet:true,auto:true})
+        .then(function(ok){
+          if(!ok&&listenAutoCacheKey===url) listenAutoCacheKey="";
+        });
+    }
+  });
   audio.addEventListener("pause",function(){
-    listenSave({position:Math.floor(audio.currentTime)});
+    if(listenLoaded&&listenCurrentKey)
+      listenSave({position:Math.floor(audio.currentTime)});
     updateListenPlayBtn(); updateQuranMini(); listenMediaSession();
   });
   audio.addEventListener("ended",function(){
+    listenPlayWanted=false;
     listenSave({position:0});
     if(linkCtx&&linkCtx.target==="listen")
       completeActivity("listen",{silent:true});
     listenStep(1,true);
   });
   audio.addEventListener("error",function(){
-    if(listenLoaded&&audio.src)
-      toast("السورة دي ما اشتغلتش — اتأكد من النت أو جرّب قارئ تاني");
+    if(Date.now()<listenErrorGuardUntil) return;
+    if(listenLoaded&&audio.src&&(listenPlayWanted||!audio.paused))
+      listenHandlePlaybackFailure(listenLoadToken,null);
     updateListenPlayBtn();
   });
   ["musicAudio","focusAudio"].forEach(function(id){
     var other=$(id);
     if(other) other.addEventListener("play",function(){
-      if(!audio.paused) audio.pause();
+      if(!audio.paused){
+        listenPlayWanted=false;
+        audio.pause();
+      }
     });
   });
 })();
 $("quranMiniPlay").addEventListener("click",function(){
   var audio=$("quranAudio");
-  if(audio.paused) listenPlay(); else audio.pause();
+  if(listenLoaded&&!listenLoadFailed&&audio.src&&!audio.paused){
+    listenPlayWanted=false;
+    audio.pause();
+  }else{
+    listenPlay();
+  }
 });
 $("quranMiniNext").addEventListener("click",function(){
   listenStep(1,true);
@@ -21139,12 +21770,31 @@ $("quranMiniOpen").addEventListener("click",function(){
 });
 $("quranMiniClose").addEventListener("click",function(){
   var audio=$("quranAudio");
+  listenLoadToken++;
+  listenPlayWanted=false;
   audio.pause();
   listenLoaded=false;
+  listenLoadFailed=false;
+  listenSourceKind="";
   audio.removeAttribute("src");
   audio.load();
+  if(listenObjectUrl) URL.revokeObjectURL(listenObjectUrl);
+  listenObjectUrl=""; listenObjectKey="";
   updateQuranMini();
 });
+$("listenDownloadBtn").addEventListener("click",function(){
+  var st=listenLoad(), reciter=listenReciter();
+  if(listenIsCached(reciter,st.surah)){
+    toast("سورة "+listenSurahName(st.surah)+" بصوت "+reciter.name+
+      " محفوظة على جهازك ✓");
+    return;
+  }
+  listenDownloadTrack(reciter,st.surah,{});
+});
+$("listenClearOfflineBtn").addEventListener("click",listenClearOffline);
+window.addEventListener("online",renderListenOffline);
+window.addEventListener("offline",renderListenOffline);
+listenScanCache();
 
 /* ---------- المصحف ---------- */
 var MUSHAF_BASE="https://cdn.jsdelivr.net/gh/SakinaDevGroup/mushaf-madani-cdn@main/light/p";
@@ -21351,47 +22001,63 @@ function paintMushafBookmark(){
   btn.classList.toggle("on",on);
   btn.setAttribute("aria-pressed",on?"true":"false");
 }
+var mushafLoadToken=0, mushafShownPage=0;
 function renderMushafPage(){
   var img=$("mushafImg"), loading=$("mushafLoading");
-  $("mushafInfo").textContent="سورة "+mushafSurahOf(mushafPage)[1]+
-    " · الجزء "+mushafJuzOf(mushafPage);
-  $("mushafPageNum").textContent="صفحة "+mushafPage+" من 604";
-  $("mushafPrev").disabled=mushafPage<=1;
-  $("mushafNext").disabled=mushafPage>=604;
-  try{ localStorage.setItem("rafeeqi_mushaf_page",String(mushafPage)); }catch(e){}
+  var page=mushafPage, token=++mushafLoadToken;
+  var stepped=linkMushafStep;
+  linkMushafStep=false;
+  $("mushafInfo").textContent="سورة "+mushafSurahOf(page)[1]+
+    " · الجزء "+mushafJuzOf(page);
+  $("mushafPageNum").textContent="صفحة "+page+" من 604";
+  $("mushafPrev").disabled=page<=1;
+  $("mushafNext").disabled=page>=604;
+  try{ localStorage.setItem("rafeeqi_mushaf_page",String(page)); }catch(e){}
   paintMushafBookmark();
-  var readPages=mushafKhatmahRead();
-  if(readPages.indexOf(mushafPage)===-1){
-    readPages.push(mushafPage);
-    mushafSaveList(MUSHAF_KHATMAH_KEY,readPages);
-  }
-  if(linkMushafStep){
-    linkMushafStep=false;
-    if(linkMushafArmed&&linkCtx&&
+  loading.hidden=false;
+  loading.textContent="جاري تحميل صفحة "+page+"…";
+  /* بنجرّب الصورة بره الشاشة الأول: لو نجحت تتبدل، ولو فشلت
+     الصفحة اللي كانت باينة تفضل مكانها مع رسالة واضحة،
+     وما تتعلّمش مقروءة في الختمة إلا بعد ما تظهر فعلًا.
+     الصفحات اللي اتفتحت قبل كده الـSW بيجيبها من الكاش أوفلاين. */
+  var probe=new Image();
+  probe.onload=function(){
+    if(token!==mushafLoadToken) return;
+    img.src=probe.src;
+    img.alt="صفحة "+page+" من مصحف المدينة المنورة";
+    mushafShownPage=page;
+    loading.hidden=true;
+    var readPages=mushafKhatmahRead();
+    if(readPages.indexOf(page)===-1){
+      readPages.push(page);
+      mushafSaveList(MUSHAF_KHATMAH_KEY,readPages);
+    }
+    if(stepped&&linkMushafArmed&&linkCtx&&
        (linkCtx.target==="quran"||linkCtx.target==="wird")){
       try{
         var ww=wirdLoad(), wdone=ww.log[iso(new Date())];
         var wto=wdone?wdone.to:Math.min(604,ww.page+ww.perDay-1);
-        if(!wdone&&mushafPage>wto){
+        if(!wdone&&page>wto){
           linkMushafArmed=false;
           setTimeout(function(){ completeActivity("quran"); },350);
         }
       }catch(e){}
     }
-  }
-  loading.hidden=false;
-  loading.textContent="جاري تحميل الصفحة…";
-  img.alt="صفحة "+mushafPage+" من مصحف المدينة المنورة";
-  img.onload=function(){ loading.hidden=true; };
-  img.onerror=function(){
-    loading.hidden=false;
-    loading.textContent="الصفحة مش متاحة دلوقتي — دوس عشان تحاول تاني";
+    /* الصفحتين اللي جنبها يتحملوا ويتحفظوا أوفلاين كمان */
+    [page-1,page+1].forEach(function(p){
+      if(p>=1&&p<=604){ var pre=new Image(); pre.src=MUSHAF_BASE+p+".png"; }
+    });
   };
-  img.src=MUSHAF_BASE+mushafPage+".png";
-  /* الصفحتين اللي جنبها يتحملوا ويتحفظوا أوفلاين كمان */
-  [mushafPage-1,mushafPage+1].forEach(function(p){
-    if(p>=1&&p<=604){ var pre=new Image(); pre.src=MUSHAF_BASE+p+".png"; }
-  });
+  probe.onerror=function(){
+    if(token!==mushafLoadToken) return;
+    loading.hidden=false;
+    loading.textContent=(navigator.onLine===false
+      ? "صفحة "+page+" لسه مش محفوظة على جهازك، ومحتاجة نت أول مرة. دوس هنا تحاول تاني لما النت يرجع."
+      : "صفحة "+page+" ما اتحملتش دلوقتي — المشكلة غالبًا من النت. دوس هنا تحاول تاني.")+
+      (mushafShownPage&&mushafShownPage!==page
+        ? " اللي باينة ورا الرسالة دي صفحة "+mushafShownPage+"." : "");
+  };
+  probe.src=MUSHAF_BASE+page+".png";
 }
 $("mushafLoading").addEventListener("click",renderMushafPage);
 $("mushafNext").addEventListener("click",function(){
@@ -27249,7 +27915,92 @@ function chatAiApplyActions(actions){
     chatStartFocus(focusStart);
   if(openTarget) chatAiOpen(openTarget);
 }
-function chatAiTry(text,history,fallback){
+/* طلبات الذكاء وانت أوف لاين ما تضيعش: بتتحفظ على الجهاز
+   وتتبعت لوحدها أول ما النت يرجع أو التطبيق يتفتح، وبتتمسح
+   من الطابور بس بعد ما الرد يوصل فعلًا */
+var CHAT_AI_QUEUE_KEY="rafeeqi_chat_ai_queue_v1";
+var chatAiQueueFlushing=false;
+function chatAiAccountEligible(){
+  return (typeof mcSyncEnabled==="function")&&mcSyncEnabled()&&
+    (typeof mcCryptoReady==="function")&&mcCryptoReady()&&
+    !!mcSyncCode();
+}
+function chatAiQueueLoad(){
+  try{
+    var list=JSON.parse(localStorage.getItem(CHAT_AI_QUEUE_KEY)||"[]");
+    return Array.isArray(list)?list.filter(function(item){
+      return item&&item.id&&item.text;
+    }):[];
+  }catch(e){ return []; }
+}
+function chatAiQueueSave(list){
+  try{
+    localStorage.setItem(CHAT_AI_QUEUE_KEY,
+      JSON.stringify((list||[]).slice(-20)));
+  }catch(e){}
+}
+function chatAiQueueAdd(text,history){
+  var list=chatAiQueueLoad();
+  var entry={
+    id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+    text:String(text||"").slice(0,4000),
+    history:(history||[]).slice(-6).map(function(item){
+      return {who:item.who==="me"?"me":"bebo",
+        text:String(item.text||"").slice(0,500)};
+    }),
+    createdAt:new Date().toISOString(),
+    attempts:0
+  };
+  list.push(entry);
+  chatAiQueueSave(list);
+  return entry;
+}
+function chatAiFlushQueue(){
+  if(chatAiQueueFlushing||navigator.onLine===false||
+     !chatAiAccountEligible())
+    return;
+  var list=chatAiQueueLoad();
+  if(!list.length) return;
+  var entry=list[0];
+  chatAiQueueFlushing=true;
+  chatAiTry(entry.text,entry.history||[],function(){},function(ok){
+    chatAiQueueFlushing=false;
+    var queue=chatAiQueueLoad();
+    var idx=queue.findIndex(function(item){ return item.id===entry.id; });
+    if(idx===-1){
+      if(queue.length) chatAiFlushQueue();
+      return;
+    }
+    if(ok){
+      queue.splice(idx,1);
+      chatAiQueueSave(queue);
+      toast("وصل رد رفيقي الذكي على رسالتك المحفوظة ✓");
+      if(queue.length) chatAiFlushQueue();
+      return;
+    }
+    queue[idx].attempts=(+queue[idx].attempts||0)+1;
+    if(queue[idx].attempts>=3){
+      var failed=queue[idx];
+      queue.splice(idx,1);
+      chatAiQueueSave(queue);
+      chatMsg("bebo","رسالتك المحفوظة «"+failed.text.slice(0,120)+
+        "» معرفناش نوصلها للذكاء بعد كذا محاولة، فهرد عليك محليًا:");
+      handleChatLocal(failed.text,false);
+      if(queue.length) chatAiFlushQueue();
+    }else{
+      chatAiQueueSave(queue);
+      setTimeout(chatAiFlushQueue,30000);
+    }
+  });
+}
+window.addEventListener("online",chatAiFlushQueue);
+window.addEventListener("focus",chatAiFlushQueue);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden) chatAiFlushQueue();
+});
+setTimeout(chatAiFlushQueue,2500);
+setInterval(chatAiFlushQueue,30000);
+function chatAiTry(text,history,fallback,onDone){
   var log=$("chatLog");
   var typing=document.createElement("div");
   typing.className="msg bebo chat-typing";
@@ -27271,10 +28022,15 @@ function chatAiTry(text,history,fallback){
     if(settled) return;
     settled=true;
     typing.remove();
-    if(!ok){ fallback(); return; }
+    if(!ok){
+      if(fallback) fallback();
+      if(onDone) onDone(false);
+      return;
+    }
     var reply=String(res.reply||"").trim();
     if(reply) chatMsg("bebo",reply.slice(0,4000));
     chatAiApplyActions(res.actions);
+    if(onDone) onDone(true);
   }
   function poll(deadline){
     var wait=Math.min(2000,Math.max(0,deadline-Date.now()));
@@ -27340,12 +28096,20 @@ function handleChat(raw,voice){
     return;
   }
   /* المحلي المضمون الأول؛ والذكاء بس لو المحلي سابها (كلام حر
-     أو سؤال توضيحي/رد عام) والمزامنة شغالة — الضيف محلي بس */
-  var aiEligible=(typeof mcSyncEnabled==="function")&&mcSyncEnabled()&&
-    (typeof mcCryptoReady==="function")&&mcCryptoReady()&&
-    !!mcSyncCode()&&navigator.onLine!==false;
-  if(handleChatLocal(text,aiEligible)) return;
-  chatAiTry(text,history,function(){ handleChatLocal(text,false); });
+     أو سؤال توضيحي/رد عام) والمزامنة شغالة — الضيف محلي بس.
+     لو الحساب مربوط والنت مقطوع، الرسالة بتتحفظ وتتبعت لوحدها
+     أول ما النت يرجع بدل ما تقع في رد محلي عام وتضيع. */
+  var aiAccount=chatAiAccountEligible();
+  if(handleChatLocal(text,aiAccount)) return;
+  if(navigator.onLine!==false){
+    chatAiTry(text,history,function(){ handleChatLocal(text,false); });
+  }else if(aiAccount){
+    chatAiQueueAdd(text,history);
+    chatMsg("bebo","إنت أوف لاين، فحفظت رسالتك على الجهاز "+
+      "وهبعتها لرفيقي الذكي لوحدها أول ما النت يرجع. مش هتضيع.");
+  }else{
+    handleChatLocal(text,false);
+  }
 }
 /* تحية لوحدها (مرحبا/الو/سلام/اهلا...): رد محلي فوري،
    ما تستناش ربط Gemini ولا تقع في «ما فهمتش دي».
@@ -29490,13 +30254,22 @@ function downloadBackupFile(){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
 }
-$("backupEmail").addEventListener("input",function(e){ state.email=e.target.value.trim(); });
+$("backupEmail").addEventListener("input",function(e){
+  state.email=e.target.value.trim();
+  scheduleSaveState();
+});
 $("gmailBackupBtn").addEventListener("click",function(){
   var email=$("backupEmail").value.trim();
   state.email=email;
+  scheduleSaveState();
   if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
     toast("راجع إيميلك، شكله مش مكتوب صح");
     $("backupEmail").focus();
+    return;
+  }
+  if(navigator.onLine===false){
+    downloadBackupFile();
+    toast("إنت أوف لاين، فنزّلنا نسخة احتياطية ملف على جهازك. جيميل محتاج نت — ابعت الملف لنفسك لما يرجع.");
     return;
   }
   var subject="نسخة My companion♥️ الاحتياطية — "+fmtDay(today);
@@ -29677,6 +30450,7 @@ function saveFeedback(quiet){
     text:text,keep:$("fbKeep").value.trim(),rating:fbRating,
     contact:$("fbContact").value.trim()};
   state.feedback.push(entry);
+  scheduleSaveState();
   $("fbText").value=""; $("fbKeep").value="";
   fbRating=0;
   $("fbStars").querySelectorAll("[data-rate]").forEach(function(b){
@@ -29701,6 +30475,10 @@ function feedbackEmailText(f){
 function sendFeedbackGmail(){
   var entry=saveFeedback(true);
   if(!entry) return;
+  if(navigator.onLine===false){
+    toast("اتحفظ اقتراحك على جهازك ✓ جيميل محتاج نت، ابعته لما يرجع من زرار «ابعت اقتراحي»");
+    return;
+  }
   var subject="اقتراح تطوير My companion♥️ — "+entry.type;
   var url="https://mail.google.com/mail/?view=cm&fs=1"+
     "&to="+encodeURIComponent(ADMIN_EMAIL)+
@@ -29726,6 +30504,11 @@ $("feedbackForm").addEventListener("submit",function(e){
 $("fbSendBot").addEventListener("click",function(){
   if($("fbText").value.trim() && !saveFeedback()) return;
   if(!state.feedback.length){ toast("اكتب اقتراحك الأول"); $("fbText").focus(); return; }
+  if(navigator.onLine===false){
+    copyTextToClipboard(feedbackText(),
+      "اتحفظ اقتراحك على جهازك واتنسخ — البوت محتاج نت، الصقه عنده لما يرجع");
+    return;
+  }
   window.open(TG_BOT_URL,"_blank","noopener");
   copyTextToClipboard(feedbackText(),"اتنسخت اقتراحاتك — الصقها في البوت وابعتها");
 });
@@ -29793,6 +30576,7 @@ $("fbAdminForm").addEventListener("submit",function(e){
 $("fbAdminList").addEventListener("click",function(e){
   var btn=e.target.closest("[data-fb-del]"); if(!btn||!fbAdminUnlocked) return;
   state.feedback=state.feedback.filter(function(f){return f.id!==btn.dataset.fbDel;});
+  scheduleSaveState();
   renderFbAdmin();
   toast("اتحذف الاقتراح من المرجع");
 });
@@ -30100,6 +30884,10 @@ $("trBtn").addEventListener("click",function(){
   var text=$("trInput").value.trim();
   if(!text){ toast("اكتب كلمة أو جملة الأول"); $("trInput").focus(); return; }
   if($("trFrom").value===$("trTo").value){ toast("اختار لغتين مختلفتين"); return; }
+  if(navigator.onLine===false){
+    toast("الترجمة الحية محتاجة نت — إنت أوف لاين دلوقتي. النطق ممكن يشتغل من أصوات جهازك.");
+    return;
+  }
   var btn=$("trBtn"); btn.disabled=true; btn.textContent="بيترجم…";
   fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+
         "&langpair="+$("trFrom").value+"|"+$("trTo").value)
@@ -30110,7 +30898,9 @@ $("trBtn").addEventListener("click",function(){
       $("trOutput").value=out;
     })
     .catch(function(){
-      toast("الترجمة من هنا منفعتش — دوس «ترجمة جوجل»");
+      toast(navigator.onLine===false
+        ? "الترجمة الحية محتاجة نت — إنت أوف لاين دلوقتي"
+        : "الترجمة من هنا منفعتش — دوس «ترجمة جوجل»");
     })
     .then(function(){ btn.disabled=false; btn.textContent="ترجم"; });
 });
@@ -32188,7 +32978,7 @@ function genQr(){
   var text=$("qrText").value.trim();
   if(!text){ toast("اكتب اللينك أو النص الأول"); return; }
   if(typeof QRCode==="undefined"){
-    $("qrBox").innerHTML='<p class="empty">أداة QR مش متاحة دلوقتي، جرّب تاني بعد شوية.</p>';
+    $("qrBox").innerHTML='<p class="empty">مكتبة QR لسه مش محفوظة على جهازك. افتح التطبيق مرة بالنت عشان تتحفظ، وبعدها هتشتغل أوفلاين.</p>';
     return;
   }
   $("qrBox").innerHTML="";
@@ -33932,8 +34722,14 @@ function toolsData(){
   return state.toolsData;
 }
 function saveToolsData(){
-  try{ localStorage.setItem(NT_KEY,JSON.stringify(state.toolsData)); return true; }
-  catch(e){ return false; }
+  var ok=false;
+  try{
+    localStorage.setItem(NT_KEY,JSON.stringify(state.toolsData));
+    ok=true;
+  }catch(e){}
+  if(typeof scheduleSaveState==="function") scheduleSaveState();
+  if(typeof scheduleMcSync==="function") scheduleMcSync();
+  return ok;
 }
 function ntMoney(v){
   var n=Math.round((+v||0)*100)/100;
@@ -34556,7 +35352,7 @@ var ntLibCache={};
 function ntLoadLib(url,globalName){
   if(window[globalName]) return Promise.resolve(window[globalName]);
   if(ntLibCache[url]) return ntLibCache[url];
-  ntLibCache[url]=new Promise(function(resolve,reject){
+  var job=new Promise(function(resolve,reject){
     var s=document.createElement("script");
     s.src=url;
     s.onload=function(){
@@ -34565,8 +35361,14 @@ function ntLoadLib(url,globalName){
     };
     s.onerror=function(){ reject(new Error("lib")); };
     document.head.appendChild(s);
+  }).catch(function(err){
+    /* ما نسيبش وعد فاشل محفوظ: لو النت رجع، المحاولة الجاية
+       لازم تجرب تحمل المكتبة من جديد في نفس الجلسة */
+    if(ntLibCache[url]===job) delete ntLibCache[url];
+    throw err;
   });
-  return ntLibCache[url];
+  ntLibCache[url]=job;
+  return job;
 }
 function ntDownload(blob,name){
   var a=document.createElement("a");
@@ -34647,11 +35449,13 @@ $("cpPdfFile").addEventListener("change",function(e){
   var quality=(+$("cpQuality").value||70)/100;
   var maxW=+$("cpMaxW").value||1280;
   var status=$("cpStatus"), box=$("cpResults");
+  var libStage=true;
   status.textContent="بنجهّز أدوات ضغط الـPDF…";
   Promise.all([
     ntLoadLib("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","pdfjsLib"),
     ntLoadLib("https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js","PDFLib")
   ]).then(function(libs){
+    libStage=false;
     var pdfjsLib=libs[0], PDFLib=libs[1];
     pdfjsLib.GlobalWorkerOptions.workerSrc=
       "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -34708,8 +35512,13 @@ $("cpPdfFile").addEventListener("change",function(e){
     $("cpPdfDownload").addEventListener("click",function(){ ntDownload(blob,name); });
     if(state.lang==="en") translateNode(box);
   }).catch(function(){
-    status.textContent="";
-    toast("معرفناش نضغط الـPDF — اتأكد إنه سليم وإن النت شغال");
+    if(libStage){
+      status.textContent="مكتبات ضغط الـPDF لسه مش محفوظة على جهازك. افتح التطبيق مرة بالنت عشان تتحفظ، وبعدها هتشتغل أوفلاين. ضغط الصور شغال من غير نت.";
+      toast("مكتبات PDF مش محفوظة لسه — محتاجة نت أول مرة");
+    }else{
+      status.textContent="";
+      toast("معرفناش نضغط الـPDF — اتأكد إن الملف سليم وجرّب تاني");
+    }
   });
 });
 
@@ -34749,7 +35558,7 @@ function qsDecodeCanvas(canvas){
       var data=ctx.getImageData(0,0,canvas.width,canvas.height);
       var code=jsQR(data.data,canvas.width,canvas.height);
       return code?code.data:"";
-    }).catch(function(){ return ""; });
+    });
 }
 function qsStopCamera(){
   if(qsRaf) cancelAnimationFrame(qsRaf);
@@ -34803,6 +35612,13 @@ $("qsStart").addEventListener("click",function(){
           if(navigator.vibrate) navigator.vibrate(80);
           qsShowResult(text);
         }
+      }).catch(function(){
+        busy=false;
+        if(qsStream){
+          qsStopCamera();
+          $("qsStatus").textContent="مكتبة مسح QR لسه مش محفوظة على جهازك. افتح التطبيق مرة بالنت عشان تتحفظ، وبعدها المسح هيشتغل أوفلاين.";
+          toast("مكتبة مسح QR مش محفوظة لسه — محتاجة نت أول مرة");
+        }
       });
     };
     qsRaf=requestAnimationFrame(loop);
@@ -34837,6 +35653,9 @@ $("qsImgFile").addEventListener("change",function(e){
         $("qsStatus").textContent="";
         toast("مفيش كود QR واضح — جرّب صورة أقرب وأوضح");
       }
+    }).catch(function(){
+      $("qsStatus").textContent="مكتبة مسح QR لسه مش محفوظة على جهازك. افتح التطبيق مرة بالنت عشان تتحفظ، وبعدها المسح هيشتغل أوفلاين.";
+      toast("مكتبة مسح QR مش محفوظة لسه — محتاجة نت أول مرة");
     });
   };
   img.onerror=function(){
@@ -35734,8 +36553,20 @@ var I18N=[
 ["المفضلة","Favorites"],["الكل","All"],["تنبيه قبل الأذان","Alert before adhan"],
 ["مواقيت النهاردة","Today's prayer times"],["فعّل البوصلة","Enable compass"],
 ["موقعي الحالي","My current location"],["تراجع","Undo"],
+["فيديو الشرح","Guide video"],["شغّل فيديو الشرح","Play the guide video"],
+["اقفل فيديو الشرح","Close the guide video"],
 ["استماع للقرآن","Listen to Quran"],["القارئ","Reciter"],["السورة","Surah"],
 ["التشغيل بيكمل في الخلفية","Playback continues in the background"],
+["نزّل للاستماع بدون نت","Download for offline listening"],
+["امسح السور المحفوظة","Clear saved surahs"],
+["محفوظة بدون نت ✓","Saved offline ✓"],["بينزّل السورة…","Downloading surah…"],
+["✓ أوفلاين","✓ Offline"],
+["أول مرة كل سورة محتاجة نت. شغّلها أو نزّلها، وبعدها هتشتغل من جهازك بدون نت.","Each surah needs internet the first time. Play or download it, then it works from your device offline."],
+["أول مرة كل سورة محتاجة نت. شغّلها أو دوس «نزّل للاستماع بدون نت»، وبعدها هتشتغل من جهازك بدون نت.","Each surah needs internet the first time. Play it or tap “Download for offline listening”, then it works from your device offline."],
+["لسه مفيش سور محفوظة على الجهاز.","No surahs saved on this device yet."],
+["المحفوظ على الجهاز:","Saved on this device:"],
+["ممكن الجهاز يمسح المحفوظ لو المساحة ضاقت أو التطبيق ما اتفتحش فترة.","Your device may clear saved files if storage runs low or the app is unused for a while."],
+["الصوت: MP3Quran.net · السورة اللي عليها «✓ أوفلاين» محفوظة على جهازك","Audio: MP3Quran.net · Surahs marked “✓ Offline” are saved on your device"],
 ["مهام اليوم","Today's tasks"],["إضافة حدث","Add event"],
 ["مفيش مهام لليوم ده.","No tasks for this day."],
 ["مفيش أحداث لليوم ده.","No events for this day."],
@@ -38256,7 +39087,7 @@ refreshInstallBtns();
    إعادة تثبيت أبدًا.
    التسجيل بيجرّب sw.js في جذر الموقع الأول (ده مكانه الصح عند
    النشر، جنب index.html، عشان يتحكم في الصفحة كلها)، ولو مش
-   موجود بيجرّب data:application/javascript;base64,LyogTXkgY29tcGFuaW9u4pml77iPIOKAlCBTZXJ2aWNlIFdvcmtlciDZhNmE2KPZiNmBINmE2KfZitmGINmI2KfZhNiq2K3Yr9mK2Ksg2KfZhNiq2YTZgtin2KbZigogICDYp9mE2KrYt9io2YrZgiDZitiq2YHYqtitINmF2LHYqSDZiNin2K3Yr9ipINio2KfZhNmG2KogKNiq2LPYrNmK2YQg2KfZhNiv2K7ZiNmEINmI2KfZhNix2KjYtyDYqNin2YTYqNmI2Kop2IwKICAg2YjZgdmKINin2YTZgdiq2K3YqSDYr9mKINio2YrYqtit2YHYuCDZg9mE2Ycg2LnZhNmJINin2YTYrNmH2KfYsi4g2KjYudiv2YfYpyDYp9mE2KPZitmC2YjZhtipINin2YTZhdir2KjYqtipCiAgINiq2YHYqtit2Ycg2YjZiti02KrYutmEINij2YjZgSDZhNin2YrZhiDYqNin2YTZg9in2YXZhCDZhdmGINi62YrYsSDZhtiqINiu2KfZhNi1OiDYp9mE2LXZgdit2Kkg2YbZgdiz2YfYp9iMCiAgINin2YTYo9mK2YLZiNmG2KfYqtiMINil2LnZhNin2YYg2YTYp9mB2YrYsdin2Iwg2KfZhNiu2LfZiNi32Iwg2YjZhdmD2KrYqNin2KogUVIg2YjYqtmK2YTZitis2LHYp9mFINin2YTZhNmKCiAgINio2KrYqtit2YXZhCDYudmG2K8g2KfZhNit2KfYrNipLiDYqtiz2KzZitmEINin2YTYr9iu2YjZhCDZhtmB2LPZhyDZhdit2YHZiNi4INi52YTZiSDYp9mE2KzZh9in2LLYjCDZgdmF2LQKICAg2KjZiti32YTYqCDYr9iu2YjZhCDYqtin2YbZiiDYo9mI2YEg2YTYp9mK2YYg2YjZhNinINij2YjZhiDZhNin2YrZhi4KCiAgINin2YTYqtit2K/ZitirINmF2YYg2LrZitixINit2LDZgSDYp9mE2KPZitmC2YjZhtipINmI2YTYpyDYpdi52KfYr9ipINiq2KvYqNmK2Ko6CiAgIC0g2KfZhNiq2YbZgtmR2YQgbmV0d29yay1maXJzdCDZhdi5INiq2KzYp9mI2LIg2YPYp9i0IEhUVFAgKG5vLWNhY2hlKTog2YjYp9mG2Kog2YXYqti12YQKICAgICDYqNin2YTZhtiqINmD2YQg2YHYqtit2Kkg2KrYrNmK2Kgg2KPYrdiv2Ksg2YbYs9iu2Kkg2YXZhti02YjYsdipINmI2KrYrdmB2LjZh9inINmF2YPYp9mGINin2YTZgtiv2YrZhdipLgogICAtINmE2Ygg2KfZhNmG2Kog2LnZhNmR2YIg2KPZg9iq2LEg2YXZhiDZpCDYq9mI2KfZhtmKINiq2YHYqtitINin2YTZhtiz2K7YqSDYp9mE2YXYrdmB2YjYuNipINi52YTZiSDYt9mI2YTYjAogICAgINmI2YTZiCDZiNi12YTYqiDZhtiz2K7YqSDYo9it2K/YqyDZgdmKINin2YTYrtmE2YHZitipINio2YbYqNmE2ZHYuiDYp9mE2LXZgdit2Kkg2YHYqtiq2K3Yr9irINmE2YjYrdiv2YfYpy4KICAgLSDZhdmGINi62YrYsSDZhtiqINiq2YHYqtitINii2K7YsSDZhtiz2K7YqSDZhdit2YHZiNi42KnYjCDZgdin2YTYqti32KjZitmCINi02LrYp9mEINij2YjZgSDZhNin2YrZhi4KICAgLSDZhdmE2YEg2KfZhNmAU1cg2YbZgdiz2Ycg2KfZhNi12YHYrdipINio2KrYs9is2ZHZhNmHINio2YB1cGRhdGVWaWFDYWNoZToibm9uZSIg2YjYqNiq2LfZhNioCiAgICAg2YHYrdi1INiq2K3Yr9mK2KvZhyDYudmG2K8g2YPZhCDZgdiq2K3YqSDZiNix2KzZiNi5INin2YTZhtiq2Iwg2YjYp9mE2KzYr9mK2K8g2KjZiti02KrYutmEINmB2YjYsdmL2KcKICAgICAoc2tpcFdhaXRpbmcgKyBjbGllbnRzLmNsYWltKSDZhdmGINi62YrYsSDZhdinINmK2LPYqtmG2Ykg2YLZgdmEINin2YTYqti32KjZitmCLgoKICAg2YXZhNit2YjYuNipINmG2LTYsSDZhdmH2YXYqTog2KfZhNmF2YTZgSDYr9mHINmE2KfYstmFINmK2YPZiNmGINmB2Yog2KzYsNixINin2YTZhdmI2YLYuSDYrNmG2KggaW5kZXguaHRtbAogICAo2YrYudmG2Yog2LnZhNmJIEdpdEh1YiBQYWdlcyDZitiq2YbYs9iuIHN3LmpzINmB2Yog2KzYsNixINin2YTYsdmK2KjZiCnYjCDZhNij2YYg2KfZhNmF2KrYtdmB2K0KICAg2YXYpyDYqNmK2K7ZhNmK2LQgU2VydmljZSBXb3JrZXIg2YrYqtit2YPZhSDZgdmKINi12YHYrdin2Kog2KjYsdmHINmF2KzZhNiv2YcuINin2YTZhtiz2K7YqSDYp9mE2YTZigogICDZgdmKIGFzc2V0cy8g2K/ZiiDZh9mKINin2YTZhdi12K/YsSDYp9mE2YTZiiDYqNmK2KrZhtiz2K4g2YXZhtmHINi52YbYryDZg9mEINmG2LTYsSDigJQg2YTZiCDYp9iq2LrZitmR2LEKICAg2KfZhNmF2YTZgSDZh9mG2Kcg2YTYp9iy2YUg2KfZhNmG2LPYrtipINin2YTZhNmKINmB2Yog2KfZhNis2LDYsSDYqtiq2LrZitmR2LEg2YXYudin2YfYjCDZiNil2YTYpyDYp9mE2KPYrNmH2LLYqQogICDYp9mE2YXYq9io2KrYqSDZh9iq2YHYttmEINi52YTZiSDYp9mE2YBTVyDYp9mE2YLYr9mK2YUgKNin2YTYtdmB2K3YqSDZhtmB2LPZh9inINio2LHYttmHINmH2KrYqtit2K/YqyDZhNij2YYKICAg2KfZhNiq2YbZgtmR2YQgbmV0d29yay1maXJzdCkuCgogICDYudmG2K8g2YPZhCDZhti02LEg2YHZitmHINiq2LrZitmK2LEg2YHZiiDZgtin2KbZhdipINin2YTYrdmB2LjYjCDYutmK2ZHYsSDYsdmC2YUg2KfZhNmG2LPYrtipINiq2K3YqiDYudi02KfZhgogICDYp9mE2YPYp9i0INin2YTZgtiv2YrZhSDZitiq2YXYs9itLiAqLwoidXNlIHN0cmljdCI7Cgp2YXIgQ0FDSEUgPSAicmFmZWVxaS1vZmZsaW5lLXYzIjsKdmFyIFNDT1BFID0gc2VsZi5yZWdpc3RyYXRpb24uc2NvcGU7Ci8qINmE2Ygg2KfZhNmF2YTZgSDYp9iq2LPYrNmEINmF2YYgYXNzZXRzLyDZgdis2LDYsSDYp9mE2KrYt9io2YrZgiDZh9mIINin2YTZhNmKINmB2YjZgtmHICovCnZhciBCQVNFID0gL1wvYXNzZXRzXC8kLy50ZXN0KFNDT1BFKSA/IFNDT1BFLnJlcGxhY2UoL2Fzc2V0c1wvJC8sICIiKSA6IFNDT1BFOwoKdmFyIFNIRUxMID0gWwogIEJBU0UsCiAgQkFTRSArICJpbmRleC5odG1sIiwKICBCQVNFICsgImFzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCIsCiAgQkFTRSArICJhc3NldHMvaWNvbi0xODAucG5nIiwKICBCQVNFICsgImFzc2V0cy9pY29uLTE5Mi5wbmciLAogIEJBU0UgKyAiYXNzZXRzL2ljb24tNTEyLnBuZyIsCiAgQkFTRSArICJhc3NldHMvaWNvbi1tYXNrYWJsZS01MTIucG5nIiwKICBCQVNFICsgImFzc2V0cy9sYXZlcmEtYWQtYXIud2VicCIsCiAgQkFTRSArICJhc3NldHMvbGF2ZXJhLWFkLWVuLndlYnAiCl07CgovKiDYrdin2KzYp9iqINmF2YYg2KjYsdmHINin2YTZhdmI2YLYuSDYp9mE2KrYt9io2YrZgiDYqNmK2LPYqtiu2K/ZhdmH2Kc6INin2YTYrti32YjYt9iMINiz2YPYsdio2Kog2KrZitmE2YrYrNix2KfZhdiMCiAgINmI2YXZg9iq2KjYqSBRUi4g2KjYqtiq2K3Zgdi4INmF2YYg2KPZiNmEINmF2LHYqdiMINmB2KfZhNij2YjZgSDZhNin2YrZhiDZitio2YLZiSDYtNmD2YTZhyDZiNij2K/ZiNin2KrZhwogICDYstmKINin2YTYo9mI2YYg2YTYp9mK2YYg2KjYp9mE2LjYqNi3LiAqLwp2YXIgRVhURVJOQUwgPSBbCiAgImh0dHBzOi8vZm9udHMuZ29vZ2xlYXBpcy5jb20vY3NzMj9mYW1pbHk9SUJNK1BsZXgrU2FucytBcmFiaWM6d2dodEA0MDA7NTAwOzYwMDs3MDAmZmFtaWx5PVJ1YmlrOndnaHRANTAwOzcwMCZkaXNwbGF5PXN3YXAiLAogICJodHRwczovL3RlbGVncmFtLm9yZy9qcy90ZWxlZ3JhbS13ZWItYXBwLmpzIiwKICAiaHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvcXJjb2RlanMvMS4wLjAvcXJjb2RlLm1pbi5qcyIKXTsKCmZ1bmN0aW9uIGNhY2hlYWJsZShyZXMpIHsKICByZXR1cm4gcmVzICYmIChyZXMuc3RhdHVzID09PSAyMDAgfHwgcmVzLnR5cGUgPT09ICJvcGFxdWUiKTsKfQoKLyog2KjYtdmF2Kkg2KfZhNmG2LPYrtipINmF2YYg2YfZitiv2LHYsiDYp9mE2LPZitix2YHYsdiMINi52LTYp9mGINmG2LnYsdmBINil2YYg2KfZhNmE2Yog2YjYtdmEINmB2Yog2KfZhNiu2YTZgdmK2KkKICAg2KPYrdiv2Ksg2YXZhiDYp9mE2YXYrdmB2YjYuCDZgdi52YTZi9inINmC2KjZhCDZhdinINmG2KjZhNmR2Log2KfZhNi12YHYrdipINio2KfZhNiq2K3Yr9mK2KsgKi8KZnVuY3Rpb24gZmluZ2VycHJpbnQocmVzKSB7CiAgaWYgKCFyZXMgfHwgIXJlcy5oZWFkZXJzKSByZXR1cm4gIiI7CiAgcmV0dXJuIChyZXMuaGVhZGVycy5nZXQoImV0YWciKSB8fCAiIikgKyAifCIgKwogICAgICAgICAocmVzLmhlYWRlcnMuZ2V0KCJsYXN0LW1vZGlmaWVkIikgfHwgIiIpICsgInwiICsKICAgICAgICAgKHJlcy5oZWFkZXJzLmdldCgiY29udGVudC1sZW5ndGgiKSB8fCAiIik7Cn0KCmZ1bmN0aW9uIG5vdGlmeUNsaWVudHMobWVzc2FnZSkgewogIHJldHVybiBzZWxmLmNsaWVudHMubWF0Y2hBbGwoeyB0eXBlOiAid2luZG93IiwgaW5jbHVkZVVuY29udHJvbGxlZDogdHJ1ZSB9KQogICAgLnRoZW4oZnVuY3Rpb24gKGNsaWVudHMpIHsKICAgICAgY2xpZW50cy5mb3JFYWNoKGZ1bmN0aW9uIChjbGllbnQpIHsgY2xpZW50LnBvc3RNZXNzYWdlKG1lc3NhZ2UpOyB9KTsKICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyog2YXZgdmK2LQg2LXZgdit2Kkg2YXZgdiq2YjYrdipINiq2KjZhNmR2LrZh9inICovIH0pOwp9CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgdmFyIGpvYnMgPSBTSEVMTC5tYXAoZnVuY3Rpb24gKHVybCkgewogICAgICAgIC8qIG5vLWNhY2hlOiDYp9mE2YbYs9iu2Kkg2KfZhNmF2K3ZgdmI2LjYqSDYqtio2YLZiSDYo9it2K/YqyDZhtiz2K7YqSDZhdmG2LTZiNix2KnYjCDZhdi0INmG2LPYrtipCiAgICAgICAgICAg2YLYr9mK2YXYqSDZhdmGINmD2KfYtCBIVFRQINio2KrYp9i5INin2YTZhdiq2LXZgditICovCiAgICAgICAgcmV0dXJuIGNhY2hlLmFkZChuZXcgUmVxdWVzdCh1cmwsIHsgY2FjaGU6ICJuby1jYWNoZSIgfSkpCiAgICAgICAgICAuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiDYudmG2LXYsSDZhtin2YLYtSDZhdinINmK2YjZgtmB2LQg2KfZhNio2KfZgtmKICovIH0pOwogICAgICB9KTsKICAgICAgRVhURVJOQUwuZm9yRWFjaChmdW5jdGlvbiAodXJsKSB7CiAgICAgICAgam9icy5wdXNoKAogICAgICAgICAgZmV0Y2godXJsLCB7IG1vZGU6ICJuby1jb3JzIiB9KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICAgICAgaWYgKGNhY2hlYWJsZShyZXMpKSByZXR1cm4gY2FjaGUucHV0KHVybCwgcmVzKTsKICAgICAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyog2YfYqtiq2K3Zgdi4INij2YjZhCDZhdix2Kkg2KrYqti32YTYqCDYqNin2YTZhtiqICovIH0pCiAgICAgICAgKTsKICAgICAgfSk7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChqb2JzKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGtleSkgewogICAgICAgIHJldHVybiBrZXkgPT09IENBQ0hFID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCi8qINin2YTYtdmB2K3YqSDYqtmC2K/YsSDYqti32YTYqCDYqtmB2LnZitmEINin2YTZhtiz2K7YqSDYp9mE2KzYr9mK2K/YqSDZgdmI2LHZi9inINmE2Ygg2YTZgtiqINmI2KfYrdiv2Kkg2YXYs9iq2YbZitipICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibWVzc2FnZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGlmIChldmVudC5kYXRhICYmIGV2ZW50LmRhdGEudHlwZSA9PT0gIlNLSVBfV0FJVElORyIpIHNlbGYuc2tpcFdhaXRpbmcoKTsKfSk7CgovKiDYp9mE2KrZhtmC2ZHZhDog2KjYp9mE2YbYqiDYo9it2K/YqyDZhtiz2K7YqSAo2YjYqtiq2K3Zgdi4KdiMINmI2YXZhiDYutmK2LEg2YbYqiDYo9mIINmE2Ygg2KfZhNmG2Kog2LnZhNmR2YIKICAg2KPZg9iq2LEg2YXZhiDZpCDYq9mI2KfZhtmKINiq2YHYqtitINin2YTZhtiz2K7YqSDYp9mE2YXYrdmB2YjYuNipINi52YTZiSDYt9mI2YQuINmE2Ygg2KfZhNmG2Kog2YjYtdmEINio2LnYrwogICDZhdinINmB2KrYrdmG2Kcg2KfZhNmF2K3ZgdmI2LjYqSDZiNis2KfYqCDZhtiz2K7YqSDYo9it2K/Yq9iMINio2YbYrdmB2LjZh9inINmI2YbYqNmE2ZHYuiDYp9mE2LXZgdit2Kkg2LnYtNin2YYKICAg2KrYqtit2K/YqyDZhNmI2K3Yr9mH2Kcg2YXZhiDYutmK2LEg2YXYpyDYp9mE2YXYs9iq2K7Yr9mFINmK2YLZgdmEINmI2YrZgdiq2K0g2YjZhNinINmK2LnZitivINin2YTYqtir2KjZitiqLiAqLwpmdW5jdGlvbiBuYXZpZ2F0aW9uKHJlcSwgZXZlbnQpIHsKICByZXR1cm4gY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICB2YXIgc2VydmVkRnJvbUNhY2hlID0gZmFsc2U7CiAgICB2YXIgbmV0d29yayA9IGZldGNoKHJlcSwgeyBjYWNoZTogIm5vLWNhY2hlIiB9KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgaWYgKGNhY2hlYWJsZShyZXMpKSB7CiAgICAgICAgdmFyIGZyZXNoID0gZmluZ2VycHJpbnQocmVzKTsKICAgICAgICByZXR1cm4gY2FjaGUubWF0Y2goQkFTRSArICJpbmRleC5odG1sIikudGhlbihmdW5jdGlvbiAob2xkKSB7CiAgICAgICAgICB2YXIgY2hhbmdlZCA9ICFvbGQgfHwgZmluZ2VycHJpbnQob2xkKSAhPT0gZnJlc2g7CiAgICAgICAgICByZXR1cm4gUHJvbWlzZS5hbGwoWwogICAgICAgICAgICBjYWNoZS5wdXQoQkFTRSArICJpbmRleC5odG1sIiwgcmVzLmNsb25lKCkpLAogICAgICAgICAgICBjYWNoZS5wdXQoQkFTRSwgcmVzLmNsb25lKCkpCiAgICAgICAgICBdKS50aGVuKGZ1bmN0aW9uICgpIHsKICAgICAgICAgICAgaWYgKHNlcnZlZEZyb21DYWNoZSAmJiBjaGFuZ2VkKSB7CiAgICAgICAgICAgICAgcmV0dXJuIG5vdGlmeUNsaWVudHMoeyB0eXBlOiAicmFmZWVxaS11cGRhdGUtcmVhZHkiIH0pOwogICAgICAgICAgICB9CiAgICAgICAgICB9KTsKICAgICAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHJlczsgfSk7CiAgICAgIH0KICAgICAgcmV0dXJuIHJlczsKICAgIH0pOwogICAgLyog2KfZhNiq2K3Yr9mK2Ksg2YHZiiDYp9mE2K7ZhNmB2YrYqSDZitmD2YXZhCDYrdiq2Ykg2YTZiCDYp9mE2LXZgdit2Kkg2YHYqtit2Kog2YXZhiDYp9mE2YPYp9i0ICovCiAgICBpZiAoZXZlbnQgJiYgZXZlbnQud2FpdFVudGlsKSBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBudWxsOyB9KSk7CiAgICB2YXIgdGltZW91dCA9IG5ldyBQcm9taXNlKGZ1bmN0aW9uIChyZXNvbHZlKSB7CiAgICAgIHNldFRpbWVvdXQoZnVuY3Rpb24gKCkgeyByZXNvbHZlKG51bGwpOyB9LCA0MDAwKTsKICAgIH0pOwogICAgcmV0dXJuIFByb21pc2UucmFjZShbbmV0d29yay5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBudWxsOyB9KSwgdGltZW91dF0pCiAgICAgIC50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzKSByZXR1cm4gcmVzOwogICAgICAgIHNlcnZlZEZyb21DYWNoZSA9IHRydWU7CiAgICAgICAgcmV0dXJuIGNhY2hlLm1hdGNoKEJBU0UgKyAiaW5kZXguaHRtbCIpCiAgICAgICAgICAudGhlbihmdW5jdGlvbiAoaGl0KSB7IHJldHVybiBoaXQgfHwgY2FjaGUubWF0Y2goQkFTRSk7IH0pCiAgICAgICAgICAudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgICAgIHJldHVybiBoaXQgfHwgY2FjaGUubWF0Y2gocmVxLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KTsKICAgICAgICAgIH0pCiAgICAgICAgICAudGhlbihmdW5jdGlvbiAoaGl0KSB7IHJldHVybiBoaXQgfHwgbmV0d29yazsgfSk7CiAgICAgIH0pOwogIH0pOwp9CgovKiDZhdmE2YHYp9iqINin2YTZhdmI2YLYuSDZiNin2YTYrti32YjYtyDZiNin2YTZhdmD2KrYqNin2Kog2KfZhNiu2KfYsdis2YrYqTog2KfZhNmF2K3ZgdmI2Lgg2YrYqti52LHYtiDZgdmI2LHZi9inCiAgICjZgdin2YTYo9mI2YEg2YTYp9mK2YYg2LPYsdmK2Lkp2Iwg2YjYp9mE2KrYrdiv2YrYqyDZitiq2KzYp9ioINmI2YrYqtit2YHYuCDZgdmKINin2YTYrtmE2YHZitip2Iwg2YHYp9mE2YHYqtit2KkKICAg2KfZhNmE2Yog2KjYudiv2YfYpyDYqtio2YLZiSDYudmE2Ykg2KPYrdiv2Ksg2YbYs9iu2KkuINin2YTZhNmKINmF2LQg2YXYrdmB2YjYuCDYo9i12YTZi9inINmK2KrYrNin2Kgg2KjYp9mE2YbYqgogICDZiNmK2KrYrdmB2LjYjCDZg9iv2Ycg2YXZg9iq2KjYp9iqIFBERiDZiNmF2KfYs9itIFFSINio2YrYtNiq2LrZhNmI2Kcg2KPZiNmBINmE2KfZitmGINio2LnYryDYo9mI2YQg2KfYs9iq2K7Yr9in2YUuICovCmZ1bmN0aW9uIHN0YWxlV2hpbGVSZXZhbGlkYXRlKHJlcSwgZXZlbnQpIHsKICByZXR1cm4gY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICByZXR1cm4gY2FjaGUubWF0Y2gocmVxLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgdmFyIG5ldHdvcmsgPSBmZXRjaChyZXEsIHsgY2FjaGU6ICJuby1jYWNoZSIgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKGNhY2hlYWJsZShyZXMpKSByZXR1cm4gY2FjaGUucHV0KHJlcSwgcmVzLmNsb25lKCkpLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gcmVzOyB9KTsKICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBoaXQ7IH0pOwogICAgICBpZiAoZXZlbnQgJiYgZXZlbnQud2FpdFVudGlsKSBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBudWxsOyB9KSk7CiAgICAgIHJldHVybiBoaXQgfHwgbmV0d29yazsKICAgIH0pOwogIH0pOwp9CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgdmFyIHJlcSA9IGV2ZW50LnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgaWYgKCEvXmh0dHBzPzokLy50ZXN0KHVybC5wcm90b2NvbCkpIHJldHVybjsKICAvKiDYt9mE2KjYp9iqINis2LLYptmK2KkgKFJhbmdlKSDYqNiq2KfYudipINmF2YTZgdin2KogUERGINmF2Kcg2KjYqtiq2K3Zgdi42LQg2YHZiiDYp9mE2YPYp9i0ICovCiAgaWYgKHJlcS5oZWFkZXJzLmdldCgicmFuZ2UiKSkgcmV0dXJuOwogIC8qINin2YTYqtix2KzZhdipINiu2K/ZhdipINit2YrYqdiMINmF2Kcg2KrYqtit2YHYuNi0INmI2YTYpyDYqtiq2LnYsdi2INmC2K/ZitmF2KkgKi8KICBpZiAodXJsLmhvc3RuYW1lID09PSAiYXBpLm15bWVtb3J5LnRyYW5zbGF0ZWQubmV0IikgcmV0dXJuOwogIGlmIChyZXEubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgZXZlbnQucmVzcG9uZFdpdGgobmF2aWdhdGlvbihyZXEsIGV2ZW50KSk7CiAgfSBlbHNlIHsKICAgIGV2ZW50LnJlc3BvbmRXaXRoKHN0YWxlV2hpbGVSZXZhbGlkYXRlKHJlcSwgZXZlbnQpKTsKICB9Cn0pOwo= بنطاقه الطبيعي (المتصفح ما بيخليش
+   موجود بيجرّب data:application/javascript;base64,LyogTXkgY29tcGFuaW9u4pml77iPIOKAlCBTZXJ2aWNlIFdvcmtlciDZhNmE2KPZiNmBINmE2KfZitmGINmI2KfZhNiq2K3Yr9mK2Ksg2KfZhNiq2YTZgtin2KbZigogICDYp9mE2KrYt9io2YrZgiDZitiq2YHYqtitINmF2LHYqSDZiNin2K3Yr9ipINio2KfZhNmG2KogKNiq2LPYrNmK2YQg2KfZhNiv2K7ZiNmEINmI2KfZhNix2KjYtyDYqNin2YTYqNmI2Kop2IwKICAg2YjZgdmKINin2YTZgdiq2K3YqSDYr9mKINio2YrYqtit2YHYuCDZg9mE2Ycg2LnZhNmJINin2YTYrNmH2KfYsi4g2KjYudiv2YfYpyDYp9mE2KPZitmC2YjZhtipINin2YTZhdir2KjYqtipCiAgINiq2YHYqtit2Ycg2YjZiti02KrYutmEINij2YjZgSDZhNin2YrZhiDYqNin2YTZg9in2YXZhCDZhdmGINi62YrYsSDZhtiqINiu2KfZhNi1OiDYp9mE2LXZgdit2Kkg2YbZgdiz2YfYp9iMCiAgINin2YTYo9mK2YLZiNmG2KfYqtiMINil2LnZhNin2YYg2YTYp9mB2YrYsdin2Iwg2KfZhNiu2LfZiNi32Iwg2YjZhdmD2KrYqNin2KogUVIg2YjYqtmK2YTZitis2LHYp9mFINin2YTZhNmKCiAgINio2KrYqtit2YXZhCDYudmG2K8g2KfZhNit2KfYrNipLiDYqtiz2KzZitmEINin2YTYr9iu2YjZhCDZhtmB2LPZhyDZhdit2YHZiNi4INi52YTZiSDYp9mE2KzZh9in2LLYjCDZgdmF2LQKICAg2KjZiti32YTYqCDYr9iu2YjZhCDYqtin2YbZiiDYo9mI2YEg2YTYp9mK2YYg2YjZhNinINij2YjZhiDZhNin2YrZhi4KCiAgINin2YTYqtit2K/ZitirINmF2YYg2LrZitixINit2LDZgSDYp9mE2KPZitmC2YjZhtipINmI2YTYpyDYpdi52KfYr9ipINiq2KvYqNmK2Ko6CiAgIC0g2KfZhNiq2YbZgtmR2YQgbmV0d29yay1maXJzdCDZhdi5INiq2KzYp9mI2LIg2YPYp9i0IEhUVFAgKG5vLWNhY2hlKTog2YjYp9mG2Kog2YXYqti12YQKICAgICDYqNin2YTZhtiqINmD2YQg2YHYqtit2Kkg2KrYrNmK2Kgg2KPYrdiv2Ksg2YbYs9iu2Kkg2YXZhti02YjYsdipINmI2KrYrdmB2LjZh9inINmF2YPYp9mGINin2YTZgtiv2YrZhdipLgogICAtINmE2Ygg2KfZhNmG2Kog2LnZhNmR2YIg2KPZg9iq2LEg2YXZhiDZpCDYq9mI2KfZhtmKINiq2YHYqtitINin2YTZhtiz2K7YqSDYp9mE2YXYrdmB2YjYuNipINi52YTZiSDYt9mI2YTYjAogICAgINmI2YTZiCDZiNi12YTYqiDZhtiz2K7YqSDYo9it2K/YqyDZgdmKINin2YTYrtmE2YHZitipINio2YbYqNmE2ZHYuiDYp9mE2LXZgdit2Kkg2YHYqtiq2K3Yr9irINmE2YjYrdiv2YfYpy4KICAgLSDZhdmGINi62YrYsSDZhtiqINiq2YHYqtitINii2K7YsSDZhtiz2K7YqSDZhdit2YHZiNi42KnYjCDZgdin2YTYqti32KjZitmCINi02LrYp9mEINij2YjZgSDZhNin2YrZhi4KICAgLSDZhdmE2YEg2KfZhNmAU1cg2YbZgdiz2Ycg2KfZhNi12YHYrdipINio2KrYs9is2ZHZhNmHINio2YB1cGRhdGVWaWFDYWNoZToibm9uZSIg2YjYqNiq2LfZhNioCiAgICAg2YHYrdi1INiq2K3Yr9mK2KvZhyDYudmG2K8g2YPZhCDZgdiq2K3YqSDZiNix2KzZiNi5INin2YTZhtiq2Iwg2YjYp9mE2KzYr9mK2K8g2KjZiti02KrYutmEINmB2YjYsdmL2KcKICAgICAoc2tpcFdhaXRpbmcgKyBjbGllbnRzLmNsYWltKSDZhdmGINi62YrYsSDZhdinINmK2LPYqtmG2Ykg2YLZgdmEINin2YTYqti32KjZitmCLgoKICAg2YXZhNit2YjYuNipINmG2LTYsSDZhdmH2YXYqTog2KfZhNmF2YTZgSDYr9mHINmE2KfYstmFINmK2YPZiNmGINmB2Yog2KzYsNixINin2YTZhdmI2YLYuSDYrNmG2KggaW5kZXguaHRtbAogICAo2YrYudmG2Yog2LnZhNmJIEdpdEh1YiBQYWdlcyDZitiq2YbYs9iuIHN3LmpzINmB2Yog2KzYsNixINin2YTYsdmK2KjZiCnYjCDZhNij2YYg2KfZhNmF2KrYtdmB2K0KICAg2YXYpyDYqNmK2K7ZhNmK2LQgU2VydmljZSBXb3JrZXIg2YrYqtit2YPZhSDZgdmKINi12YHYrdin2Kog2KjYsdmHINmF2KzZhNiv2YcuINin2YTZhtiz2K7YqSDYp9mE2YTZigogICDZgdmKIGFzc2V0cy8g2K/ZiiDZh9mKINin2YTZhdi12K/YsSDYp9mE2YTZiiDYqNmK2KrZhtiz2K4g2YXZhtmHINi52YbYryDZg9mEINmG2LTYsSDigJQg2YTZiCDYp9iq2LrZitmR2LEKICAg2KfZhNmF2YTZgSDZh9mG2Kcg2YTYp9iy2YUg2KfZhNmG2LPYrtipINin2YTZhNmKINmB2Yog2KfZhNis2LDYsSDYqtiq2LrZitmR2LEg2YXYudin2YfYjCDZiNil2YTYpyDYp9mE2KPYrNmH2LLYqQogICDYp9mE2YXYq9io2KrYqSDZh9iq2YHYttmEINi52YTZiSDYp9mE2YBTVyDYp9mE2YLYr9mK2YUgKNin2YTYtdmB2K3YqSDZhtmB2LPZh9inINio2LHYttmHINmH2KrYqtit2K/YqyDZhNij2YYKICAg2KfZhNiq2YbZgtmR2YQgbmV0d29yay1maXJzdCkuCgogICDYudmG2K8g2YPZhCDZhti02LEg2YHZitmHINiq2LrZitmK2LEg2YHZiiDZgtin2KbZhdipINin2YTYrdmB2LjYjCDYutmK2ZHYsSDYsdmC2YUg2KfZhNmG2LPYrtipINiq2K3YqiDYudi02KfZhgogICDYp9mE2YPYp9i0INin2YTZgtiv2YrZhSDZitiq2YXYs9itLgoKICAg2YbYs9iu2KkgdjQ6INin2YTYtdmI2Kog2YjYp9mE2YHZitiv2YrZiCDZiNi32YTYqNin2KogUmFuZ2Ug2YjYp9mE2YXYstin2YXZhtipINmI2K7Yr9mF2KfYqiBhcGkuKgogICDYqNiq2LnYr9mKINmF2KjYp9i02LHYqSDZhdmGINi62YrYsSDZhdinINin2YTZgFNXINmK2LnYqtix2LbZh9inINij2LXZhNmL2KcuINin2LnYqtix2KfYtiDYt9mE2KjYp9iqCiAgIE1QMyDYp9mE2KzYstim2YrYqSDZiNmF2K3Yp9mI2YTYqSDYrdmB2Lgg2LHYr9mI2K8gMjA2INmD2KfZhiDYqNmK2LnYt9mR2YQg2KrYtNi62YrZhCDYp9mE2YLYsdii2YYKICAg2LnZhNmJIGlPUyBTYWZhcmnYjCDZiNmD2KfYtCDYt9mE2KjYp9iqINin2YTZhdiy2KfZhdmG2Kkg2YPYp9mGINmF2YXZg9mGINmK2KPYrtixINil2LbYp9mB2KfYqgogICDYp9mE2KjZiNiqINmITUNQLiDYs9mI2LEg2KfZhNmC2LHYotmGINin2YTZhdit2YHZiNi42Kkg2KPZiNmB2YTYp9mK2YYg2KjYqtiq2K7YstmGINmF2YYg2YPZiNivCiAgINin2YTYqti32KjZitmCINmG2YHYs9mHINmB2Yog2YPYp9i0INmF2YbZgdi12YTYjCDZiNin2YTZgFNXINmF2Kcg2KjZitmF2LPYrdmI2LQg2LnZhtivINin2YTYqtit2K/ZitirLiAqLwoidXNlIHN0cmljdCI7Cgp2YXIgQ0FDSEUgPSAicmFmZWVxaS1vZmZsaW5lLXY0IjsKdmFyIFFVUkFOX0NBQ0hFID0gInJhZmVlcWktcXVyYW4tYXVkaW8tdjEiOwp2YXIgR1VJREVfQ0FDSEUgPSAicmFmZWVxaS1ndWlkZS12aWRlby12MSI7CnZhciBTQ09QRSA9IHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlOwovKiDZhNmIINin2YTZhdmE2YEg2KfYqtiz2KzZhCDZhdmGIGFzc2V0cy8g2YHYrNiw2LEg2KfZhNiq2LfYqNmK2YIg2YfZiCDYp9mE2YTZiiDZgdmI2YLZhyAqLwp2YXIgQkFTRSA9IC9cL2Fzc2V0c1wvJC8udGVzdChTQ09QRSkgPyBTQ09QRS5yZXBsYWNlKC9hc3NldHNcLyQvLCAiIikgOiBTQ09QRTsKCnZhciBTSEVMTCA9IFsKICBCQVNFLAogIEJBU0UgKyAiaW5kZXguaHRtbCIsCiAgQkFTRSArICJhc3NldHMvbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogIEJBU0UgKyAiYXNzZXRzL2ljb24tMTgwLnBuZyIsCiAgQkFTRSArICJhc3NldHMvaWNvbi0xOTIucG5nIiwKICBCQVNFICsgImFzc2V0cy9pY29uLTUxMi5wbmciLAogIEJBU0UgKyAiYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyIsCiAgQkFTRSArICJhc3NldHMvbGF2ZXJhLWFkLWFyLndlYnAiLAogIEJBU0UgKyAiYXNzZXRzL2xhdmVyYS1hZC1lbi53ZWJwIiwKICBCQVNFICsgImFzc2V0cy9tY3AtdHV0b3JpYWwtcG9zdGVyLmpwZyIKXTsKCi8qINit2KfYrNin2Kog2YXZhiDYqNix2Ycg2KfZhNmF2YjZgti5INin2YTYqti32KjZitmCINio2YrYs9iq2K7Yr9mF2YfYpzog2KfZhNiu2LfZiNi32Iwg2LPZg9ix2KjYqiDYqtmK2YTZitis2LHYp9mF2IwKICAg2YjZhdmD2KrYqNin2KogUVIg2Yhqc1FSINmIUERGLiDYqNiq2KrYrdmB2Lgg2YXZhiDYo9mI2YQg2YXYsdip2Iwg2YHYp9mE2KPZiNmBINmE2KfZitmGINmK2KjZgtmJCiAgINi02YPZhNmHINmI2KPYr9mI2KfYqtmHINiy2Yog2KfZhNij2YjZhiDZhNin2YrZhiDYqNin2YTYuNio2LcuINmF2YTZgdin2Kog2KfZhNiu2LfZiNi3INmG2YHYs9mH2KcKICAg2YjYtdmB2K3Yp9iqINin2YTZhdi12K3ZgSDYp9mE2YTZiiDYp9iq2YHYqtit2Kog2KjYqtiq2K3Zgdi4INij2YjZhCDZhdinINiq2KrYt9mE2Kgg2KjYp9mE2YbYqi4gKi8KdmFyIEVYVEVSTkFMID0gWwogICJodHRwczovL2ZvbnRzLmdvb2dsZWFwaXMuY29tL2NzczI/ZmFtaWx5PUZyZWRva2E6d2dodEA1MDA7NjAwOzcwMCZmYW1pbHk9SUJNK1BsZXgrU2FucytBcmFiaWM6d2dodEA0MDA7NTAwOzYwMDs3MDAmZmFtaWx5PVJ1YmlrOndnaHRANTAwOzcwMCZkaXNwbGF5PXN3YXAiLAogICJodHRwczovL3RlbGVncmFtLm9yZy9qcy90ZWxlZ3JhbS13ZWItYXBwLmpzIiwKICAiaHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvcXJjb2RlanMvMS4wLjAvcXJjb2RlLm1pbi5qcyIsCiAgImh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9ucG0vanNxckAxLjQuMC9kaXN0L2pzUVIuanMiLAogICJodHRwczovL2NkbmpzLmNsb3VkZmxhcmUuY29tL2FqYXgvbGlicy9wZGYuanMvMy4xMS4xNzQvcGRmLm1pbi5qcyIsCiAgImh0dHBzOi8vY2RuanMuY2xvdWRmbGFyZS5jb20vYWpheC9saWJzL3BkZi5qcy8zLjExLjE3NC9wZGYud29ya2VyLm1pbi5qcyIsCiAgImh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9ucG0vcGRmLWxpYkAxLjE3LjEvZGlzdC9wZGYtbGliLm1pbi5qcyIKXTsKCmZ1bmN0aW9uIGNhY2hlYWJsZShyZXMpIHsKICBpZiAoIXJlcyB8fCAocmVzLnN0YXR1cyAhPT0gMjAwICYmIHJlcy50eXBlICE9PSAib3BhcXVlIikpIHJldHVybiBmYWxzZTsKICB2YXIgdHlwZSA9ICIiOwogIHRyeSB7IHR5cGUgPSAocmVzLmhlYWRlcnMuZ2V0KCJjb250ZW50LXR5cGUiKSB8fCAiIikudG9Mb3dlckNhc2UoKTsgfQogIGNhdGNoIChlKSB7IC8qINix2K8gb3BhcXVlINmF2YYg2LrZitixINmH2YrYr9ix2LIg2YXZgtix2YjYodipICovIH0KICByZXR1cm4gdHlwZS5pbmRleE9mKCJhdWRpby8iKSAhPT0gMCAmJiB0eXBlLmluZGV4T2YoInZpZGVvLyIpICE9PSAwOwp9CgpmdW5jdGlvbiBob3N0SXMoaG9zdG5hbWUsIGRvbWFpbikgewogIHJldHVybiBob3N0bmFtZSA9PT0gZG9tYWluIHx8IGhvc3RuYW1lLmVuZHNXaXRoKCIuIiArIGRvbWFpbik7Cn0KCi8qINi32YTYqNin2Kog2YXYpyDZitmG2YHYudi0INin2YTZgFNXINmK2YTZhdiz2YfYpyDYo9i12YTZi9inOiDYp9mE2LXZiNiqINmI2KfZhNmB2YrYr9mK2Ygg2YhSYW5nZQogICDZiNiu2K/Zhdin2Kog2KfZhNmF2LLYp9mF2YbYqSDZiNin2YTZgEFQSSDYp9mE2K3ZitipLiDYqNmG2LHYrNi5INmF2YYg2LrZitixIHJlc3BvbmRXaXRoCiAgINmB2KfZhNmF2KrYtdmB2K0g2YrYqti52KfZhdmEINmF2LnYp9mH2Kcg2YXYqNin2LTYsdipINiy2Yog2YXYpyDZhdmB2YrYtCBTVy4gKi8KZnVuY3Rpb24gc2hvdWxkQnlwYXNzKHJlcSwgdXJsKSB7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm4gdHJ1ZTsKICBpZiAoIS9eaHR0cHM/OiQvLnRlc3QodXJsLnByb3RvY29sKSkgcmV0dXJuIHRydWU7CiAgaWYgKHJlcS5oZWFkZXJzLmdldCgicmFuZ2UiKSkgcmV0dXJuIHRydWU7CiAgaWYgKHJlcS5kZXN0aW5hdGlvbiA9PT0gImF1ZGlvIiB8fCByZXEuZGVzdGluYXRpb24gPT09ICJ2aWRlbyIpCiAgICByZXR1cm4gdHJ1ZTsKICBpZiAoL1wuKD86bXAzfG00YXx3YXZ8b2dnfG9nYXxvcHVzfGZsYWN8YWFjfG1wNHxtNHZ8d2VibXxtb3Z8bWt2KSQvaQogICAgICAudGVzdCh1cmwucGF0aG5hbWUpKQogICAgcmV0dXJuIHRydWU7CiAgdmFyIGhvc3QgPSB1cmwuaG9zdG5hbWUudG9Mb3dlckNhc2UoKTsKICBpZiAoaG9zdC5pbmRleE9mKCJhcGkuIikgPT09IDApIHJldHVybiB0cnVlOwogIHJldHVybiBob3N0SXMoaG9zdCwgIm1wM3F1cmFuLm5ldCIpIHx8CiAgICBob3N0SXMoaG9zdCwgImFyY2hpdmUub3JnIikgfHwKICAgIGhvc3RJcyhob3N0LCAiaXNsYW1pYy5uZXR3b3JrIikgfHwKICAgIGhvc3RJcyhob3N0LCAic3VwYWJhc2UuY28iKTsKfQoKLyog2KjYtdmF2Kkg2KfZhNmG2LPYrtipINmF2YYg2YfZitiv2LHYsiDYp9mE2LPZitix2YHYsdiMINi52LTYp9mGINmG2LnYsdmBINil2YYg2KfZhNmE2Yog2YjYtdmEINmB2Yog2KfZhNiu2YTZgdmK2KkKICAg2KPYrdiv2Ksg2YXZhiDYp9mE2YXYrdmB2YjYuCDZgdi52YTZi9inINmC2KjZhCDZhdinINmG2KjZhNmR2Log2KfZhNi12YHYrdipINio2KfZhNiq2K3Yr9mK2KsgKi8KZnVuY3Rpb24gZmluZ2VycHJpbnQocmVzKSB7CiAgaWYgKCFyZXMgfHwgIXJlcy5oZWFkZXJzKSByZXR1cm4gIiI7CiAgcmV0dXJuIChyZXMuaGVhZGVycy5nZXQoImV0YWciKSB8fCAiIikgKyAifCIgKwogICAgICAgICAocmVzLmhlYWRlcnMuZ2V0KCJsYXN0LW1vZGlmaWVkIikgfHwgIiIpICsgInwiICsKICAgICAgICAgKHJlcy5oZWFkZXJzLmdldCgiY29udGVudC1sZW5ndGgiKSB8fCAiIik7Cn0KCmZ1bmN0aW9uIG5vdGlmeUNsaWVudHMobWVzc2FnZSkgewogIHJldHVybiBzZWxmLmNsaWVudHMubWF0Y2hBbGwoeyB0eXBlOiAid2luZG93IiwgaW5jbHVkZVVuY29udHJvbGxlZDogdHJ1ZSB9KQogICAgLnRoZW4oZnVuY3Rpb24gKGNsaWVudHMpIHsKICAgICAgY2xpZW50cy5mb3JFYWNoKGZ1bmN0aW9uIChjbGllbnQpIHsgY2xpZW50LnBvc3RNZXNzYWdlKG1lc3NhZ2UpOyB9KTsKICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyog2YXZgdmK2LQg2LXZgdit2Kkg2YXZgdiq2YjYrdipINiq2KjZhNmR2LrZh9inICovIH0pOwp9CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgdmFyIGpvYnMgPSBTSEVMTC5tYXAoZnVuY3Rpb24gKHVybCkgewogICAgICAgIC8qIG5vLWNhY2hlOiDYp9mE2YbYs9iu2Kkg2KfZhNmF2K3ZgdmI2LjYqSDYqtio2YLZiSDYo9it2K/YqyDZhtiz2K7YqSDZhdmG2LTZiNix2KnYjCDZhdi0INmG2LPYrtipCiAgICAgICAgICAg2YLYr9mK2YXYqSDZhdmGINmD2KfYtCBIVFRQINio2KrYp9i5INin2YTZhdiq2LXZgditICovCiAgICAgICAgcmV0dXJuIGNhY2hlLmFkZChuZXcgUmVxdWVzdCh1cmwsIHsgY2FjaGU6ICJuby1jYWNoZSIgfSkpCiAgICAgICAgICAuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiDYudmG2LXYsSDZhtin2YLYtSDZhdinINmK2YjZgtmB2LQg2KfZhNio2KfZgtmKICovIH0pOwogICAgICB9KTsKICAgICAgRVhURVJOQUwuZm9yRWFjaChmdW5jdGlvbiAodXJsKSB7CiAgICAgICAgam9icy5wdXNoKAogICAgICAgICAgZmV0Y2godXJsLCB7IG1vZGU6ICJuby1jb3JzIiB9KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICAgICAgaWYgKGNhY2hlYWJsZShyZXMpKSByZXR1cm4gY2FjaGUucHV0KHVybCwgcmVzKTsKICAgICAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyog2YfYqtiq2K3Zgdi4INij2YjZhCDZhdix2Kkg2KrYqti32YTYqCDYqNin2YTZhtiqICovIH0pCiAgICAgICAgKTsKICAgICAgfSk7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChqb2JzKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGtleSkgewogICAgICAgIC8qINmD2KfYtCDYs9mI2LEg2KfZhNmC2LHYotmGINin2YTZhdit2YHZiNi42Kkg2KPZiNmB2YTYp9mK2YYg2YXZhNmDINin2YTYqti32KjZitmC2Iwg2YXYpyDZitiq2YXYs9it2LQKICAgICAgICAgICDZhdi5INiq2K3Yr9mK2Ksg2YbYs9iu2Kkg2YPYp9i0INin2YTYtdmB2K3YqSDZiNin2YTZhdmD2KrYqNin2KogKi8KICAgICAgICByZXR1cm4ga2V5ID09PSBDQUNIRSB8fCBrZXkgPT09IFFVUkFOX0NBQ0hFIHx8CiAgICAgICAgICBrZXkgPT09IEdVSURFX0NBQ0hFIHx8CiAgICAgICAgICBrZXkuaW5kZXhPZigicmFmZWVxaS1xdXJhbi0iKSA9PT0gMCB8fAogICAgICAgICAga2V5LmluZGV4T2YoInJhZmVlcWktZ3VpZGUtIikgPT09IDAKICAgICAgICAgID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCi8qINin2YTYtdmB2K3YqSDYqtmC2K/YsSDYqti32YTYqCDYqtmB2LnZitmEINin2YTZhtiz2K7YqSDYp9mE2KzYr9mK2K/YqSDZgdmI2LHZi9inINmE2Ygg2YTZgtiqINmI2KfYrdiv2Kkg2YXYs9iq2YbZitipICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibWVzc2FnZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGlmIChldmVudC5kYXRhICYmIGV2ZW50LmRhdGEudHlwZSA9PT0gIlNLSVBfV0FJVElORyIpIHNlbGYuc2tpcFdhaXRpbmcoKTsKfSk7CgovKiDYp9mE2KrZhtmC2ZHZhDog2KjYp9mE2YbYqiDYo9it2K/YqyDZhtiz2K7YqSAo2YjYqtiq2K3Zgdi4KdiMINmI2YXZhiDYutmK2LEg2YbYqiDYo9mIINmE2Ygg2KfZhNmG2Kog2LnZhNmR2YIKICAg2KPZg9iq2LEg2YXZhiDZpCDYq9mI2KfZhtmKINiq2YHYqtitINin2YTZhtiz2K7YqSDYp9mE2YXYrdmB2YjYuNipINi52YTZiSDYt9mI2YQuINmE2Ygg2KfZhNmG2Kog2YjYtdmEINio2LnYrwogICDZhdinINmB2KrYrdmG2Kcg2KfZhNmF2K3ZgdmI2LjYqSDZiNis2KfYqCDZhtiz2K7YqSDYo9it2K/Yq9iMINio2YbYrdmB2LjZh9inINmI2YbYqNmE2ZHYuiDYp9mE2LXZgdit2Kkg2LnYtNin2YYKICAg2KrYqtit2K/YqyDZhNmI2K3Yr9mH2Kcg2YXZhiDYutmK2LEg2YXYpyDYp9mE2YXYs9iq2K7Yr9mFINmK2YLZgdmEINmI2YrZgdiq2K0g2YjZhNinINmK2LnZitivINin2YTYqtir2KjZitiqLiAqLwpmdW5jdGlvbiBuYXZpZ2F0aW9uKHJlcSwgZXZlbnQpIHsKICByZXR1cm4gY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICB2YXIgc2VydmVkRnJvbUNhY2hlID0gZmFsc2U7CiAgICB2YXIgbmV0d29yayA9IGZldGNoKHJlcSwgeyBjYWNoZTogIm5vLWNhY2hlIiB9KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgaWYgKGNhY2hlYWJsZShyZXMpKSB7CiAgICAgICAgdmFyIGZyZXNoID0gZmluZ2VycHJpbnQocmVzKTsKICAgICAgICByZXR1cm4gY2FjaGUubWF0Y2goQkFTRSArICJpbmRleC5odG1sIikudGhlbihmdW5jdGlvbiAob2xkKSB7CiAgICAgICAgICB2YXIgY2hhbmdlZCA9ICFvbGQgfHwgZmluZ2VycHJpbnQob2xkKSAhPT0gZnJlc2g7CiAgICAgICAgICByZXR1cm4gUHJvbWlzZS5hbGwoWwogICAgICAgICAgICBjYWNoZS5wdXQoQkFTRSArICJpbmRleC5odG1sIiwgcmVzLmNsb25lKCkpLAogICAgICAgICAgICBjYWNoZS5wdXQoQkFTRSwgcmVzLmNsb25lKCkpCiAgICAgICAgICBdKS50aGVuKGZ1bmN0aW9uICgpIHsKICAgICAgICAgICAgaWYgKHNlcnZlZEZyb21DYWNoZSAmJiBjaGFuZ2VkKSB7CiAgICAgICAgICAgICAgcmV0dXJuIG5vdGlmeUNsaWVudHMoeyB0eXBlOiAicmFmZWVxaS11cGRhdGUtcmVhZHkiIH0pOwogICAgICAgICAgICB9CiAgICAgICAgICB9KTsKICAgICAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHJlczsgfSk7CiAgICAgIH0KICAgICAgcmV0dXJuIHJlczsKICAgIH0pOwogICAgLyog2KfZhNiq2K3Yr9mK2Ksg2YHZiiDYp9mE2K7ZhNmB2YrYqSDZitmD2YXZhCDYrdiq2Ykg2YTZiCDYp9mE2LXZgdit2Kkg2YHYqtit2Kog2YXZhiDYp9mE2YPYp9i0ICovCiAgICBpZiAoZXZlbnQgJiYgZXZlbnQud2FpdFVudGlsKSBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBudWxsOyB9KSk7CiAgICB2YXIgdGltZW91dCA9IG5ldyBQcm9taXNlKGZ1bmN0aW9uIChyZXNvbHZlKSB7CiAgICAgIHNldFRpbWVvdXQoZnVuY3Rpb24gKCkgeyByZXNvbHZlKG51bGwpOyB9LCA0MDAwKTsKICAgIH0pOwogICAgcmV0dXJuIFByb21pc2UucmFjZShbbmV0d29yay5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBudWxsOyB9KSwgdGltZW91dF0pCiAgICAgIC50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzKSByZXR1cm4gcmVzOwogICAgICAgIHNlcnZlZEZyb21DYWNoZSA9IHRydWU7CiAgICAgICAgcmV0dXJuIGNhY2hlLm1hdGNoKEJBU0UgKyAiaW5kZXguaHRtbCIpCiAgICAgICAgICAudGhlbihmdW5jdGlvbiAoaGl0KSB7IHJldHVybiBoaXQgfHwgY2FjaGUubWF0Y2goQkFTRSk7IH0pCiAgICAgICAgICAudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgICAgIHJldHVybiBoaXQgfHwgY2FjaGUubWF0Y2gocmVxLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KTsKICAgICAgICAgIH0pCiAgICAgICAgICAudGhlbihmdW5jdGlvbiAoaGl0KSB7IHJldHVybiBoaXQgfHwgbmV0d29yazsgfSk7CiAgICAgIH0pOwogIH0pOwp9CgovKiDZhdmE2YHYp9iqINin2YTZhdmI2YLYuSDZiNin2YTYrti32YjYtyDZiNin2YTZhdmD2KrYqNin2Kog2KfZhNiu2KfYsdis2YrYqTog2KfZhNmF2K3ZgdmI2Lgg2YrYqti52LHYtiDZgdmI2LHZi9inCiAgICjZgdin2YTYo9mI2YEg2YTYp9mK2YYg2LPYsdmK2Lkp2Iwg2YjYp9mE2KrYrdiv2YrYqyDZitiq2KzYp9ioINmI2YrYqtit2YHYuCDZgdmKINin2YTYrtmE2YHZitip2Iwg2YHYp9mE2YHYqtit2KkKICAg2KfZhNmE2Yog2KjYudiv2YfYpyDYqtio2YLZiSDYudmE2Ykg2KPYrdiv2Ksg2YbYs9iu2KkuINin2YTZhNmKINmF2LQg2YXYrdmB2YjYuCDYo9i12YTZi9inINmK2KrYrNin2Kgg2KjYp9mE2YbYqgogICDZiNmK2KrYrdmB2LjYjCDZg9iv2Ycg2YXZg9iq2KjYp9iqIFBERiDZiNmF2KfYs9itIFFSINio2YrYtNiq2LrZhNmI2Kcg2KPZiNmBINmE2KfZitmGINio2LnYryDYo9mI2YQg2KfYs9iq2K7Yr9in2YUuICovCmZ1bmN0aW9uIHN0YWxlV2hpbGVSZXZhbGlkYXRlKHJlcSwgZXZlbnQpIHsKICByZXR1cm4gY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICByZXR1cm4gY2FjaGUubWF0Y2gocmVxLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgdmFyIG5ldHdvcmsgPSBmZXRjaChyZXEsIHsgY2FjaGU6ICJuby1jYWNoZSIgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKGNhY2hlYWJsZShyZXMpKSByZXR1cm4gY2FjaGUucHV0KHJlcSwgcmVzLmNsb25lKCkpLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gcmVzOyB9KTsKICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBoaXQ7IH0pOwogICAgICBpZiAoZXZlbnQgJiYgZXZlbnQud2FpdFVudGlsKSBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBudWxsOyB9KSk7CiAgICAgIHJldHVybiBoaXQgfHwgbmV0d29yazsKICAgIH0pOwogIH0pOwp9CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgdmFyIHJlcSA9IGV2ZW50LnJlcXVlc3Q7CiAgdmFyIHVybDsKICB0cnkgeyB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOyB9IGNhdGNoIChlKSB7IHJldHVybjsgfQogIGlmIChzaG91bGRCeXBhc3MocmVxLCB1cmwpKSByZXR1cm47CiAgaWYgKHJlcS5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICBldmVudC5yZXNwb25kV2l0aChuYXZpZ2F0aW9uKHJlcSwgZXZlbnQpKTsKICB9IGVsc2UgewogICAgZXZlbnQucmVzcG9uZFdpdGgoc3RhbGVXaGlsZVJldmFsaWRhdGUocmVxLCBldmVudCkpOwogIH0KfSk7Cg== بنطاقه الطبيعي (المتصفح ما بيخليش
    SW يتحكم في صفحات بره مجلده، فتوسيع النطاق يدويًا بيفشل).
    لو البيئة ما سمحتش خالص، التطبيق بيكمل أون لاين زي ما كان. */
 var swRegistration=null;
@@ -38318,7 +39149,7 @@ function registerOffline(){
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"})
     .then(watchSwRegistration)
     .catch(function(){
-      return navigator.serviceWorker.register("data:application/javascript;base64,LyogTXkgY29tcGFuaW9u4pml77iPIOKAlCBTZXJ2aWNlIFdvcmtlciDZhNmE2KPZiNmBINmE2KfZitmGINmI2KfZhNiq2K3Yr9mK2Ksg2KfZhNiq2YTZgtin2KbZigogICDYp9mE2KrYt9io2YrZgiDZitiq2YHYqtitINmF2LHYqSDZiNin2K3Yr9ipINio2KfZhNmG2KogKNiq2LPYrNmK2YQg2KfZhNiv2K7ZiNmEINmI2KfZhNix2KjYtyDYqNin2YTYqNmI2Kop2IwKICAg2YjZgdmKINin2YTZgdiq2K3YqSDYr9mKINio2YrYqtit2YHYuCDZg9mE2Ycg2LnZhNmJINin2YTYrNmH2KfYsi4g2KjYudiv2YfYpyDYp9mE2KPZitmC2YjZhtipINin2YTZhdir2KjYqtipCiAgINiq2YHYqtit2Ycg2YjZiti02KrYutmEINij2YjZgSDZhNin2YrZhiDYqNin2YTZg9in2YXZhCDZhdmGINi62YrYsSDZhtiqINiu2KfZhNi1OiDYp9mE2LXZgdit2Kkg2YbZgdiz2YfYp9iMCiAgINin2YTYo9mK2YLZiNmG2KfYqtiMINil2LnZhNin2YYg2YTYp9mB2YrYsdin2Iwg2KfZhNiu2LfZiNi32Iwg2YjZhdmD2KrYqNin2KogUVIg2YjYqtmK2YTZitis2LHYp9mFINin2YTZhNmKCiAgINio2KrYqtit2YXZhCDYudmG2K8g2KfZhNit2KfYrNipLiDYqtiz2KzZitmEINin2YTYr9iu2YjZhCDZhtmB2LPZhyDZhdit2YHZiNi4INi52YTZiSDYp9mE2KzZh9in2LLYjCDZgdmF2LQKICAg2KjZiti32YTYqCDYr9iu2YjZhCDYqtin2YbZiiDYo9mI2YEg2YTYp9mK2YYg2YjZhNinINij2YjZhiDZhNin2YrZhi4KCiAgINin2YTYqtit2K/ZitirINmF2YYg2LrZitixINit2LDZgSDYp9mE2KPZitmC2YjZhtipINmI2YTYpyDYpdi52KfYr9ipINiq2KvYqNmK2Ko6CiAgIC0g2KfZhNiq2YbZgtmR2YQgbmV0d29yay1maXJzdCDZhdi5INiq2KzYp9mI2LIg2YPYp9i0IEhUVFAgKG5vLWNhY2hlKTog2YjYp9mG2Kog2YXYqti12YQKICAgICDYqNin2YTZhtiqINmD2YQg2YHYqtit2Kkg2KrYrNmK2Kgg2KPYrdiv2Ksg2YbYs9iu2Kkg2YXZhti02YjYsdipINmI2KrYrdmB2LjZh9inINmF2YPYp9mGINin2YTZgtiv2YrZhdipLgogICAtINmE2Ygg2KfZhNmG2Kog2LnZhNmR2YIg2KPZg9iq2LEg2YXZhiDZpCDYq9mI2KfZhtmKINiq2YHYqtitINin2YTZhtiz2K7YqSDYp9mE2YXYrdmB2YjYuNipINi52YTZiSDYt9mI2YTYjAogICAgINmI2YTZiCDZiNi12YTYqiDZhtiz2K7YqSDYo9it2K/YqyDZgdmKINin2YTYrtmE2YHZitipINio2YbYqNmE2ZHYuiDYp9mE2LXZgdit2Kkg2YHYqtiq2K3Yr9irINmE2YjYrdiv2YfYpy4KICAgLSDZhdmGINi62YrYsSDZhtiqINiq2YHYqtitINii2K7YsSDZhtiz2K7YqSDZhdit2YHZiNi42KnYjCDZgdin2YTYqti32KjZitmCINi02LrYp9mEINij2YjZgSDZhNin2YrZhi4KICAgLSDZhdmE2YEg2KfZhNmAU1cg2YbZgdiz2Ycg2KfZhNi12YHYrdipINio2KrYs9is2ZHZhNmHINio2YB1cGRhdGVWaWFDYWNoZToibm9uZSIg2YjYqNiq2LfZhNioCiAgICAg2YHYrdi1INiq2K3Yr9mK2KvZhyDYudmG2K8g2YPZhCDZgdiq2K3YqSDZiNix2KzZiNi5INin2YTZhtiq2Iwg2YjYp9mE2KzYr9mK2K8g2KjZiti02KrYutmEINmB2YjYsdmL2KcKICAgICAoc2tpcFdhaXRpbmcgKyBjbGllbnRzLmNsYWltKSDZhdmGINi62YrYsSDZhdinINmK2LPYqtmG2Ykg2YLZgdmEINin2YTYqti32KjZitmCLgoKICAg2YXZhNit2YjYuNipINmG2LTYsSDZhdmH2YXYqTog2KfZhNmF2YTZgSDYr9mHINmE2KfYstmFINmK2YPZiNmGINmB2Yog2KzYsNixINin2YTZhdmI2YLYuSDYrNmG2KggaW5kZXguaHRtbAogICAo2YrYudmG2Yog2LnZhNmJIEdpdEh1YiBQYWdlcyDZitiq2YbYs9iuIHN3LmpzINmB2Yog2KzYsNixINin2YTYsdmK2KjZiCnYjCDZhNij2YYg2KfZhNmF2KrYtdmB2K0KICAg2YXYpyDYqNmK2K7ZhNmK2LQgU2VydmljZSBXb3JrZXIg2YrYqtit2YPZhSDZgdmKINi12YHYrdin2Kog2KjYsdmHINmF2KzZhNiv2YcuINin2YTZhtiz2K7YqSDYp9mE2YTZigogICDZgdmKIGFzc2V0cy8g2K/ZiiDZh9mKINin2YTZhdi12K/YsSDYp9mE2YTZiiDYqNmK2KrZhtiz2K4g2YXZhtmHINi52YbYryDZg9mEINmG2LTYsSDigJQg2YTZiCDYp9iq2LrZitmR2LEKICAg2KfZhNmF2YTZgSDZh9mG2Kcg2YTYp9iy2YUg2KfZhNmG2LPYrtipINin2YTZhNmKINmB2Yog2KfZhNis2LDYsSDYqtiq2LrZitmR2LEg2YXYudin2YfYjCDZiNil2YTYpyDYp9mE2KPYrNmH2LLYqQogICDYp9mE2YXYq9io2KrYqSDZh9iq2YHYttmEINi52YTZiSDYp9mE2YBTVyDYp9mE2YLYr9mK2YUgKNin2YTYtdmB2K3YqSDZhtmB2LPZh9inINio2LHYttmHINmH2KrYqtit2K/YqyDZhNij2YYKICAg2KfZhNiq2YbZgtmR2YQgbmV0d29yay1maXJzdCkuCgogICDYudmG2K8g2YPZhCDZhti02LEg2YHZitmHINiq2LrZitmK2LEg2YHZiiDZgtin2KbZhdipINin2YTYrdmB2LjYjCDYutmK2ZHYsSDYsdmC2YUg2KfZhNmG2LPYrtipINiq2K3YqiDYudi02KfZhgogICDYp9mE2YPYp9i0INin2YTZgtiv2YrZhSDZitiq2YXYs9itLiAqLwoidXNlIHN0cmljdCI7Cgp2YXIgQ0FDSEUgPSAicmFmZWVxaS1vZmZsaW5lLXYzIjsKdmFyIFNDT1BFID0gc2VsZi5yZWdpc3RyYXRpb24uc2NvcGU7Ci8qINmE2Ygg2KfZhNmF2YTZgSDYp9iq2LPYrNmEINmF2YYgYXNzZXRzLyDZgdis2LDYsSDYp9mE2KrYt9io2YrZgiDZh9mIINin2YTZhNmKINmB2YjZgtmHICovCnZhciBCQVNFID0gL1wvYXNzZXRzXC8kLy50ZXN0KFNDT1BFKSA/IFNDT1BFLnJlcGxhY2UoL2Fzc2V0c1wvJC8sICIiKSA6IFNDT1BFOwoKdmFyIFNIRUxMID0gWwogIEJBU0UsCiAgQkFTRSArICJpbmRleC5odG1sIiwKICBCQVNFICsgImFzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCIsCiAgQkFTRSArICJhc3NldHMvaWNvbi0xODAucG5nIiwKICBCQVNFICsgImFzc2V0cy9pY29uLTE5Mi5wbmciLAogIEJBU0UgKyAiYXNzZXRzL2ljb24tNTEyLnBuZyIsCiAgQkFTRSArICJhc3NldHMvaWNvbi1tYXNrYWJsZS01MTIucG5nIiwKICBCQVNFICsgImFzc2V0cy9sYXZlcmEtYWQtYXIud2VicCIsCiAgQkFTRSArICJhc3NldHMvbGF2ZXJhLWFkLWVuLndlYnAiCl07CgovKiDYrdin2KzYp9iqINmF2YYg2KjYsdmHINin2YTZhdmI2YLYuSDYp9mE2KrYt9io2YrZgiDYqNmK2LPYqtiu2K/ZhdmH2Kc6INin2YTYrti32YjYt9iMINiz2YPYsdio2Kog2KrZitmE2YrYrNix2KfZhdiMCiAgINmI2YXZg9iq2KjYqSBRUi4g2KjYqtiq2K3Zgdi4INmF2YYg2KPZiNmEINmF2LHYqdiMINmB2KfZhNij2YjZgSDZhNin2YrZhiDZitio2YLZiSDYtNmD2YTZhyDZiNij2K/ZiNin2KrZhwogICDYstmKINin2YTYo9mI2YYg2YTYp9mK2YYg2KjYp9mE2LjYqNi3LiAqLwp2YXIgRVhURVJOQUwgPSBbCiAgImh0dHBzOi8vZm9udHMuZ29vZ2xlYXBpcy5jb20vY3NzMj9mYW1pbHk9SUJNK1BsZXgrU2FucytBcmFiaWM6d2dodEA0MDA7NTAwOzYwMDs3MDAmZmFtaWx5PVJ1YmlrOndnaHRANTAwOzcwMCZkaXNwbGF5PXN3YXAiLAogICJodHRwczovL3RlbGVncmFtLm9yZy9qcy90ZWxlZ3JhbS13ZWItYXBwLmpzIiwKICAiaHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvcXJjb2RlanMvMS4wLjAvcXJjb2RlLm1pbi5qcyIKXTsKCmZ1bmN0aW9uIGNhY2hlYWJsZShyZXMpIHsKICByZXR1cm4gcmVzICYmIChyZXMuc3RhdHVzID09PSAyMDAgfHwgcmVzLnR5cGUgPT09ICJvcGFxdWUiKTsKfQoKLyog2KjYtdmF2Kkg2KfZhNmG2LPYrtipINmF2YYg2YfZitiv2LHYsiDYp9mE2LPZitix2YHYsdiMINi52LTYp9mGINmG2LnYsdmBINil2YYg2KfZhNmE2Yog2YjYtdmEINmB2Yog2KfZhNiu2YTZgdmK2KkKICAg2KPYrdiv2Ksg2YXZhiDYp9mE2YXYrdmB2YjYuCDZgdi52YTZi9inINmC2KjZhCDZhdinINmG2KjZhNmR2Log2KfZhNi12YHYrdipINio2KfZhNiq2K3Yr9mK2KsgKi8KZnVuY3Rpb24gZmluZ2VycHJpbnQocmVzKSB7CiAgaWYgKCFyZXMgfHwgIXJlcy5oZWFkZXJzKSByZXR1cm4gIiI7CiAgcmV0dXJuIChyZXMuaGVhZGVycy5nZXQoImV0YWciKSB8fCAiIikgKyAifCIgKwogICAgICAgICAocmVzLmhlYWRlcnMuZ2V0KCJsYXN0LW1vZGlmaWVkIikgfHwgIiIpICsgInwiICsKICAgICAgICAgKHJlcy5oZWFkZXJzLmdldCgiY29udGVudC1sZW5ndGgiKSB8fCAiIik7Cn0KCmZ1bmN0aW9uIG5vdGlmeUNsaWVudHMobWVzc2FnZSkgewogIHJldHVybiBzZWxmLmNsaWVudHMubWF0Y2hBbGwoeyB0eXBlOiAid2luZG93IiwgaW5jbHVkZVVuY29udHJvbGxlZDogdHJ1ZSB9KQogICAgLnRoZW4oZnVuY3Rpb24gKGNsaWVudHMpIHsKICAgICAgY2xpZW50cy5mb3JFYWNoKGZ1bmN0aW9uIChjbGllbnQpIHsgY2xpZW50LnBvc3RNZXNzYWdlKG1lc3NhZ2UpOyB9KTsKICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyog2YXZgdmK2LQg2LXZgdit2Kkg2YXZgdiq2YjYrdipINiq2KjZhNmR2LrZh9inICovIH0pOwp9CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgdmFyIGpvYnMgPSBTSEVMTC5tYXAoZnVuY3Rpb24gKHVybCkgewogICAgICAgIC8qIG5vLWNhY2hlOiDYp9mE2YbYs9iu2Kkg2KfZhNmF2K3ZgdmI2LjYqSDYqtio2YLZiSDYo9it2K/YqyDZhtiz2K7YqSDZhdmG2LTZiNix2KnYjCDZhdi0INmG2LPYrtipCiAgICAgICAgICAg2YLYr9mK2YXYqSDZhdmGINmD2KfYtCBIVFRQINio2KrYp9i5INin2YTZhdiq2LXZgditICovCiAgICAgICAgcmV0dXJuIGNhY2hlLmFkZChuZXcgUmVxdWVzdCh1cmwsIHsgY2FjaGU6ICJuby1jYWNoZSIgfSkpCiAgICAgICAgICAuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiDYudmG2LXYsSDZhtin2YLYtSDZhdinINmK2YjZgtmB2LQg2KfZhNio2KfZgtmKICovIH0pOwogICAgICB9KTsKICAgICAgRVhURVJOQUwuZm9yRWFjaChmdW5jdGlvbiAodXJsKSB7CiAgICAgICAgam9icy5wdXNoKAogICAgICAgICAgZmV0Y2godXJsLCB7IG1vZGU6ICJuby1jb3JzIiB9KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICAgICAgaWYgKGNhY2hlYWJsZShyZXMpKSByZXR1cm4gY2FjaGUucHV0KHVybCwgcmVzKTsKICAgICAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyog2YfYqtiq2K3Zgdi4INij2YjZhCDZhdix2Kkg2KrYqti32YTYqCDYqNin2YTZhtiqICovIH0pCiAgICAgICAgKTsKICAgICAgfSk7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChqb2JzKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGtleSkgewogICAgICAgIHJldHVybiBrZXkgPT09IENBQ0hFID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCi8qINin2YTYtdmB2K3YqSDYqtmC2K/YsSDYqti32YTYqCDYqtmB2LnZitmEINin2YTZhtiz2K7YqSDYp9mE2KzYr9mK2K/YqSDZgdmI2LHZi9inINmE2Ygg2YTZgtiqINmI2KfYrdiv2Kkg2YXYs9iq2YbZitipICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibWVzc2FnZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGlmIChldmVudC5kYXRhICYmIGV2ZW50LmRhdGEudHlwZSA9PT0gIlNLSVBfV0FJVElORyIpIHNlbGYuc2tpcFdhaXRpbmcoKTsKfSk7CgovKiDYp9mE2KrZhtmC2ZHZhDog2KjYp9mE2YbYqiDYo9it2K/YqyDZhtiz2K7YqSAo2YjYqtiq2K3Zgdi4KdiMINmI2YXZhiDYutmK2LEg2YbYqiDYo9mIINmE2Ygg2KfZhNmG2Kog2LnZhNmR2YIKICAg2KPZg9iq2LEg2YXZhiDZpCDYq9mI2KfZhtmKINiq2YHYqtitINin2YTZhtiz2K7YqSDYp9mE2YXYrdmB2YjYuNipINi52YTZiSDYt9mI2YQuINmE2Ygg2KfZhNmG2Kog2YjYtdmEINio2LnYrwogICDZhdinINmB2KrYrdmG2Kcg2KfZhNmF2K3ZgdmI2LjYqSDZiNis2KfYqCDZhtiz2K7YqSDYo9it2K/Yq9iMINio2YbYrdmB2LjZh9inINmI2YbYqNmE2ZHYuiDYp9mE2LXZgdit2Kkg2LnYtNin2YYKICAg2KrYqtit2K/YqyDZhNmI2K3Yr9mH2Kcg2YXZhiDYutmK2LEg2YXYpyDYp9mE2YXYs9iq2K7Yr9mFINmK2YLZgdmEINmI2YrZgdiq2K0g2YjZhNinINmK2LnZitivINin2YTYqtir2KjZitiqLiAqLwpmdW5jdGlvbiBuYXZpZ2F0aW9uKHJlcSwgZXZlbnQpIHsKICByZXR1cm4gY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICB2YXIgc2VydmVkRnJvbUNhY2hlID0gZmFsc2U7CiAgICB2YXIgbmV0d29yayA9IGZldGNoKHJlcSwgeyBjYWNoZTogIm5vLWNhY2hlIiB9KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgaWYgKGNhY2hlYWJsZShyZXMpKSB7CiAgICAgICAgdmFyIGZyZXNoID0gZmluZ2VycHJpbnQocmVzKTsKICAgICAgICByZXR1cm4gY2FjaGUubWF0Y2goQkFTRSArICJpbmRleC5odG1sIikudGhlbihmdW5jdGlvbiAob2xkKSB7CiAgICAgICAgICB2YXIgY2hhbmdlZCA9ICFvbGQgfHwgZmluZ2VycHJpbnQob2xkKSAhPT0gZnJlc2g7CiAgICAgICAgICByZXR1cm4gUHJvbWlzZS5hbGwoWwogICAgICAgICAgICBjYWNoZS5wdXQoQkFTRSArICJpbmRleC5odG1sIiwgcmVzLmNsb25lKCkpLAogICAgICAgICAgICBjYWNoZS5wdXQoQkFTRSwgcmVzLmNsb25lKCkpCiAgICAgICAgICBdKS50aGVuKGZ1bmN0aW9uICgpIHsKICAgICAgICAgICAgaWYgKHNlcnZlZEZyb21DYWNoZSAmJiBjaGFuZ2VkKSB7CiAgICAgICAgICAgICAgcmV0dXJuIG5vdGlmeUNsaWVudHMoeyB0eXBlOiAicmFmZWVxaS11cGRhdGUtcmVhZHkiIH0pOwogICAgICAgICAgICB9CiAgICAgICAgICB9KTsKICAgICAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHJlczsgfSk7CiAgICAgIH0KICAgICAgcmV0dXJuIHJlczsKICAgIH0pOwogICAgLyog2KfZhNiq2K3Yr9mK2Ksg2YHZiiDYp9mE2K7ZhNmB2YrYqSDZitmD2YXZhCDYrdiq2Ykg2YTZiCDYp9mE2LXZgdit2Kkg2YHYqtit2Kog2YXZhiDYp9mE2YPYp9i0ICovCiAgICBpZiAoZXZlbnQgJiYgZXZlbnQud2FpdFVudGlsKSBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBudWxsOyB9KSk7CiAgICB2YXIgdGltZW91dCA9IG5ldyBQcm9taXNlKGZ1bmN0aW9uIChyZXNvbHZlKSB7CiAgICAgIHNldFRpbWVvdXQoZnVuY3Rpb24gKCkgeyByZXNvbHZlKG51bGwpOyB9LCA0MDAwKTsKICAgIH0pOwogICAgcmV0dXJuIFByb21pc2UucmFjZShbbmV0d29yay5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBudWxsOyB9KSwgdGltZW91dF0pCiAgICAgIC50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzKSByZXR1cm4gcmVzOwogICAgICAgIHNlcnZlZEZyb21DYWNoZSA9IHRydWU7CiAgICAgICAgcmV0dXJuIGNhY2hlLm1hdGNoKEJBU0UgKyAiaW5kZXguaHRtbCIpCiAgICAgICAgICAudGhlbihmdW5jdGlvbiAoaGl0KSB7IHJldHVybiBoaXQgfHwgY2FjaGUubWF0Y2goQkFTRSk7IH0pCiAgICAgICAgICAudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgICAgIHJldHVybiBoaXQgfHwgY2FjaGUubWF0Y2gocmVxLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KTsKICAgICAgICAgIH0pCiAgICAgICAgICAudGhlbihmdW5jdGlvbiAoaGl0KSB7IHJldHVybiBoaXQgfHwgbmV0d29yazsgfSk7CiAgICAgIH0pOwogIH0pOwp9CgovKiDZhdmE2YHYp9iqINin2YTZhdmI2YLYuSDZiNin2YTYrti32YjYtyDZiNin2YTZhdmD2KrYqNin2Kog2KfZhNiu2KfYsdis2YrYqTog2KfZhNmF2K3ZgdmI2Lgg2YrYqti52LHYtiDZgdmI2LHZi9inCiAgICjZgdin2YTYo9mI2YEg2YTYp9mK2YYg2LPYsdmK2Lkp2Iwg2YjYp9mE2KrYrdiv2YrYqyDZitiq2KzYp9ioINmI2YrYqtit2YHYuCDZgdmKINin2YTYrtmE2YHZitip2Iwg2YHYp9mE2YHYqtit2KkKICAg2KfZhNmE2Yog2KjYudiv2YfYpyDYqtio2YLZiSDYudmE2Ykg2KPYrdiv2Ksg2YbYs9iu2KkuINin2YTZhNmKINmF2LQg2YXYrdmB2YjYuCDYo9i12YTZi9inINmK2KrYrNin2Kgg2KjYp9mE2YbYqgogICDZiNmK2KrYrdmB2LjYjCDZg9iv2Ycg2YXZg9iq2KjYp9iqIFBERiDZiNmF2KfYs9itIFFSINio2YrYtNiq2LrZhNmI2Kcg2KPZiNmBINmE2KfZitmGINio2LnYryDYo9mI2YQg2KfYs9iq2K7Yr9in2YUuICovCmZ1bmN0aW9uIHN0YWxlV2hpbGVSZXZhbGlkYXRlKHJlcSwgZXZlbnQpIHsKICByZXR1cm4gY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICByZXR1cm4gY2FjaGUubWF0Y2gocmVxLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgdmFyIG5ldHdvcmsgPSBmZXRjaChyZXEsIHsgY2FjaGU6ICJuby1jYWNoZSIgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKGNhY2hlYWJsZShyZXMpKSByZXR1cm4gY2FjaGUucHV0KHJlcSwgcmVzLmNsb25lKCkpLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gcmVzOyB9KTsKICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBoaXQ7IH0pOwogICAgICBpZiAoZXZlbnQgJiYgZXZlbnQud2FpdFVudGlsKSBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBudWxsOyB9KSk7CiAgICAgIHJldHVybiBoaXQgfHwgbmV0d29yazsKICAgIH0pOwogIH0pOwp9CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgdmFyIHJlcSA9IGV2ZW50LnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgaWYgKCEvXmh0dHBzPzokLy50ZXN0KHVybC5wcm90b2NvbCkpIHJldHVybjsKICAvKiDYt9mE2KjYp9iqINis2LLYptmK2KkgKFJhbmdlKSDYqNiq2KfYudipINmF2YTZgdin2KogUERGINmF2Kcg2KjYqtiq2K3Zgdi42LQg2YHZiiDYp9mE2YPYp9i0ICovCiAgaWYgKHJlcS5oZWFkZXJzLmdldCgicmFuZ2UiKSkgcmV0dXJuOwogIC8qINin2YTYqtix2KzZhdipINiu2K/ZhdipINit2YrYqdiMINmF2Kcg2KrYqtit2YHYuNi0INmI2YTYpyDYqtiq2LnYsdi2INmC2K/ZitmF2KkgKi8KICBpZiAodXJsLmhvc3RuYW1lID09PSAiYXBpLm15bWVtb3J5LnRyYW5zbGF0ZWQubmV0IikgcmV0dXJuOwogIGlmIChyZXEubW9kZSA9PT0gIm5hdmlnYXRlIikgewogICAgZXZlbnQucmVzcG9uZFdpdGgobmF2aWdhdGlvbihyZXEsIGV2ZW50KSk7CiAgfSBlbHNlIHsKICAgIGV2ZW50LnJlc3BvbmRXaXRoKHN0YWxlV2hpbGVSZXZhbGlkYXRlKHJlcSwgZXZlbnQpKTsKICB9Cn0pOwo=",{updateViaCache:"none"})
+      return navigator.serviceWorker.register("data:application/javascript;base64,LyogTXkgY29tcGFuaW9u4pml77iPIOKAlCBTZXJ2aWNlIFdvcmtlciDZhNmE2KPZiNmBINmE2KfZitmGINmI2KfZhNiq2K3Yr9mK2Ksg2KfZhNiq2YTZgtin2KbZigogICDYp9mE2KrYt9io2YrZgiDZitiq2YHYqtitINmF2LHYqSDZiNin2K3Yr9ipINio2KfZhNmG2KogKNiq2LPYrNmK2YQg2KfZhNiv2K7ZiNmEINmI2KfZhNix2KjYtyDYqNin2YTYqNmI2Kop2IwKICAg2YjZgdmKINin2YTZgdiq2K3YqSDYr9mKINio2YrYqtit2YHYuCDZg9mE2Ycg2LnZhNmJINin2YTYrNmH2KfYsi4g2KjYudiv2YfYpyDYp9mE2KPZitmC2YjZhtipINin2YTZhdir2KjYqtipCiAgINiq2YHYqtit2Ycg2YjZiti02KrYutmEINij2YjZgSDZhNin2YrZhiDYqNin2YTZg9in2YXZhCDZhdmGINi62YrYsSDZhtiqINiu2KfZhNi1OiDYp9mE2LXZgdit2Kkg2YbZgdiz2YfYp9iMCiAgINin2YTYo9mK2YLZiNmG2KfYqtiMINil2LnZhNin2YYg2YTYp9mB2YrYsdin2Iwg2KfZhNiu2LfZiNi32Iwg2YjZhdmD2KrYqNin2KogUVIg2YjYqtmK2YTZitis2LHYp9mFINin2YTZhNmKCiAgINio2KrYqtit2YXZhCDYudmG2K8g2KfZhNit2KfYrNipLiDYqtiz2KzZitmEINin2YTYr9iu2YjZhCDZhtmB2LPZhyDZhdit2YHZiNi4INi52YTZiSDYp9mE2KzZh9in2LLYjCDZgdmF2LQKICAg2KjZiti32YTYqCDYr9iu2YjZhCDYqtin2YbZiiDYo9mI2YEg2YTYp9mK2YYg2YjZhNinINij2YjZhiDZhNin2YrZhi4KCiAgINin2YTYqtit2K/ZitirINmF2YYg2LrZitixINit2LDZgSDYp9mE2KPZitmC2YjZhtipINmI2YTYpyDYpdi52KfYr9ipINiq2KvYqNmK2Ko6CiAgIC0g2KfZhNiq2YbZgtmR2YQgbmV0d29yay1maXJzdCDZhdi5INiq2KzYp9mI2LIg2YPYp9i0IEhUVFAgKG5vLWNhY2hlKTog2YjYp9mG2Kog2YXYqti12YQKICAgICDYqNin2YTZhtiqINmD2YQg2YHYqtit2Kkg2KrYrNmK2Kgg2KPYrdiv2Ksg2YbYs9iu2Kkg2YXZhti02YjYsdipINmI2KrYrdmB2LjZh9inINmF2YPYp9mGINin2YTZgtiv2YrZhdipLgogICAtINmE2Ygg2KfZhNmG2Kog2LnZhNmR2YIg2KPZg9iq2LEg2YXZhiDZpCDYq9mI2KfZhtmKINiq2YHYqtitINin2YTZhtiz2K7YqSDYp9mE2YXYrdmB2YjYuNipINi52YTZiSDYt9mI2YTYjAogICAgINmI2YTZiCDZiNi12YTYqiDZhtiz2K7YqSDYo9it2K/YqyDZgdmKINin2YTYrtmE2YHZitipINio2YbYqNmE2ZHYuiDYp9mE2LXZgdit2Kkg2YHYqtiq2K3Yr9irINmE2YjYrdiv2YfYpy4KICAgLSDZhdmGINi62YrYsSDZhtiqINiq2YHYqtitINii2K7YsSDZhtiz2K7YqSDZhdit2YHZiNi42KnYjCDZgdin2YTYqti32KjZitmCINi02LrYp9mEINij2YjZgSDZhNin2YrZhi4KICAgLSDZhdmE2YEg2KfZhNmAU1cg2YbZgdiz2Ycg2KfZhNi12YHYrdipINio2KrYs9is2ZHZhNmHINio2YB1cGRhdGVWaWFDYWNoZToibm9uZSIg2YjYqNiq2LfZhNioCiAgICAg2YHYrdi1INiq2K3Yr9mK2KvZhyDYudmG2K8g2YPZhCDZgdiq2K3YqSDZiNix2KzZiNi5INin2YTZhtiq2Iwg2YjYp9mE2KzYr9mK2K8g2KjZiti02KrYutmEINmB2YjYsdmL2KcKICAgICAoc2tpcFdhaXRpbmcgKyBjbGllbnRzLmNsYWltKSDZhdmGINi62YrYsSDZhdinINmK2LPYqtmG2Ykg2YLZgdmEINin2YTYqti32KjZitmCLgoKICAg2YXZhNit2YjYuNipINmG2LTYsSDZhdmH2YXYqTog2KfZhNmF2YTZgSDYr9mHINmE2KfYstmFINmK2YPZiNmGINmB2Yog2KzYsNixINin2YTZhdmI2YLYuSDYrNmG2KggaW5kZXguaHRtbAogICAo2YrYudmG2Yog2LnZhNmJIEdpdEh1YiBQYWdlcyDZitiq2YbYs9iuIHN3LmpzINmB2Yog2KzYsNixINin2YTYsdmK2KjZiCnYjCDZhNij2YYg2KfZhNmF2KrYtdmB2K0KICAg2YXYpyDYqNmK2K7ZhNmK2LQgU2VydmljZSBXb3JrZXIg2YrYqtit2YPZhSDZgdmKINi12YHYrdin2Kog2KjYsdmHINmF2KzZhNiv2YcuINin2YTZhtiz2K7YqSDYp9mE2YTZigogICDZgdmKIGFzc2V0cy8g2K/ZiiDZh9mKINin2YTZhdi12K/YsSDYp9mE2YTZiiDYqNmK2KrZhtiz2K4g2YXZhtmHINi52YbYryDZg9mEINmG2LTYsSDigJQg2YTZiCDYp9iq2LrZitmR2LEKICAg2KfZhNmF2YTZgSDZh9mG2Kcg2YTYp9iy2YUg2KfZhNmG2LPYrtipINin2YTZhNmKINmB2Yog2KfZhNis2LDYsSDYqtiq2LrZitmR2LEg2YXYudin2YfYjCDZiNil2YTYpyDYp9mE2KPYrNmH2LLYqQogICDYp9mE2YXYq9io2KrYqSDZh9iq2YHYttmEINi52YTZiSDYp9mE2YBTVyDYp9mE2YLYr9mK2YUgKNin2YTYtdmB2K3YqSDZhtmB2LPZh9inINio2LHYttmHINmH2KrYqtit2K/YqyDZhNij2YYKICAg2KfZhNiq2YbZgtmR2YQgbmV0d29yay1maXJzdCkuCgogICDYudmG2K8g2YPZhCDZhti02LEg2YHZitmHINiq2LrZitmK2LEg2YHZiiDZgtin2KbZhdipINin2YTYrdmB2LjYjCDYutmK2ZHYsSDYsdmC2YUg2KfZhNmG2LPYrtipINiq2K3YqiDYudi02KfZhgogICDYp9mE2YPYp9i0INin2YTZgtiv2YrZhSDZitiq2YXYs9itLgoKICAg2YbYs9iu2KkgdjQ6INin2YTYtdmI2Kog2YjYp9mE2YHZitiv2YrZiCDZiNi32YTYqNin2KogUmFuZ2Ug2YjYp9mE2YXYstin2YXZhtipINmI2K7Yr9mF2KfYqiBhcGkuKgogICDYqNiq2LnYr9mKINmF2KjYp9i02LHYqSDZhdmGINi62YrYsSDZhdinINin2YTZgFNXINmK2LnYqtix2LbZh9inINij2LXZhNmL2KcuINin2LnYqtix2KfYtiDYt9mE2KjYp9iqCiAgIE1QMyDYp9mE2KzYstim2YrYqSDZiNmF2K3Yp9mI2YTYqSDYrdmB2Lgg2LHYr9mI2K8gMjA2INmD2KfZhiDYqNmK2LnYt9mR2YQg2KrYtNi62YrZhCDYp9mE2YLYsdii2YYKICAg2LnZhNmJIGlPUyBTYWZhcmnYjCDZiNmD2KfYtCDYt9mE2KjYp9iqINin2YTZhdiy2KfZhdmG2Kkg2YPYp9mGINmF2YXZg9mGINmK2KPYrtixINil2LbYp9mB2KfYqgogICDYp9mE2KjZiNiqINmITUNQLiDYs9mI2LEg2KfZhNmC2LHYotmGINin2YTZhdit2YHZiNi42Kkg2KPZiNmB2YTYp9mK2YYg2KjYqtiq2K7YstmGINmF2YYg2YPZiNivCiAgINin2YTYqti32KjZitmCINmG2YHYs9mHINmB2Yog2YPYp9i0INmF2YbZgdi12YTYjCDZiNin2YTZgFNXINmF2Kcg2KjZitmF2LPYrdmI2LQg2LnZhtivINin2YTYqtit2K/ZitirLiAqLwoidXNlIHN0cmljdCI7Cgp2YXIgQ0FDSEUgPSAicmFmZWVxaS1vZmZsaW5lLXY0IjsKdmFyIFFVUkFOX0NBQ0hFID0gInJhZmVlcWktcXVyYW4tYXVkaW8tdjEiOwp2YXIgR1VJREVfQ0FDSEUgPSAicmFmZWVxaS1ndWlkZS12aWRlby12MSI7CnZhciBTQ09QRSA9IHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlOwovKiDZhNmIINin2YTZhdmE2YEg2KfYqtiz2KzZhCDZhdmGIGFzc2V0cy8g2YHYrNiw2LEg2KfZhNiq2LfYqNmK2YIg2YfZiCDYp9mE2YTZiiDZgdmI2YLZhyAqLwp2YXIgQkFTRSA9IC9cL2Fzc2V0c1wvJC8udGVzdChTQ09QRSkgPyBTQ09QRS5yZXBsYWNlKC9hc3NldHNcLyQvLCAiIikgOiBTQ09QRTsKCnZhciBTSEVMTCA9IFsKICBCQVNFLAogIEJBU0UgKyAiaW5kZXguaHRtbCIsCiAgQkFTRSArICJhc3NldHMvbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogIEJBU0UgKyAiYXNzZXRzL2ljb24tMTgwLnBuZyIsCiAgQkFTRSArICJhc3NldHMvaWNvbi0xOTIucG5nIiwKICBCQVNFICsgImFzc2V0cy9pY29uLTUxMi5wbmciLAogIEJBU0UgKyAiYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyIsCiAgQkFTRSArICJhc3NldHMvbGF2ZXJhLWFkLWFyLndlYnAiLAogIEJBU0UgKyAiYXNzZXRzL2xhdmVyYS1hZC1lbi53ZWJwIiwKICBCQVNFICsgImFzc2V0cy9tY3AtdHV0b3JpYWwtcG9zdGVyLmpwZyIKXTsKCi8qINit2KfYrNin2Kog2YXZhiDYqNix2Ycg2KfZhNmF2YjZgti5INin2YTYqti32KjZitmCINio2YrYs9iq2K7Yr9mF2YfYpzog2KfZhNiu2LfZiNi32Iwg2LPZg9ix2KjYqiDYqtmK2YTZitis2LHYp9mF2IwKICAg2YjZhdmD2KrYqNin2KogUVIg2Yhqc1FSINmIUERGLiDYqNiq2KrYrdmB2Lgg2YXZhiDYo9mI2YQg2YXYsdip2Iwg2YHYp9mE2KPZiNmBINmE2KfZitmGINmK2KjZgtmJCiAgINi02YPZhNmHINmI2KPYr9mI2KfYqtmHINiy2Yog2KfZhNij2YjZhiDZhNin2YrZhiDYqNin2YTYuNio2LcuINmF2YTZgdin2Kog2KfZhNiu2LfZiNi3INmG2YHYs9mH2KcKICAg2YjYtdmB2K3Yp9iqINin2YTZhdi12K3ZgSDYp9mE2YTZiiDYp9iq2YHYqtit2Kog2KjYqtiq2K3Zgdi4INij2YjZhCDZhdinINiq2KrYt9mE2Kgg2KjYp9mE2YbYqi4gKi8KdmFyIEVYVEVSTkFMID0gWwogICJodHRwczovL2ZvbnRzLmdvb2dsZWFwaXMuY29tL2NzczI/ZmFtaWx5PUZyZWRva2E6d2dodEA1MDA7NjAwOzcwMCZmYW1pbHk9SUJNK1BsZXgrU2FucytBcmFiaWM6d2dodEA0MDA7NTAwOzYwMDs3MDAmZmFtaWx5PVJ1YmlrOndnaHRANTAwOzcwMCZkaXNwbGF5PXN3YXAiLAogICJodHRwczovL3RlbGVncmFtLm9yZy9qcy90ZWxlZ3JhbS13ZWItYXBwLmpzIiwKICAiaHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvcXJjb2RlanMvMS4wLjAvcXJjb2RlLm1pbi5qcyIsCiAgImh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9ucG0vanNxckAxLjQuMC9kaXN0L2pzUVIuanMiLAogICJodHRwczovL2NkbmpzLmNsb3VkZmxhcmUuY29tL2FqYXgvbGlicy9wZGYuanMvMy4xMS4xNzQvcGRmLm1pbi5qcyIsCiAgImh0dHBzOi8vY2RuanMuY2xvdWRmbGFyZS5jb20vYWpheC9saWJzL3BkZi5qcy8zLjExLjE3NC9wZGYud29ya2VyLm1pbi5qcyIsCiAgImh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9ucG0vcGRmLWxpYkAxLjE3LjEvZGlzdC9wZGYtbGliLm1pbi5qcyIKXTsKCmZ1bmN0aW9uIGNhY2hlYWJsZShyZXMpIHsKICBpZiAoIXJlcyB8fCAocmVzLnN0YXR1cyAhPT0gMjAwICYmIHJlcy50eXBlICE9PSAib3BhcXVlIikpIHJldHVybiBmYWxzZTsKICB2YXIgdHlwZSA9ICIiOwogIHRyeSB7IHR5cGUgPSAocmVzLmhlYWRlcnMuZ2V0KCJjb250ZW50LXR5cGUiKSB8fCAiIikudG9Mb3dlckNhc2UoKTsgfQogIGNhdGNoIChlKSB7IC8qINix2K8gb3BhcXVlINmF2YYg2LrZitixINmH2YrYr9ix2LIg2YXZgtix2YjYodipICovIH0KICByZXR1cm4gdHlwZS5pbmRleE9mKCJhdWRpby8iKSAhPT0gMCAmJiB0eXBlLmluZGV4T2YoInZpZGVvLyIpICE9PSAwOwp9CgpmdW5jdGlvbiBob3N0SXMoaG9zdG5hbWUsIGRvbWFpbikgewogIHJldHVybiBob3N0bmFtZSA9PT0gZG9tYWluIHx8IGhvc3RuYW1lLmVuZHNXaXRoKCIuIiArIGRvbWFpbik7Cn0KCi8qINi32YTYqNin2Kog2YXYpyDZitmG2YHYudi0INin2YTZgFNXINmK2YTZhdiz2YfYpyDYo9i12YTZi9inOiDYp9mE2LXZiNiqINmI2KfZhNmB2YrYr9mK2Ygg2YhSYW5nZQogICDZiNiu2K/Zhdin2Kog2KfZhNmF2LLYp9mF2YbYqSDZiNin2YTZgEFQSSDYp9mE2K3ZitipLiDYqNmG2LHYrNi5INmF2YYg2LrZitixIHJlc3BvbmRXaXRoCiAgINmB2KfZhNmF2KrYtdmB2K0g2YrYqti52KfZhdmEINmF2LnYp9mH2Kcg2YXYqNin2LTYsdipINiy2Yog2YXYpyDZhdmB2YrYtCBTVy4gKi8KZnVuY3Rpb24gc2hvdWxkQnlwYXNzKHJlcSwgdXJsKSB7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm4gdHJ1ZTsKICBpZiAoIS9eaHR0cHM/OiQvLnRlc3QodXJsLnByb3RvY29sKSkgcmV0dXJuIHRydWU7CiAgaWYgKHJlcS5oZWFkZXJzLmdldCgicmFuZ2UiKSkgcmV0dXJuIHRydWU7CiAgaWYgKHJlcS5kZXN0aW5hdGlvbiA9PT0gImF1ZGlvIiB8fCByZXEuZGVzdGluYXRpb24gPT09ICJ2aWRlbyIpCiAgICByZXR1cm4gdHJ1ZTsKICBpZiAoL1wuKD86bXAzfG00YXx3YXZ8b2dnfG9nYXxvcHVzfGZsYWN8YWFjfG1wNHxtNHZ8d2VibXxtb3Z8bWt2KSQvaQogICAgICAudGVzdCh1cmwucGF0aG5hbWUpKQogICAgcmV0dXJuIHRydWU7CiAgdmFyIGhvc3QgPSB1cmwuaG9zdG5hbWUudG9Mb3dlckNhc2UoKTsKICBpZiAoaG9zdC5pbmRleE9mKCJhcGkuIikgPT09IDApIHJldHVybiB0cnVlOwogIHJldHVybiBob3N0SXMoaG9zdCwgIm1wM3F1cmFuLm5ldCIpIHx8CiAgICBob3N0SXMoaG9zdCwgImFyY2hpdmUub3JnIikgfHwKICAgIGhvc3RJcyhob3N0LCAiaXNsYW1pYy5uZXR3b3JrIikgfHwKICAgIGhvc3RJcyhob3N0LCAic3VwYWJhc2UuY28iKTsKfQoKLyog2KjYtdmF2Kkg2KfZhNmG2LPYrtipINmF2YYg2YfZitiv2LHYsiDYp9mE2LPZitix2YHYsdiMINi52LTYp9mGINmG2LnYsdmBINil2YYg2KfZhNmE2Yog2YjYtdmEINmB2Yog2KfZhNiu2YTZgdmK2KkKICAg2KPYrdiv2Ksg2YXZhiDYp9mE2YXYrdmB2YjYuCDZgdi52YTZi9inINmC2KjZhCDZhdinINmG2KjZhNmR2Log2KfZhNi12YHYrdipINio2KfZhNiq2K3Yr9mK2KsgKi8KZnVuY3Rpb24gZmluZ2VycHJpbnQocmVzKSB7CiAgaWYgKCFyZXMgfHwgIXJlcy5oZWFkZXJzKSByZXR1cm4gIiI7CiAgcmV0dXJuIChyZXMuaGVhZGVycy5nZXQoImV0YWciKSB8fCAiIikgKyAifCIgKwogICAgICAgICAocmVzLmhlYWRlcnMuZ2V0KCJsYXN0LW1vZGlmaWVkIikgfHwgIiIpICsgInwiICsKICAgICAgICAgKHJlcy5oZWFkZXJzLmdldCgiY29udGVudC1sZW5ndGgiKSB8fCAiIik7Cn0KCmZ1bmN0aW9uIG5vdGlmeUNsaWVudHMobWVzc2FnZSkgewogIHJldHVybiBzZWxmLmNsaWVudHMubWF0Y2hBbGwoeyB0eXBlOiAid2luZG93IiwgaW5jbHVkZVVuY29udHJvbGxlZDogdHJ1ZSB9KQogICAgLnRoZW4oZnVuY3Rpb24gKGNsaWVudHMpIHsKICAgICAgY2xpZW50cy5mb3JFYWNoKGZ1bmN0aW9uIChjbGllbnQpIHsgY2xpZW50LnBvc3RNZXNzYWdlKG1lc3NhZ2UpOyB9KTsKICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyog2YXZgdmK2LQg2LXZgdit2Kkg2YXZgdiq2YjYrdipINiq2KjZhNmR2LrZh9inICovIH0pOwp9CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgdmFyIGpvYnMgPSBTSEVMTC5tYXAoZnVuY3Rpb24gKHVybCkgewogICAgICAgIC8qIG5vLWNhY2hlOiDYp9mE2YbYs9iu2Kkg2KfZhNmF2K3ZgdmI2LjYqSDYqtio2YLZiSDYo9it2K/YqyDZhtiz2K7YqSDZhdmG2LTZiNix2KnYjCDZhdi0INmG2LPYrtipCiAgICAgICAgICAg2YLYr9mK2YXYqSDZhdmGINmD2KfYtCBIVFRQINio2KrYp9i5INin2YTZhdiq2LXZgditICovCiAgICAgICAgcmV0dXJuIGNhY2hlLmFkZChuZXcgUmVxdWVzdCh1cmwsIHsgY2FjaGU6ICJuby1jYWNoZSIgfSkpCiAgICAgICAgICAuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiDYudmG2LXYsSDZhtin2YLYtSDZhdinINmK2YjZgtmB2LQg2KfZhNio2KfZgtmKICovIH0pOwogICAgICB9KTsKICAgICAgRVhURVJOQUwuZm9yRWFjaChmdW5jdGlvbiAodXJsKSB7CiAgICAgICAgam9icy5wdXNoKAogICAgICAgICAgZmV0Y2godXJsLCB7IG1vZGU6ICJuby1jb3JzIiB9KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICAgICAgaWYgKGNhY2hlYWJsZShyZXMpKSByZXR1cm4gY2FjaGUucHV0KHVybCwgcmVzKTsKICAgICAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyog2YfYqtiq2K3Zgdi4INij2YjZhCDZhdix2Kkg2KrYqti32YTYqCDYqNin2YTZhtiqICovIH0pCiAgICAgICAgKTsKICAgICAgfSk7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChqb2JzKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGtleSkgewogICAgICAgIC8qINmD2KfYtCDYs9mI2LEg2KfZhNmC2LHYotmGINin2YTZhdit2YHZiNi42Kkg2KPZiNmB2YTYp9mK2YYg2YXZhNmDINin2YTYqti32KjZitmC2Iwg2YXYpyDZitiq2YXYs9it2LQKICAgICAgICAgICDZhdi5INiq2K3Yr9mK2Ksg2YbYs9iu2Kkg2YPYp9i0INin2YTYtdmB2K3YqSDZiNin2YTZhdmD2KrYqNin2KogKi8KICAgICAgICByZXR1cm4ga2V5ID09PSBDQUNIRSB8fCBrZXkgPT09IFFVUkFOX0NBQ0hFIHx8CiAgICAgICAgICBrZXkgPT09IEdVSURFX0NBQ0hFIHx8CiAgICAgICAgICBrZXkuaW5kZXhPZigicmFmZWVxaS1xdXJhbi0iKSA9PT0gMCB8fAogICAgICAgICAga2V5LmluZGV4T2YoInJhZmVlcWktZ3VpZGUtIikgPT09IDAKICAgICAgICAgID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCi8qINin2YTYtdmB2K3YqSDYqtmC2K/YsSDYqti32YTYqCDYqtmB2LnZitmEINin2YTZhtiz2K7YqSDYp9mE2KzYr9mK2K/YqSDZgdmI2LHZi9inINmE2Ygg2YTZgtiqINmI2KfYrdiv2Kkg2YXYs9iq2YbZitipICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibWVzc2FnZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGlmIChldmVudC5kYXRhICYmIGV2ZW50LmRhdGEudHlwZSA9PT0gIlNLSVBfV0FJVElORyIpIHNlbGYuc2tpcFdhaXRpbmcoKTsKfSk7CgovKiDYp9mE2KrZhtmC2ZHZhDog2KjYp9mE2YbYqiDYo9it2K/YqyDZhtiz2K7YqSAo2YjYqtiq2K3Zgdi4KdiMINmI2YXZhiDYutmK2LEg2YbYqiDYo9mIINmE2Ygg2KfZhNmG2Kog2LnZhNmR2YIKICAg2KPZg9iq2LEg2YXZhiDZpCDYq9mI2KfZhtmKINiq2YHYqtitINin2YTZhtiz2K7YqSDYp9mE2YXYrdmB2YjYuNipINi52YTZiSDYt9mI2YQuINmE2Ygg2KfZhNmG2Kog2YjYtdmEINio2LnYrwogICDZhdinINmB2KrYrdmG2Kcg2KfZhNmF2K3ZgdmI2LjYqSDZiNis2KfYqCDZhtiz2K7YqSDYo9it2K/Yq9iMINio2YbYrdmB2LjZh9inINmI2YbYqNmE2ZHYuiDYp9mE2LXZgdit2Kkg2LnYtNin2YYKICAg2KrYqtit2K/YqyDZhNmI2K3Yr9mH2Kcg2YXZhiDYutmK2LEg2YXYpyDYp9mE2YXYs9iq2K7Yr9mFINmK2YLZgdmEINmI2YrZgdiq2K0g2YjZhNinINmK2LnZitivINin2YTYqtir2KjZitiqLiAqLwpmdW5jdGlvbiBuYXZpZ2F0aW9uKHJlcSwgZXZlbnQpIHsKICByZXR1cm4gY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICB2YXIgc2VydmVkRnJvbUNhY2hlID0gZmFsc2U7CiAgICB2YXIgbmV0d29yayA9IGZldGNoKHJlcSwgeyBjYWNoZTogIm5vLWNhY2hlIiB9KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgaWYgKGNhY2hlYWJsZShyZXMpKSB7CiAgICAgICAgdmFyIGZyZXNoID0gZmluZ2VycHJpbnQocmVzKTsKICAgICAgICByZXR1cm4gY2FjaGUubWF0Y2goQkFTRSArICJpbmRleC5odG1sIikudGhlbihmdW5jdGlvbiAob2xkKSB7CiAgICAgICAgICB2YXIgY2hhbmdlZCA9ICFvbGQgfHwgZmluZ2VycHJpbnQob2xkKSAhPT0gZnJlc2g7CiAgICAgICAgICByZXR1cm4gUHJvbWlzZS5hbGwoWwogICAgICAgICAgICBjYWNoZS5wdXQoQkFTRSArICJpbmRleC5odG1sIiwgcmVzLmNsb25lKCkpLAogICAgICAgICAgICBjYWNoZS5wdXQoQkFTRSwgcmVzLmNsb25lKCkpCiAgICAgICAgICBdKS50aGVuKGZ1bmN0aW9uICgpIHsKICAgICAgICAgICAgaWYgKHNlcnZlZEZyb21DYWNoZSAmJiBjaGFuZ2VkKSB7CiAgICAgICAgICAgICAgcmV0dXJuIG5vdGlmeUNsaWVudHMoeyB0eXBlOiAicmFmZWVxaS11cGRhdGUtcmVhZHkiIH0pOwogICAgICAgICAgICB9CiAgICAgICAgICB9KTsKICAgICAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHJlczsgfSk7CiAgICAgIH0KICAgICAgcmV0dXJuIHJlczsKICAgIH0pOwogICAgLyog2KfZhNiq2K3Yr9mK2Ksg2YHZiiDYp9mE2K7ZhNmB2YrYqSDZitmD2YXZhCDYrdiq2Ykg2YTZiCDYp9mE2LXZgdit2Kkg2YHYqtit2Kog2YXZhiDYp9mE2YPYp9i0ICovCiAgICBpZiAoZXZlbnQgJiYgZXZlbnQud2FpdFVudGlsKSBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBudWxsOyB9KSk7CiAgICB2YXIgdGltZW91dCA9IG5ldyBQcm9taXNlKGZ1bmN0aW9uIChyZXNvbHZlKSB7CiAgICAgIHNldFRpbWVvdXQoZnVuY3Rpb24gKCkgeyByZXNvbHZlKG51bGwpOyB9LCA0MDAwKTsKICAgIH0pOwogICAgcmV0dXJuIFByb21pc2UucmFjZShbbmV0d29yay5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBudWxsOyB9KSwgdGltZW91dF0pCiAgICAgIC50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzKSByZXR1cm4gcmVzOwogICAgICAgIHNlcnZlZEZyb21DYWNoZSA9IHRydWU7CiAgICAgICAgcmV0dXJuIGNhY2hlLm1hdGNoKEJBU0UgKyAiaW5kZXguaHRtbCIpCiAgICAgICAgICAudGhlbihmdW5jdGlvbiAoaGl0KSB7IHJldHVybiBoaXQgfHwgY2FjaGUubWF0Y2goQkFTRSk7IH0pCiAgICAgICAgICAudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgICAgIHJldHVybiBoaXQgfHwgY2FjaGUubWF0Y2gocmVxLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KTsKICAgICAgICAgIH0pCiAgICAgICAgICAudGhlbihmdW5jdGlvbiAoaGl0KSB7IHJldHVybiBoaXQgfHwgbmV0d29yazsgfSk7CiAgICAgIH0pOwogIH0pOwp9CgovKiDZhdmE2YHYp9iqINin2YTZhdmI2YLYuSDZiNin2YTYrti32YjYtyDZiNin2YTZhdmD2KrYqNin2Kog2KfZhNiu2KfYsdis2YrYqTog2KfZhNmF2K3ZgdmI2Lgg2YrYqti52LHYtiDZgdmI2LHZi9inCiAgICjZgdin2YTYo9mI2YEg2YTYp9mK2YYg2LPYsdmK2Lkp2Iwg2YjYp9mE2KrYrdiv2YrYqyDZitiq2KzYp9ioINmI2YrYqtit2YHYuCDZgdmKINin2YTYrtmE2YHZitip2Iwg2YHYp9mE2YHYqtit2KkKICAg2KfZhNmE2Yog2KjYudiv2YfYpyDYqtio2YLZiSDYudmE2Ykg2KPYrdiv2Ksg2YbYs9iu2KkuINin2YTZhNmKINmF2LQg2YXYrdmB2YjYuCDYo9i12YTZi9inINmK2KrYrNin2Kgg2KjYp9mE2YbYqgogICDZiNmK2KrYrdmB2LjYjCDZg9iv2Ycg2YXZg9iq2KjYp9iqIFBERiDZiNmF2KfYs9itIFFSINio2YrYtNiq2LrZhNmI2Kcg2KPZiNmBINmE2KfZitmGINio2LnYryDYo9mI2YQg2KfYs9iq2K7Yr9in2YUuICovCmZ1bmN0aW9uIHN0YWxlV2hpbGVSZXZhbGlkYXRlKHJlcSwgZXZlbnQpIHsKICByZXR1cm4gY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICByZXR1cm4gY2FjaGUubWF0Y2gocmVxLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgdmFyIG5ldHdvcmsgPSBmZXRjaChyZXEsIHsgY2FjaGU6ICJuby1jYWNoZSIgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKGNhY2hlYWJsZShyZXMpKSByZXR1cm4gY2FjaGUucHV0KHJlcSwgcmVzLmNsb25lKCkpLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gcmVzOyB9KTsKICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBoaXQ7IH0pOwogICAgICBpZiAoZXZlbnQgJiYgZXZlbnQud2FpdFVudGlsKSBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBudWxsOyB9KSk7CiAgICAgIHJldHVybiBoaXQgfHwgbmV0d29yazsKICAgIH0pOwogIH0pOwp9CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgdmFyIHJlcSA9IGV2ZW50LnJlcXVlc3Q7CiAgdmFyIHVybDsKICB0cnkgeyB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOyB9IGNhdGNoIChlKSB7IHJldHVybjsgfQogIGlmIChzaG91bGRCeXBhc3MocmVxLCB1cmwpKSByZXR1cm47CiAgaWYgKHJlcS5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICBldmVudC5yZXNwb25kV2l0aChuYXZpZ2F0aW9uKHJlcSwgZXZlbnQpKTsKICB9IGVsc2UgewogICAgZXZlbnQucmVzcG9uZFdpdGgoc3RhbGVXaGlsZVJldmFsaWRhdGUocmVxLCBldmVudCkpOwogIH0KfSk7Cg==",{updateViaCache:"none"})
         .then(watchSwRegistration);
     })
     .catch(function(){ /* الأوف لاين مش متاح في البيئة دي */ });
@@ -38352,6 +39183,210 @@ window.addEventListener("online",function(){
   checkForAppUpdate();
 });
 
+/* ================= فيديو الشرح أوفلاين =================
+   guide.mp4 ملف منفصل جنب index.html في جذر الموقع، مش مضمّن
+   في الصفحة. أول ما التطبيق يفتح بالنت والصفحة تستقر، الفيديو
+   بيتنزّل كامل في الخلفية ويتخزن في Cache Storage من كود
+   التطبيق نفسه (الـSW ما بيعترضش الفيديو ولا Range)، فزر
+   «فيديو الشرح» بعد كده يشغّله من الجهاز من غير نت. لو التنزيل
+   اتقطع، المحاولة بتتكرر الفتحة الجاية أونلاين أو عند رجوع النت. */
+var GUIDE_VIDEO_URL="guide.mp4";
+var GUIDE_VIDEO_CACHE="rafeeqi-guide-video-v1";
+var guideVideoCached=false, guideVideoDownloadPromise=null;
+var guideVideoObjectUrl="", guideVideoUsingCache=false;
+var guideVideoFallbackTried=false;
+function guideVideoCacheKey(){
+  try{ return new URL(GUIDE_VIDEO_URL,document.baseURI).href; }
+  catch(e){ return GUIDE_VIDEO_URL; }
+}
+function guideVideoSetStatus(text){
+  var el=$("guideVideoStatus");
+  if(el) el.textContent=text||"";
+}
+function guideVideoEnsureCached(){
+  if(!window.caches||window.isSecureContext===false)
+    return Promise.resolve(false);
+  if(guideVideoDownloadPromise) return guideVideoDownloadPromise;
+  var key=guideVideoCacheKey();
+  guideVideoDownloadPromise=caches.open(GUIDE_VIDEO_CACHE)
+    .then(function(cache){
+      return cache.match(key).then(function(hit){
+        if(hit){
+          guideVideoCached=true;
+          return true;
+        }
+        if(navigator.onLine===false) return false;
+        return fetch(GUIDE_VIDEO_URL,{
+          credentials:"same-origin",cache:"no-store"
+        }).then(function(res){
+          if(!res.ok||res.status!==200)
+            throw new Error("guide download");
+          var type=(res.headers.get("content-type")||"").toLowerCase();
+          if(type&&type.indexOf("video/")!==0&&
+             type.indexOf("application/octet-stream")!==0)
+            throw new Error("guide download");
+          return cache.put(key,res.clone()).catch(function(){
+            return res.blob().then(function(blob){
+              return cache.put(key,new Response(blob,{
+                status:200,
+                headers:{"Content-Type":type||"video/mp4",
+                  "Content-Length":String(blob.size)}
+              }));
+            });
+          });
+        }).then(function(){
+          guideVideoCached=true;
+          return true;
+        });
+      });
+    })
+    .catch(function(){
+      guideVideoCached=false;
+      return false;
+    })
+    .then(function(ok){
+      guideVideoDownloadPromise=null;
+      return ok;
+    });
+  return guideVideoDownloadPromise;
+}
+function guideVideoScheduleDownload(){
+  var run=function(){ guideVideoEnsureCached(); };
+  if(window.requestIdleCallback)
+    requestIdleCallback(run,{timeout:4000});
+  else
+    setTimeout(run,2500);
+}
+if(document.readyState==="complete")
+  setTimeout(guideVideoScheduleDownload,1200);
+else
+  window.addEventListener("load",function(){
+    setTimeout(guideVideoScheduleDownload,1200);
+  });
+window.addEventListener("online",function(){
+  setTimeout(guideVideoEnsureCached,800);
+});
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&navigator.onLine!==false&&!guideVideoCached)
+    setTimeout(guideVideoEnsureCached,800);
+});
+function guideVideoPlay(){
+  var video=$("guideVideo");
+  if(!video) return;
+  var p;
+  try{ p=video.play(); }catch(e){ p=Promise.reject(e); }
+  if(p&&p.catch) p.catch(function(){
+    guideVideoSetStatus("دوس زر التشغيل في المشغّل عشان يبدأ الفيديو.");
+  });
+}
+function guideVideoOpen(){
+  var dialog=$("guideVideoDialog"), video=$("guideVideo");
+  if(!dialog||!video) return;
+  dialog.hidden=false;
+  guideVideoFallbackTried=false;
+  guideVideoSetStatus("بنجهّز فيديو الشرح…");
+  $("guideVideoClose").focus();
+  var key=guideVideoCacheKey();
+  var playDirect=function(){
+    guideVideoUsingCache=false;
+    video.src=GUIDE_VIDEO_URL;
+    video.load();
+    guideVideoSetStatus("بيشتغل بالنت دلوقتي، وبيتحفظ على جهازك عشان يشتغل بعد كده من غير نت.");
+    guideVideoPlay();
+    guideVideoEnsureCached().then(function(ok){
+      if(ok&&!dialog.hidden)
+        guideVideoSetStatus("اتحفظ فيديو الشرح على جهازك ✓ هيشتغل بعد كده من غير نت.");
+    });
+  };
+  if(window.caches&&window.isSecureContext!==false){
+    caches.open(GUIDE_VIDEO_CACHE).then(function(cache){
+      return cache.match(key);
+    }).then(function(hit){
+      if(dialog.hidden) return;
+      if(hit){
+        return hit.blob().then(function(blob){
+          if(dialog.hidden) return;
+          if(guideVideoObjectUrl) URL.revokeObjectURL(guideVideoObjectUrl);
+          guideVideoObjectUrl=URL.createObjectURL(blob);
+          guideVideoUsingCache=true;
+          guideVideoCached=true;
+          video.src=guideVideoObjectUrl;
+          video.load();
+          guideVideoSetStatus("بيشتغل من جهازك، من غير نت ✓");
+          guideVideoPlay();
+        });
+      }
+      if(navigator.onLine===false){
+        guideVideoSetStatus("فيديو الشرح لسه مش محفوظ على جهازك، ومحتاج نت أول مرة عشان يتنزّل ويشتغل بعد كده من غير نت.");
+        toast("فيديو الشرح محتاج نت أول مرة عشان يتحفظ على جهازك");
+        return;
+      }
+      playDirect();
+    }).catch(function(){
+      if(dialog.hidden) return;
+      if(navigator.onLine===false){
+        guideVideoSetStatus("فيديو الشرح لسه مش محفوظ على جهازك، ومحتاج نت أول مرة عشان يتنزّل ويشتغل بعد كده من غير نت.");
+      }else{
+        playDirect();
+      }
+    });
+  }else if(navigator.onLine===false){
+    guideVideoSetStatus("فيديو الشرح لسه مش محفوظ على جهازك، ومحتاج نت أول مرة عشان يتنزّل ويشتغل بعد كده من غير نت.");
+  }else{
+    playDirect();
+  }
+}
+function guideVideoClose(){
+  var dialog=$("guideVideoDialog"), video=$("guideVideo");
+  if(video){
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  }
+  if(guideVideoObjectUrl) URL.revokeObjectURL(guideVideoObjectUrl);
+  guideVideoObjectUrl="";
+  guideVideoUsingCache=false;
+  if(dialog) dialog.hidden=true;
+  var btn=$("guideVideoBtn");
+  if(btn) btn.focus();
+}
+if($("guideVideoBtn"))
+  $("guideVideoBtn").addEventListener("click",guideVideoOpen);
+if($("guideVideoClose"))
+  $("guideVideoClose").addEventListener("click",guideVideoClose);
+if($("guideVideoDialog"))
+  $("guideVideoDialog").addEventListener("click",function(e){
+    if(e.target===$("guideVideoDialog")) guideVideoClose();
+  });
+document.addEventListener("keydown",function(e){
+  var dialog=$("guideVideoDialog");
+  if(e.key==="Escape"&&dialog&&!dialog.hidden) guideVideoClose();
+});
+if($("guideVideo"))
+  $("guideVideo").addEventListener("error",function(){
+    var video=$("guideVideo"), dialog=$("guideVideoDialog");
+    if(!video.src||!dialog||dialog.hidden) return;
+    if(guideVideoUsingCache&&!guideVideoFallbackTried&&
+       navigator.onLine!==false){
+      guideVideoFallbackTried=true;
+      guideVideoCached=false;
+      if(window.caches)
+        caches.open(GUIDE_VIDEO_CACHE).then(function(cache){
+          return cache.delete(guideVideoCacheKey());
+        }).catch(function(){});
+      guideVideoUsingCache=false;
+      video.src=GUIDE_VIDEO_URL;
+      video.load();
+      guideVideoSetStatus("النسخة المحفوظة ما اشتغلتش، فبنشغّله بالنت وبنحفظه من جديد.");
+      guideVideoPlay();
+      guideVideoEnsureCached();
+      return;
+    }
+    guideVideoSetStatus(navigator.onLine===false
+      ? "فيديو الشرح لسه مش محفوظ على جهازك، ومحتاج نت أول مرة عشان يتنزّل ويشتغل بعد كده من غير نت."
+      : "معرفناش نشغّل فيديو الشرح دلوقتي — المشكلة غالبًا من النت أو الملف لسه بيتنشر. جرّب تاني.");
+  });
+
 
 /* ================= القائمة الجانبية + ألوان التطبيق =================
    الشريط الطويل على الجنب فيه ٣ شرطات تفتح القائمة (الصفحات، الألوان،
@@ -38371,6 +39406,7 @@ function applyTheme(n,save){
   }catch(e){}
   if(save){
     try{ localStorage.setItem(THEME_KEY,n); }catch(e){}
+    if(typeof scheduleMcSync==="function") scheduleMcSync();
     toast(state.lang==="en"?"App color changed":"اتغيّر لون التطبيق");
   }
 }
@@ -38394,6 +39430,7 @@ function applyMode(mode,save){
   }catch(e){}
   if(save){
     try{ localStorage.setItem(MODE_KEY,mode); }catch(e){}
+    if(typeof scheduleMcSync==="function") scheduleMcSync();
     toast(state.lang==="en"
       ? (mode==="dark"?"Dark mode is on":"Light mode is on")
       : (mode==="dark"?"اتفعّل الوضع الليلي":"اتفعّل الوضع النهاري"));
@@ -38714,12 +39751,14 @@ document.addEventListener("keydown",function(e){
 });
 if($("accountName")) $("accountName").addEventListener("input",function(e){
   state.name=e.target.value;
+  scheduleSaveState();
   renderAccountAvatar();
   if(typeof renderShareCard==="function") renderShareCard();
   if(typeof renderWeekShare==="function") renderWeekShare();
 });
 if($("accountEmail")) $("accountEmail").addEventListener("input",function(e){
   state.email=e.target.value.trim();
+  scheduleSaveState();
   if($("backupEmail")) $("backupEmail").value=state.email;
 });
 if($("accountPhotoFile")) $("accountPhotoFile").addEventListener("change",function(){
