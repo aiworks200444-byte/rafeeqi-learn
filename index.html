@@ -6359,6 +6359,77 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     overflow-wrap:anywhere}
   .sync-status{display:block; color:var(--muted); font-weight:600;
     font-size:.88rem; line-height:1.55; margin-top:8px}
+  /* النسخ الاحتياطي في الحساب: آخر نسخة، مفتاح أسبوعي، وزر إرسال
+     كبير وردي زي الصورة المرجعية، واستعادة من ملف بتأكيد */
+  .account-backup-head{display:flex; align-items:center; gap:12px;
+    padding:12px 0 2px}
+  .account-backup-head .account-row-ic{width:46px; height:46px;
+    border-radius:15px}
+  .account-backup-head .account-row-ic svg{width:24px; height:24px}
+  .account-backup-title{display:block; font-weight:800;
+    font-size:1.12rem; line-height:1.4}
+  .account-backup-head .account-row-detail{display:block}
+  .account-backup-lock{margin-inline-start:auto; flex:none;
+    display:inline-flex; align-items:center; gap:5px;
+    background:var(--accent-soft); color:var(--accent-text,var(--accent));
+    border-radius:999px; padding:2px 12px; font-size:.82rem;
+    font-weight:800; line-height:1.7}
+  .account-backup-lock svg{width:14px; height:14px; fill:none;
+    stroke:currentColor; stroke-width:2.1; stroke-linecap:round;
+    stroke-linejoin:round}
+  .account-backup-last{display:flex; align-items:center; gap:12px;
+    background:var(--accent-soft); border:1px solid var(--line);
+    border-radius:16px; padding:11px 14px; margin:12px 0 10px}
+  .account-backup-last .abl-ic{flex:none; width:40px; height:40px;
+    border-radius:50%; background:var(--card);
+    color:var(--accent-text,var(--accent)); display:flex;
+    align-items:center; justify-content:center}
+  .account-backup-last .abl-ic svg{width:21px; height:21px; fill:none;
+    stroke:currentColor; stroke-width:1.9; stroke-linecap:round;
+    stroke-linejoin:round}
+  .account-backup-last .abl-main{flex:1; min-width:0}
+  .account-backup-last .abl-main strong{display:block; line-height:1.5;
+    overflow-wrap:anywhere}
+  .account-backup-last .abl-main small{display:block; color:var(--muted);
+    font-weight:600; line-height:1.55; overflow-wrap:anywhere}
+  .account-backup-last .abl-heart{flex:none; width:22px; height:22px;
+    fill:var(--accent); opacity:.55}
+  .backup-send{width:100%; min-height:54px; margin-top:12px; border:0;
+    border-radius:999px; padding:12px 18px; font-size:1.05rem;
+    font-weight:800; color:#fff; display:inline-flex; align-items:center;
+    justify-content:center; gap:9px;
+    background:linear-gradient(135deg,var(--hero-b),var(--accent));
+    box-shadow:var(--shadow)}
+  .backup-send svg{width:20px; height:20px; fill:none;
+    stroke:currentColor; stroke-width:2; stroke-linecap:round;
+    stroke-linejoin:round; flex:none}
+  .backup-send[disabled]{opacity:.55; cursor:default}
+  .backup-send:active{transform:scale(.985)}
+  .backup-restore{width:100%; min-height:50px; margin-top:9px;
+    display:inline-flex; align-items:center; justify-content:center;
+    gap:8px; font-weight:800}
+  .backup-restore svg{width:19px; height:19px; fill:none;
+    stroke:currentColor; stroke-width:1.9; stroke-linecap:round;
+    stroke-linejoin:round; flex:none}
+  .backup-status{margin:10px 2px 0; color:var(--muted); font-weight:600;
+    font-size:.9rem; line-height:1.6}
+  .backup-status:empty{display:none}
+  .backup-status strong{color:var(--ink)}
+  .backup-confirm{margin-top:12px; border:1px solid var(--warn);
+    background:var(--card); border-radius:16px; padding:13px 14px}
+  .backup-confirm[hidden],.backup-codewrap[hidden]{display:none}
+  .backup-confirm p{margin:0; line-height:1.65; font-weight:600}
+  .backup-confirm .bc-btns{display:flex; flex-wrap:wrap; gap:9px;
+    margin-top:11px}
+  .backup-confirm .bc-btns .btn{flex:1 1 140px; min-height:48px;
+    font-weight:800}
+  .backup-codewrap{margin-top:12px; display:flex; flex-direction:column;
+    gap:7px}
+  .backup-codewrap label{font-weight:800; line-height:1.5}
+  .backup-codewrap input{border:1px solid var(--line); border-radius:12px;
+    background:var(--card); padding:10px 12px; font-size:1rem;
+    letter-spacing:.05em}
+  .backup-codewrap .btn{min-height:48px; font-weight:800}
   .account-logout{width:100%; margin-top:16px; min-height:54px;
     border:1px solid color-mix(in srgb,var(--danger) 45%,transparent);
     background:color-mix(in srgb,var(--danger) 10%,var(--card));
@@ -6479,6 +6550,58 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
       <h2 id="accountTitle">الحساب</h2>
       <p class="account-photo-tip">دوس على الصورة لتغييرها</p>
       <p class="account-status" id="accountStatus"></p>
+    </div>
+
+    <!-- مجموعة النسخ الاحتياطي: آخر نسخة، نسخ أسبوعي يجهز عند
+         الفتح ويتعرض إرساله بضغطة، وإرسال فوري واستعادة من ملف -->
+    <div class="account-group account-backup">
+      <div class="account-backup-head">
+        <span class="account-row-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg></span>
+        <div class="account-row-main">
+          <span class="account-backup-title">النسخ الاحتياطي</span>
+          <span class="account-row-detail">حافظ على بياناتك بأمان في أي وقت</span>
+        </div>
+        <span class="account-backup-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>مقفل</span>
+      </div>
+      <div class="account-backup-last">
+        <span class="abl-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span class="abl-main">
+          <strong id="backupLastMain">آخر نسخة: لسه مفيش نسخة</strong>
+          <small id="backupLastDetail">ابعت أول نسخة دلوقتي واحفظها على جيميلك</small>
+        </span>
+        <svg class="abl-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/></svg>
+      </div>
+      <button class="explain-toggle explain-toggle-drawer" type="button"
+        role="switch" aria-checked="true" id="backupAutoToggle"
+        aria-label="نسخ تلقائي أسبوعيًا">
+        <span class="et-text"><strong>نسخ تلقائي أسبوعيًا</strong><small>هنجهز نسخة كل أسبوع أول ما تفتح التطبيق، ونعرض عليك إرسالها بضغطة واحدة.</small></span>
+        <span class="explain-switch" aria-hidden="true"></span>
+      </button>
+      <button class="backup-send" type="button" id="backupSendBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.5-6.7c.8-.3 1.5.2 1.1.7z"/></svg>
+        <span>ابعت نسخة دلوقتي</span>
+      </button>
+      <button class="btn backup-restore" type="button" id="backupRestoreBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></svg>
+        <span>استعادة من ملف</span>
+      </button>
+      <input type="file" id="backupRestoreFile"
+        accept="application/json,.json" hidden>
+      <div class="backup-codewrap" id="backupCodeWrap" hidden>
+        <label for="backupCodeInput">كود المزامنة اللي اتعملت بيه النسخة دي</label>
+        <input id="backupCodeInput" type="text" dir="ltr"
+          style="text-align:left" placeholder="MC-XXXX-XXXX-XXXX"
+          autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button class="btn primary" type="button" id="backupCodeBtn">فك النسخة بالكود ده</button>
+      </div>
+      <div class="backup-confirm" id="backupConfirm" hidden>
+        <p id="backupConfirmText"></p>
+        <div class="bc-btns">
+          <button class="btn primary" type="button" id="backupConfirmBtn">أيوه، استعيد النسخة</button>
+          <button class="btn" type="button" id="backupCancelBtn">إلغاء</button>
+        </div>
+      </div>
+      <p class="backup-status" id="backupStatus" role="status"></p>
     </div>
 
     <!-- مجموعة المعلومات الشخصية -->
@@ -30425,6 +30548,421 @@ $("importFile").addEventListener("change",function(e){
   e.target.value="";
 });
 
+
+/* ================= النسخ الاحتياطي المشفر (في الحساب) =================
+   ملف واحد فيه كل بيانات المستخدم: الجدول والسجل والأدوات
+   والعبادة والإعدادات والصورة، مشفر AES-256-GCM بمفتاح مشتق
+   PBKDF2 من كود المزامنة بتاع المستخدم نفسه (اللي شايفه في
+   الحساب وبعته للبوت)، فالملف لوحده ما يتقريش. الإرسال:
+   مشاركة بالملف نفسه لو الجهاز يدعمها (تختار Gmail وتبعته
+   لنفسك)، وبديلها تنزيل الملف + فتح إيميل جاهز ترفقه فيه.
+   مفيش إرسال صامت أبدًا: النسخ الأسبوعي بيجهز الملف عند
+   الفتح ويعرض إرساله بضغطة، وآخر نسخة بتتسجل بس بعد ما
+   المشاركة تتم أو الملف ينزل فعلًا. الاستعادة بتأكيد واضح
+   قبل ما أي بيانات حالية تتستبدل. */
+var BACKUP_PREFS_KEY="rafeeqi_backup_prefs_v1";
+var BACKUP_SKIP_KEYS={
+  "rafeeqi_state_v1":1,"rafeeqi_state_admin_v1":1,
+  "rafeeqi_access":1,"rafeeqi_bot_pending":1,
+  "rafeeqi_bot_cmd_pending_v1":1,"rafeeqi_bot_cmd_done_v1":1,
+  "rafeeqi_sync_pending_v1":1,"rafeeqi_sync_last_v1":1,
+  "rafeeqi_sync_inbox_done_v1":1,"rafeeqi_link_ctx_v1":1,
+  "rafeeqi_chat_ai_queue_v1":1,"rafeeqi_backup_prefs_v1":1
+};
+var backupPrepared=null; /* {file,at} ملف جاهز للإرسال بضغطة */
+var backupPendingRestore=null; /* payload مستني تأكيد الاستعادة */
+var backupPendingEncrypted=null; /* ملف مشفر مستني كود المزامنة */
+function backupPrefs(){
+  var p={auto:true,lastAt:"",enabledAt:"",lastPromptAt:""};
+  try{
+    var raw=JSON.parse(localStorage.getItem(BACKUP_PREFS_KEY)||"null");
+    if(raw&&typeof raw==="object"){
+      p.auto=raw.auto!==false;
+      p.lastAt=String(raw.lastAt||"");
+      p.enabledAt=String(raw.enabledAt||"");
+      p.lastPromptAt=String(raw.lastPromptAt||"");
+    }
+  }catch(e){}
+  return p;
+}
+function saveBackupPrefs(p){
+  try{ localStorage.setItem(BACKUP_PREFS_KEY,JSON.stringify(p)); }catch(e){}
+}
+function backupLastDate(p){
+  var d=p.lastAt?new Date(p.lastAt):null;
+  return (d&&!isNaN(d))?d:null;
+}
+function backupDue(p){
+  if(!p.auto) return false;
+  var last=backupLastDate(p);
+  if(!last) return true;
+  return Date.now()-last.getTime()>=7*24*60*60*1000;
+}
+function backupRelDay(d,en){
+  var start=new Date(); start.setHours(0,0,0,0);
+  var that=new Date(d); that.setHours(0,0,0,0);
+  var diff=Math.round((start-that)/86400000);
+  if(diff<=0) return en?"today":"النهاردة";
+  if(diff===1) return en?"yesterday":"امبارح";
+  if(diff<7) return en?diff+" days ago":"من "+diff+" أيام";
+  return "";
+}
+function renderAccountBackup(){
+  var t=$("backupAutoToggle"); if(!t) return;
+  var en=state.lang==="en", p=backupPrefs(), last=backupLastDate(p);
+  t.setAttribute("aria-checked",p.auto?"true":"false");
+  var main=$("backupLastMain"), detail=$("backupLastDetail");
+  if(last){
+    var rel=backupRelDay(last,en);
+    main.textContent=(en?"Last backup: ":"آخر نسخة: ")+
+      (rel||last.toLocaleDateString(en?"en-GB":"ar-EG",
+        {day:"numeric",month:"long",year:"numeric"}));
+    detail.textContent=last.toLocaleString(en?"en-GB":"ar-EG",
+      {weekday:"long",day:"numeric",month:"long",year:"numeric",
+       hour:"numeric",minute:"2-digit"});
+  }else{
+    main.textContent=en?"Last backup: none yet":"آخر نسخة: لسه مفيش نسخة";
+    detail.textContent=en
+      ?"Send your first backup now and keep it in your Gmail"
+      :"ابعت أول نسخة دلوقتي واحفظها على جيميلك";
+  }
+}
+function backupSetStatus(html){
+  var el=$("backupStatus"); if(el) el.innerHTML=html||"";
+}
+function backupPayload(){
+  saveStateNow();
+  var storage={};
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(!k||k.indexOf("rafeeqi_")!==0||BACKUP_SKIP_KEYS[k]) continue;
+      var v=localStorage.getItem(k);
+      if(v!=null) storage[k]=v;
+    }
+  }catch(e){}
+  var copy=JSON.parse(JSON.stringify(state));
+  delete copy._savedAt;
+  return {app:"my-companion",kind:"full-backup",version:1,
+    createdAt:new Date().toISOString(),state:copy,storage:storage};
+}
+function backupKeyFromCode(code,salt,iterations){
+  return crypto.subtle.importKey("raw",
+    new TextEncoder().encode(String(code||"").trim().toUpperCase()),
+    "PBKDF2",false,["deriveKey"]).then(function(base){
+    return crypto.subtle.deriveKey(
+      {name:"PBKDF2",salt:salt,iterations:iterations,hash:"SHA-256"},
+      base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  });
+}
+function makeEncryptedBackupFile(){
+  if(!mcCryptoReady())
+    return Promise.reject(new Error("no-crypto"));
+  var code=mcSyncCode();
+  if(!code) return Promise.reject(new Error("no-code"));
+  var payload=backupPayload();
+  var salt=crypto.getRandomValues(new Uint8Array(16));
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var iterations=210000;
+  return backupKeyFromCode(code,salt,iterations).then(function(key){
+    return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,
+      new TextEncoder().encode(JSON.stringify(payload)));
+  }).then(function(ct){
+    var envelope={app:"My companion♥️",kind:"encrypted-backup",v:1,
+      createdAt:payload.createdAt,
+      note:"Encrypted backup. Restore it from My companion: Account, Backup, Restore from file. Its key is your sync code.",
+      kdf:"PBKDF2-SHA-256",iterations:iterations,
+      salt:mcB64(salt),iv:mcB64(iv),ct:mcB64(ct)};
+    var name="my-companion-backup-"+iso(new Date())+".json";
+    return new File([JSON.stringify(envelope)],name,
+      {type:"application/json"});
+  });
+}
+function prepareBackupFile(){
+  return makeEncryptedBackupFile().then(function(file){
+    backupPrepared={file:file,at:Date.now()};
+    return file;
+  });
+}
+function backupRecordSent(){
+  var p=backupPrefs();
+  p.lastAt=new Date().toISOString();
+  if(!p.enabledAt) p.enabledAt=p.lastAt;
+  saveBackupPrefs(p);
+  backupPrepared=null;
+  renderAccountBackup();
+}
+function backupDownload(file){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(file);
+  a.download=file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+}
+function sendAccountBackup(){
+  var en=state.lang==="en", btn=$("backupSendBtn");
+  if(btn) btn.disabled=true;
+  var ready=(backupPrepared&&Date.now()-backupPrepared.at<10*60*1000)
+    ?Promise.resolve(backupPrepared.file):prepareBackupFile();
+  ready.then(function(file){
+    var shareData={files:[file],
+      title:en?"My companion♥️ encrypted backup"
+              :"نسخة My companion♥️ الاحتياطية المشفرة",
+      text:en
+        ?"My encrypted My companion♥️ backup. Keep it in your Gmail; restore it from Account → Backup → Restore from file. Its key is my sync code."
+        :"نسختي الاحتياطية المشفرة من My companion♥️. احفظها على جيميل، واستعادتها من الحساب ← النسخ الاحتياطي ← استعادة من ملف، ومفتاحها كود المزامنة بتاعي."};
+    if(navigator.share&&navigator.canShare&&
+       navigator.canShare({files:[file]})){
+      return navigator.share(shareData).then(function(){
+        backupRecordSent();
+        backupSetStatus(en
+          ?"<strong>Backup sent ✓</strong> Keep it in your Gmail — restore it any time from “Restore from file”."
+          :"<strong>اتبعتت النسخة ✓</strong> احفظها على جيميلك، وتقدر تستعيدها أي وقت من «استعادة من ملف».");
+        toast(en?"Encrypted backup sent ✓":"اتبعتت نسختك المشفرة ✓");
+      },function(err){
+        if(err&&err.name==="AbortError"){
+          backupSetStatus(en
+            ?"Sending was cancelled — no backup was sent."
+            :"اتلغى الإرسال، فالنسخة ما اتبعتش.");
+          return;
+        }
+        throw err;
+      });
+    }
+    /* بديل المشاركة: الملف ينزل، ويتفتح إيميل جاهز ترفقه فيه */
+    backupDownload(file);
+    var email=(state.email||"").trim();
+    var subject=encodeURIComponent(en
+      ?"My companion♥️ encrypted backup — "+iso(new Date())
+      :"نسخة My companion♥️ الاحتياطية المشفرة — "+iso(new Date()));
+    var body=encodeURIComponent(en
+      ?"Attach the backup file that just downloaded to this email and send it to yourself, so it stays in your Gmail.\nRestore: Account → Backup → Restore from file. Its key is your sync code."
+      :"ارفق ملف النسخة اللي نزل دلوقتي في الإيميل ده وابعتها لنفسك، عشان تفضل محفوظة على جيميلك.\nالاستعادة: الحساب ← النسخ الاحتياطي ← استعادة من ملف، ومفتاحها كود المزامنة بتاعك.");
+    window.location.href="mailto:"+encodeURIComponent(email)+
+      "?subject="+subject+"&body="+body;
+    backupRecordSent();
+    backupSetStatus(en
+      ?"<strong>The backup file downloaded ✓</strong> Attach it to the email that opened and send it to yourself on Gmail."
+      :"<strong>نزل ملف النسخة ✓</strong> ارفقه في الإيميل اللي اتفتح وابعتها لنفسك على جيميل.");
+    toast(en?"Backup file downloaded — attach it and send it to yourself"
+            :"نزل ملف النسخة — ارفقه وابعتها لنفسك");
+  }).catch(function(){
+    backupSetStatus(en
+      ?"The encrypted backup could not be prepared on this device. Try again, or use Tools → Save to Gmail."
+      :"ما قدرناش نجهز النسخة المشفرة على الجهاز ده. حاول تاني، أو استخدم «الأدوات» ← «حفظ على جيميل».");
+    toast(en?"Could not prepare the backup":"ما اتجهزتش النسخة، حاول تاني");
+  }).then(function(){ if(btn) btn.disabled=false; });
+}
+function decryptBackupEnvelope(envelope,code){
+  var iterations=+envelope.iterations||210000;
+  return backupKeyFromCode(code,mcUnb64(envelope.salt),iterations)
+    .then(function(key){
+      return crypto.subtle.decrypt(
+        {name:"AES-GCM",iv:mcUnb64(envelope.iv)},key,
+        mcUnb64(envelope.ct));
+    }).then(function(buf){
+      return JSON.parse(new TextDecoder().decode(buf));
+    });
+}
+function backupPayloadValid(payload){
+  return !!(payload&&payload.state&&
+    Array.isArray(payload.state.days)&&
+    payload.state.days.length===7);
+}
+function showRestoreConfirm(payload){
+  backupPendingRestore=payload;
+  var en=state.lang==="en";
+  var when=payload.createdAt?new Date(payload.createdAt):null;
+  var tasks=0;
+  (payload.state.days||[]).forEach(function(d){
+    tasks+=(d.tasks||[]).length; });
+  var done=(payload.state.completions||[]).length;
+  $("backupConfirmText").textContent=(en
+    ?"Restore the backup from "
+    :"تستعيد النسخة اللي اتعملت ")+
+    ((when&&!isNaN(when))
+      ?when.toLocaleString(en?"en-GB":"ar-EG",
+        {day:"numeric",month:"long",year:"numeric",
+         hour:"numeric",minute:"2-digit"})
+      :(en?"an earlier date":"قبل كده"))+
+    (en?("? It has "+tasks+" tasks and "+done+
+        " finished items. It will replace the data on this device now.")
+      :("؟ فيها "+tasks+" مهمة و"+done+
+        " إنجاز. هتستبدل بيانات الجهاز الحالي دلوقتي."));
+  $("backupConfirm").hidden=false;
+  $("backupConfirmBtn").focus();
+}
+function applyFullBackup(payload){
+  var storage=payload.storage||{};
+  Object.keys(storage).forEach(function(k){
+    if(k.indexOf("rafeeqi_")!==0||BACKUP_SKIP_KEYS[k]) return;
+    try{ localStorage.setItem(k,String(storage[k])); }catch(e){}
+  });
+  applyBackup(payload.state);
+  /* الحفظ الفوري المباشر: الاستعادة قرار صريح، فما تتوقفش
+     على حارس «بيانات أحدث» بتاع الحفظ العادي */
+  state._savedAt=Date.now();
+  try{
+    localStorage.setItem(statePersistKey(),JSON.stringify(state));
+    stateSavedAt=state._savedAt;
+    lastSavedContent=stateContent();
+  }catch(e){}
+  var p=backupPrefs();
+  if(payload.createdAt&&(!p.lastAt||payload.createdAt>p.lastAt))
+    p.lastAt=payload.createdAt;
+  saveBackupPrefs(p);
+  backupPendingRestore=null;
+  backupPendingEncrypted=null;
+  $("backupConfirm").hidden=true;
+  $("backupCodeWrap").hidden=true;
+  renderAccountBackup();
+}
+function handleRestoreText(txt){
+  var en=state.lang==="en", data;
+  try{ data=JSON.parse(txt); }
+  catch(e){
+    backupSetStatus(en?"That file is not a valid backup."
+                      :"الملف ده مش نسخة احتياطية صالحة.");
+    return;
+  }
+  if(data&&data.kind==="encrypted-backup"&&data.ct){
+    if(!mcCryptoReady()){
+      backupSetStatus(en
+        ?"This device cannot decrypt the backup here."
+        :"الجهاز ده مش قادر يفك تشفير النسخة هنا.");
+      return;
+    }
+    decryptBackupEnvelope(data,mcSyncCode()).then(function(payload){
+      if(!backupPayloadValid(payload)) throw new Error("bad");
+      $("backupCodeWrap").hidden=true;
+      showRestoreConfirm(payload);
+    }).catch(function(){
+      /* غالبًا النسخة اتعملت على جهاز تاني بكود مزامنة مختلف */
+      backupPendingEncrypted=data;
+      $("backupCodeWrap").hidden=false;
+      backupSetStatus(en
+        ?"This backup was made with a different sync code. Enter the code it was made with below."
+        :"النسخة دي اتعملت بكود مزامنة مختلف. اكتب الكود اللي اتعملت بيه تحت.");
+      $("backupCodeInput").focus();
+    });
+    return;
+  }
+  /* نسخة ملف قديمة غير مشفرة من «حفظ على جيميل» بتتستعاد برضه */
+  if(data&&Array.isArray(data.days)&&data.days.length===7){
+    showRestoreConfirm({createdAt:"",state:data,storage:{}});
+    return;
+  }
+  backupSetStatus(en?"That file is not a valid backup."
+                    :"الملف ده مش نسخة احتياطية صالحة.");
+}
+if($("backupAutoToggle"))
+  $("backupAutoToggle").addEventListener("click",function(){
+    var en=state.lang==="en", p=backupPrefs();
+    p.auto=!p.auto;
+    if(p.auto&&!p.enabledAt) p.enabledAt=new Date().toISOString();
+    saveBackupPrefs(p);
+    renderAccountBackup();
+    backupSetStatus(p.auto
+      ?(en?"Weekly backup is on — we will prepare it when you open the app and offer to send it in one tap. Nothing is sent silently."
+          :"النسخ الأسبوعي شغال — هنجهز النسخة أول ما تفتح التطبيق ونعرض عليك إرسالها بضغطة. مفيش حاجة بتتبعت لوحدها.")
+      :(en?"Weekly backup is off. You can still send a backup any time with the button above."
+          :"النسخ الأسبوعي مقفول. وتقدر تبعت نسخة أي وقت من الزرار اللي فوق."));
+  });
+if($("backupSendBtn"))
+  $("backupSendBtn").addEventListener("click",sendAccountBackup);
+if($("backupRestoreBtn"))
+  $("backupRestoreBtn").addEventListener("click",function(){
+    $("backupRestoreFile").click();
+  });
+if($("backupRestoreFile"))
+  $("backupRestoreFile").addEventListener("change",function(e){
+    var file=e.target.files&&e.target.files[0];
+    e.target.value="";
+    if(!file) return;
+    $("backupConfirm").hidden=true;
+    file.text().then(handleRestoreText).catch(function(){
+      backupSetStatus(state.lang==="en"
+        ?"That file could not be read."
+        :"ما قدرناش نقرا الملف ده.");
+    });
+  });
+if($("backupCodeBtn"))
+  $("backupCodeBtn").addEventListener("click",function(){
+    var en=state.lang==="en";
+    var code=$("backupCodeInput").value.trim().toUpperCase();
+    if(!backupPendingEncrypted) return;
+    if(!/^MC-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)){
+      backupSetStatus(en
+        ?"Write the sync code in full, like MC-XXXX-XXXX-XXXX."
+        :"اكتب كود المزامنة كامل، شكله MC-XXXX-XXXX-XXXX.");
+      $("backupCodeInput").focus();
+      return;
+    }
+    decryptBackupEnvelope(backupPendingEncrypted,code)
+      .then(function(payload){
+        if(!backupPayloadValid(payload)) throw new Error("bad");
+        $("backupCodeWrap").hidden=true;
+        $("backupCodeInput").value="";
+        backupSetStatus("");
+        showRestoreConfirm(payload);
+      }).catch(function(){
+        backupSetStatus(en
+          ?"That code did not open this backup — check it and try again."
+          :"الكود ده ما فتحش النسخة — راجعه وحاول تاني.");
+      });
+  });
+if($("backupCancelBtn"))
+  $("backupCancelBtn").addEventListener("click",function(){
+    backupPendingRestore=null;
+    $("backupConfirm").hidden=true;
+    backupSetStatus(state.lang==="en"
+      ?"Restore cancelled — your current data is untouched."
+      :"اتلغت الاستعادة، وبياناتك الحالية زي ما هي.");
+  });
+if($("backupConfirmBtn"))
+  $("backupConfirmBtn").addEventListener("click",function(){
+    if(!backupPendingRestore) return;
+    var en=state.lang==="en";
+    try{
+      applyFullBackup(backupPendingRestore);
+    }catch(e){
+      backupSetStatus(en?"That backup could not be restored."
+                        :"ما قدرناش نستعيد النسخة دي.");
+      return;
+    }
+    backupSetStatus(en
+      ?"<strong>Backup restored ✓</strong> The app will reload so everything comes back in place."
+      :"<strong>اتستعادت النسخة ✓</strong> التطبيق هيعيد التحميل عشان كل حاجة ترجع مكانها.");
+    toast(en?"Backup restored ✓":"اتستعادت نسختك ✓");
+    setTimeout(function(){ window.location.reload(); },1200);
+  });
+/* النسخ الأسبوعي: عند الفتح، لو معاده جه، الملف بيتجهز فعلًا
+   ويتعرض إرساله بضغطة واحدة من التنبيه — من غير إرسال صامت،
+   وبحد أقصى عرض واحد كل ٣ أيام عشان ما يبقاش إزعاج */
+function checkWeeklyBackup(){
+  if(!state.access) return; /* لسه على صفحة الدخول */
+  var p=backupPrefs();
+  if(!backupDue(p)) return;
+  if(p.lastPromptAt&&
+     Date.now()-new Date(p.lastPromptAt).getTime()<3*24*60*60*1000)
+    return;
+  prepareBackupFile().then(function(){
+    p.lastPromptAt=new Date().toISOString();
+    saveBackupPrefs(p);
+    var en=state.lang==="en", last=backupLastDate(p);
+    toast(last
+      ?(en?"A week passed since your last backup — the new one is ready."
+          :"عدى أسبوع على آخر نسخة احتياطية — النسخة الجديدة جاهزة.")
+      :(en?"Your encrypted backup is ready to send to your Gmail."
+          :"نسختك الاحتياطية المشفرة جاهزة تتبعت على جيميلك."),
+      9000,en?"Send it now":"ابعتها دلوقتي",function(){
+        if(typeof openAccountSheet==="function") openAccountSheet();
+        sendAccountBackup();
+      });
+  }).catch(function(){ /* التجهيز فشل: زر الحساب لسه موجود */ });
+}
+setTimeout(checkWeeklyBackup,3000);
+
 /* ================= Tool: feedback (مرجع التطوير) ================= */
 var fbRating=0;
 function feedbackText(){
@@ -36909,6 +37447,19 @@ var I18N=[
 ["اختار لي","Pick for me"],["عملة: ملك ولا كتابة؟","Coin: heads or tails?"],["ارمي النرد","Roll the dice"],
 ["اكتب اختيارين على الأقل، كل واحد في سطر","Write at least two choices, one per line"],
 ["ملك","Heads"],["كتابة","Tails"],
+["النسخ الاحتياطي","Backup"],
+["حافظ على بياناتك بأمان في أي وقت","Keep your data safe at any time"],
+["مقفل","Locked"],
+["آخر نسخة: لسه مفيش نسخة","Last backup: none yet"],
+["ابعت أول نسخة دلوقتي واحفظها على جيميلك","Send your first backup now and keep it in your Gmail"],
+["نسخ تلقائي أسبوعيًا","Weekly automatic backup"],
+["هنجهز نسخة كل أسبوع أول ما تفتح التطبيق، ونعرض عليك إرسالها بضغطة واحدة.","We prepare a backup every week when you open the app and offer to send it in one tap."],
+["ابعت نسخة دلوقتي","Send a backup now"],
+["استعادة من ملف","Restore from file"],
+["كود المزامنة اللي اتعملت بيه النسخة دي","The sync code this backup was made with"],
+["فك النسخة بالكود ده","Unlock the backup with this code"],
+["أيوه، استعيد النسخة","Yes, restore the backup"],
+["إلغاء","Cancel"],
 ["حفظ على جيميل","Save to Gmail"],
 ["ابعت نسخة جدولك على","Send a copy of your schedule to your"],["إيميلك","your email"],
 ["وارجع بيها من أي جهاز.","and restore it from any device."],
@@ -39659,6 +40210,7 @@ function renderAccountSheet(){
   });
   applyExplain(explainOn(),false);
   renderAccountNotify();
+  if(typeof renderAccountBackup==="function") renderAccountBackup();
   if(typeof renderMcSync==="function") renderMcSync();
   if(typeof refreshInstallBtns==="function") refreshInstallBtns();
 }
