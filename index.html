@@ -3264,21 +3264,31 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   
   .chat-log.searching .msg:not(.cs-has){opacity:.42}
   .msg.cs-current-msg{box-shadow:0 0 0 2.5px var(--warn)}
-  .chat-form{display:flex; gap:8px; align-items:stretch}
-  .chat-mic{flex:none; width:52px; min-height:52px; border-radius:14px;
+  .chat-form{display:flex; gap:8px; align-items:center}
+  .chat-mic{flex:none; width:52px; height:52px; min-height:52px; border-radius:50%;
     border:1px solid var(--line); background:var(--accent-soft); color:var(--accent-text,var(--accent));
-    display:inline-flex; align-items:center; justify-content:center}
+    display:inline-flex; align-items:center; justify-content:center; padding:0}
   .chat-mic svg{width:24px; height:24px; fill:none; stroke:currentColor;
     stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
   .chat-mic:hover{border-color:var(--accent)}
   .chat-mic[disabled]{opacity:.45; cursor:default}
+  /* زرار الإرسال: دايرة بلون التطبيق جواها مثلث إرسال (طيارة ورق)،
+     وبيتقلب اتجاهه مع اتجاه الصفحة عشان يفضل باصص لقدام */
+  .chat-send{flex:none; width:52px; height:52px; min-height:52px; border-radius:50%;
+    border:1px solid var(--accent); background:var(--accent); color:var(--accent-ink);
+    display:inline-flex; align-items:center; justify-content:center; padding:0}
+  .chat-send svg{width:24px; height:24px; fill:currentColor}
+  html[dir="rtl"] .chat-send svg{transform:scaleX(-1)}
+  .chat-send:hover{filter:brightness(1.06)}
+  .chat-send:focus-visible{outline:3px solid var(--accent-text,var(--accent));
+    outline-offset:2px}
   /* ---------- إرسال ملفات وصور في الشات: تتحفظ مرفقات على مهمة ----------
      مشبك جنب الميكروفون يختار صور/ملفات، معاينة فوق خانة الكتابة
      قبل الإرسال، وبعد الإرسال رفيقي الذكي يسألك تحفظهم على أنهي
      مهمة (أو يعمل مهمة جديدة بيهم) */
-  .chat-attach{flex:none; width:52px; min-height:52px; border-radius:14px;
+  .chat-attach{flex:none; width:52px; height:52px; min-height:52px; border-radius:50%;
     border:1px solid var(--line); background:var(--card); color:var(--accent-text,var(--accent));
-    display:inline-flex; align-items:center; justify-content:center; position:relative}
+    display:inline-flex; align-items:center; justify-content:center; position:relative; padding:0}
   .chat-attach svg{width:24px; height:24px; fill:none; stroke:currentColor;
     stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
   .chat-attach:hover{border-color:var(--accent); background:var(--accent-soft)}
@@ -3289,8 +3299,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     align-items:center; justify-content:center; padding:0 5px}
   .chat-attach.has-att .att-count{display:inline-flex}
   @media (max-width:520px){
-    .chat-mic,.chat-attach{width:46px; min-height:52px}
-    .chat-form .btn.primary{padding:8px 14px}
+    .chat-mic,.chat-attach,.chat-send{width:46px; height:46px; min-height:46px}
   }
   .chat-att-tray{border:1.5px dashed var(--accent); background:var(--accent-soft);
     border-radius:16px; padding:11px 12px; margin-bottom:10px}
@@ -3460,8 +3469,10 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     line-height:1.65; word-break:break-word}
   .att-transcript span{display:block; color:var(--accent-text,var(--accent)); font-weight:800;
     font-size:.84rem}
-  .chat-form textarea{flex:1; min-width:0; border:1px solid var(--line); border-radius:12px;
-    background:var(--card); padding:10px 12px; font-size:1rem; resize:vertical; min-height:48px}
+  /* خانة الكتابة بيضاوية (كبسولة) والحشو الجانبي واسع عشان الكلام
+     ما يلزقش في الانحناءة */
+  .chat-form textarea{flex:1; min-width:0; border:1px solid var(--line); border-radius:999px;
+    background:var(--card); padding:12px 22px; font-size:1rem; resize:vertical; min-height:52px}
   /* ---------- أوامر سريعة بأزرار في المحادثة ----------
      شريط ثابت فوق خانة الكتابة: أزرار مجمعة (يومك / ضيف وعدّل /
      متابعة وفتح) بتنفذ بدوسة واحدة، وعناوينها الفرعية حية من
@@ -8189,11 +8200,11 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
       <div class="voice-rec" id="chatVoiceRec" hidden></div>
       <div class="chat-att-tray" id="chatAttTray" hidden></div>
       <form class="chat-form" id="chatForm">
-        <textarea id="chatInput" rows="2" placeholder="قولّي عايز إيه…"></textarea>
+        <textarea id="chatInput" rows="2" enterkeyhint="send" placeholder="قولّي عايز إيه…"></textarea>
         <button class="chat-attach" id="chatAttachBtn" type="button" aria-label="ابعت صورة أو ملف يتحفظ مرفق على مهمة" title="ابعت صورة أو ملف يتحفظ مرفق على مهمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg><span class="att-count" id="chatAttachCount" aria-hidden="true"></span></button>
         <input type="file" id="chatAttachInput" multiple hidden>
         <button class="chat-mic" id="chatMicBtn" type="button" aria-label="سجّل رسالة صوتية" title="سجّل رسالة صوتية"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg></button>
-        <button class="btn primary" type="submit">ابعت</button>
+        <button class="chat-send" type="submit" aria-label="ابعت الرسالة" title="ابعت الرسالة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
       </form>
     </div>
   </section>
@@ -27324,6 +27335,15 @@ function chatIsGreeting(norm){
   return /^(يا )?(السلام عليكم( ورحمه الله( وبركاته)?)?|سلام عليكم|عليكم السلام|سلامات|سلام+|مرحبا+( بيك| بكم| بك)?|مرحب|اهلا+( وسهلا+)?( بيك| بكم| بك)?|اهلين|هلا+( والله)?|الو+|هاي+|ازيك|عامل ايه|اخبارك( ايه)?|ازي الحال|hi+|hello+|hey+|salam|marhaba|ahlan)(\s+(يا )?(رفيقي|بيبو|صاحبي))?(\s+(ازيك|عامل ايه|اخبارك ايه))?(\s+(مرحبا+|سلام+|اهلا+|هلا+|الو+))*$/
     .test(s);
 }
+/* سؤال عن اسم المستخدم نفسه (لوحده أو مع تحية زي «اهلا عارف
+   اسمي ايه؟»): الرد محلي من اسم الحساب، ما يقعش في «ما فهمتش دي»
+   ولا يستنى الذكاء */
+function chatIsNameAsk(norm){
+  return /(^|\s)(اسمي\s+(ايه|شنو|اي)|ايه\s+اسمي|ما\s+اسمي|عارف\s+اسمي|تعرف\s+اسمي|فاكر\s+اسمي|قولي\s+اسمي|قول\s+اسمي|انا\s+مين|مين\s+انا)(\s|$|[؟?.,،!])/
+    .test(norm)
+    ||/\b(what'?s my name|what is my name|do you know my name|who am i)\b/
+    .test(norm);
+}
 /* الردود المحلية: بترجع true لو نفذت/ردت، وfalse لو allowDefer
    والحالة كلام حر أو سؤال توضيحي/رد عام فتتسيب للذكاء الأول */
 function handleChatLocal(text,allowDefer){
@@ -27355,6 +27375,7 @@ function handleChatLocal(text,allowDefer){
     ||(/مهام/.test(norm)&&/(ايه|\?|؟)/.test(norm)&&!chatIsAddTask(norm)));
   var isAdd=chatIsAddTask(norm);
   var isGreeting=chatIsGreeting(norm);
+  var isNameAsk=chatIsNameAsk(norm);
   var isDayRecap=!isAdd&&!isChangeSkill&&chatIsDayRecapAsk(norm);
   var focusCmd=isAdd?null:chatFocusParse(text,norm);
   var isProgress=!isAdd&&!isChangeSkill&&!focusCmd&&chatIsProgressQ(norm);
@@ -27371,7 +27392,7 @@ function handleChatLocal(text,allowDefer){
       ||isProgress||focusCmd||isDayRecap
       ||/^(فكرني|نبهني|صحيني|شيل|امسح|احذف|خلصت|عملت|انجزت|أنجزت)/.test(norm)
       ||/^(ملخص|اعمل ملخص|عايز ملخص|عاوز ملخص|هات ملخص|اديني ملخص)/.test(norm)
-      ||chatIsCheerAsk(norm)||isGreeting
+      ||chatIsCheerAsk(norm)||isGreeting||isNameAsk
       ||/^(مساء الخير|مساء النور|good evening)/.test(norm);
     if(!newIntent){
       chatPending=null;
@@ -27404,6 +27425,17 @@ function handleChatLocal(text,allowDefer){
     chatPending=null;
   }
 
+  /* سؤال الاسم (مع تحية أو لوحده): الاسم من بيانات الحساب */
+  if(isNameAsk&&!isAdd){
+    var myName=String(state.name||"").trim();
+    if(myName)
+      chatMsg("bebo","أهلاً بيك! أيوه عارف، اسمك "+myName
+        +". أقدر أساعدك في إيه النهاردة؟");
+    else
+      chatMsg("bebo","أهلاً بيك! لسه ما أعرفش اسمك، ما اتكتبش في حسابك. "
+        +"اكتبه من «الحساب» في خانة الاسم وهعرفه على طول.");
+    return true;
+  }
   /* تلخيص اليوم بطلبك في أي وقت */
   if(isDayRecap){
     chatSendDayRecap();
@@ -28315,6 +28347,18 @@ $("chatForm").addEventListener("submit",function(e){
   $("chatInput").value="";
   if(chatPendingAtts.length){ sendChatAttachments(text.trim()); return; }
   handleChat(text);
+});
+/* إنتر يبعت الرسالة على طول — من الكمبيوتر ومن كيبورد التلفون
+   (enterkeyhint="send" بيخلي زرار الإنتر في التلفون زرار إرسال).
+   Shift+إنتر سطر جديد، وأثناء تركيب الحروف (IME) إنتر ما يبعتش،
+   والخانة الفاضية من غير مرفقات ما تبعتش حاجة */
+$("chatInput").addEventListener("keydown",function(e){
+  if(e.key!=="Enter"||e.shiftKey||e.isComposing||e.keyCode===229) return;
+  e.preventDefault();
+  if(!$("chatInput").value.trim()&&!chatPendingAtts.length) return;
+  var form=$("chatForm");
+  if(typeof form.requestSubmit==="function") form.requestSubmit();
+  else form.dispatchEvent(new Event("submit",{cancelable:true}));
 });
 
 /* ================= بحث في المحادثة =================
@@ -36045,6 +36089,9 @@ var I18N=[
 ["أهلاً بيك في My companion♥️","Welcome to My companion♥️"],
 ["! أنا رفيقي الذكي.","! I am your smart companion."],
 ["قولّي عايز إيه — أضيف مهمة، أفكرك بحاجة، أو ألخص يومك — وأنا أنفذه على طول.","Tell me what you need — add a task, set a reminder, or sum up your day — and I will do it right away."],
+["أهلاً بيك! أيوه عارف، اسمك ","Hi! Of course I know — your name is "],
+[". أقدر أساعدك في إيه النهاردة؟",". How can I help you today?"],
+["أهلاً بيك! لسه ما أعرفش اسمك، ما اتكتبش في حسابك. اكتبه من «الحساب» في خانة الاسم وهعرفه على طول.","Hi! I don't know your name yet — it isn't written in your account. Add it under “Account” in the Name field and I'll know it right away."],
 ["احذف رسالة الترحيب","Delete the welcome message"],
 ["احذف الرسالة دي","Delete this message"],
 [" يا "," "],
