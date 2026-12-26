@@ -27344,6 +27344,45 @@ function chatIsNameAsk(norm){
     ||/\b(what'?s my name|what is my name|do you know my name|who am i)\b/
     .test(norm);
 }
+/* كلام عام قصير لوحده (طيب وكدا/تمام/ماشي/شكرا/هههه...):
+   رد محلي طبيعي قصير على طول، ما يستناش الذكاء ولا يقع في
+   «ما فهمتش دي» الطويلة. الرسالة كلها كلام عام بس، عشان
+   «تمام ضيف مهمة...» تفضل أمر يتنفذ */
+function chatCasualReply(norm){
+  var raw=String(norm||"").trim();
+  if(/^[😂🤣😅😄😁👍\s]+$/.test(raw)) return "تمام، وصلت.";
+  var s=raw.replace(/[^a-z0-9\u0600-\u06ff]+/g," ")
+    .replace(/\s+/g," ").trim();
+  if(!s) return "";
+  if(/^(شكرا( جزيلا| ليك| لك| اوي| قوي)?|متشكر( اوي)?|تسلم( ايدك)?|يسلمو|ربنا يخليك|ربنا يبارك فيك|جزاك الله خيرا|الف شكر|thanks?( a lot| so much)?|thank you( so much)?)$/.test(s))
+    return "العفو، أنا معاك.";
+  if(/^(هه+|(ها)+|ha+|(ha)+|lol+)$/.test(s))
+    return "هههه، تمام.";
+  if(/^(باي|مع السلامه|سلام بقا|تصبح علي خير|الي اللقاء|bye+|good ?bye|good night)$/.test(s))
+    return "مع السلامة، أشوفك على خير.";
+  if(/^(الحمد لله( علي كل حال)?|الحمدلله)$/.test(s))
+    return "الحمد لله دايمًا.";
+  if(/^(ان شاء الله|انشاء الله|باذن الله)$/.test(s))
+    return "إن شاء الله.";
+  if(/^(فهمت|فهمتها|وصلت|وصلتني|عرفت|اه فهمت|ايوه فهمت|تمام فهمت|got it|understood)$/.test(s))
+    return "تمام، وصلت.";
+  if(/^(وبعدين|كمل|اكمل|وبعد كدا|وبعد كده)$/.test(s))
+    return "قولّي تحب نكمّل في إيه؟";
+  if(/^(لا|مش عايز|مش عاوز|no|nope)$/.test(s))
+    return "تمام، براحتك.";
+  if(/^(حلو( اوي| جدا)?|جميل( اوي| جدا)?|ممتاز|رايع|عظيم|برافو( عليك)?|احسنت|عاش( يا وحش)?|كويس( اوي| جدا)?|تمام اوي|يا سلام|ما شاء الله|ماشاء الله|زي الفل|فل الفل|great|nice|awesome|perfect|good|cool)$/.test(s))
+    return "تسلم! أنا معاك.";
+  if(/^(ماشي الحال|تمام التمام)$/.test(s))
+    return "تمام، أنا معاك.";
+  var ack="(?:طيب|تمام|ماشي|اوكي|اوك|حاضر|خلاص|اتفقنا|ايوه|اه|اها|يعني|بس|هو|هي|ده|دي|كدا|كده|وكدا|وكده|وبس|وتمام|وطيب|وخلاص|ميه|ok|okay|yes|yeah|yep|alright|sure|يا صاحبي|يا رفيقي|يا بيبو|يا صديقي)";
+  if(new RegExp("^"+ack+"( "+ack+")*$").test(s)){
+    if(/(^| )(كدا|كده|وكدا|وكده)( |$)/.test(s))
+      return "أيوه، كده تمام.";
+    if(/^خلاص( |$)/.test(s)) return "خلاص، تمام.";
+    return "تمام، أنا معاك.";
+  }
+  return "";
+}
 /* الردود المحلية: بترجع true لو نفذت/ردت، وfalse لو allowDefer
    والحالة كلام حر أو سؤال توضيحي/رد عام فتتسيب للذكاء الأول */
 function handleChatLocal(text,allowDefer){
@@ -27376,6 +27415,7 @@ function handleChatLocal(text,allowDefer){
   var isAdd=chatIsAddTask(norm);
   var isGreeting=chatIsGreeting(norm);
   var isNameAsk=chatIsNameAsk(norm);
+  var casualReply=chatCasualReply(norm);
   var isDayRecap=!isAdd&&!isChangeSkill&&chatIsDayRecapAsk(norm);
   var focusCmd=isAdd?null:chatFocusParse(text,norm);
   var isProgress=!isAdd&&!isChangeSkill&&!focusCmd&&chatIsProgressQ(norm);
@@ -27392,7 +27432,7 @@ function handleChatLocal(text,allowDefer){
       ||isProgress||focusCmd||isDayRecap
       ||/^(فكرني|نبهني|صحيني|شيل|امسح|احذف|خلصت|عملت|انجزت|أنجزت)/.test(norm)
       ||/^(ملخص|اعمل ملخص|عايز ملخص|عاوز ملخص|هات ملخص|اديني ملخص)/.test(norm)
-      ||chatIsCheerAsk(norm)||isGreeting||isNameAsk
+      ||chatIsCheerAsk(norm)||isGreeting||isNameAsk||casualReply
       ||/^(مساء الخير|مساء النور|good evening)/.test(norm);
     if(!newIntent){
       chatPending=null;
@@ -27458,6 +27498,11 @@ function handleChatLocal(text,allowDefer){
       +"«ضيف مهمة أراجع الدرس بكره الساعة 5» وهضيفها فورًا، "
       +"أو اتكلم بحرية زي «بكره عندي مذاكرة الساعة 5» "
       +"وهحوّل كلامك لمهام وتنبيهات تراجعها قبل ما أضيفها.");
+    return true;
+  }
+  /* كلام عام قصير: رد طبيعي قصير على طول */
+  if(casualReply&&!isAdd&&!isSkillQ&&!isProgress){
+    chatMsg("bebo",casualReply);
     return true;
   }
   if(/(بتعرف تعمل ايه|تقدر تعمل ايه|ساعدني|مساعده|help)/.test(norm)){
@@ -35207,6 +35252,18 @@ var I18N=[
 ["مفضلة ★","Favorite ★"],
 ["وبعدها هسألك تحفظه على أنهي مهمة.","then I will ask which task to save it on."],
 ["ما فهمتش دي. جرّب «مهارة بكره ايه؟»","I did not understand that. Try “What is tomorrow's skill?”"],
+["تمام، أنا معاك.","Okay, I'm with you."],
+["أيوه، كده تمام.","Yes, that's fine."],
+["خلاص، تمام.","Okay, that's settled."],
+["العفو، أنا معاك.","You're welcome, I'm with you."],
+["هههه، تمام.","Haha, all good."],
+["مع السلامة، أشوفك على خير.","Goodbye, see you soon."],
+["الحمد لله دايمًا.","Thank God, always."],
+["إن شاء الله.","God willing."],
+["تمام، وصلت.","Got it."],
+["قولّي تحب نكمّل في إيه؟","Tell me, what would you like to continue with?"],
+["تمام، براحتك.","Okay, as you like."],
+["تسلم! أنا معاك.","Thanks! I'm with you."],
 ["أهلاً، أقدر أساعدك في إيه؟","Hello, how can I help you?"],
 ["أقدر أساعدك في إيه؟","How can I help you?"],
 ["لسه فيه مهام النهاردة. دوس «علّم مهمة خلصت» لو خلصت واحدة كمان.","Tasks remain today. Tap “Mark a task done” if you finished another."],
