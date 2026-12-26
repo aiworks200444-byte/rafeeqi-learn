@@ -6519,7 +6519,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
       </div>
       <div class="account-actions">
         <button class="btn" type="button" id="syncCopyBtn">انسخ كود المزامنة</button>
-        <button class="btn" type="button" id="syncNowBtn">زامن دلوقتي</button>
       </div>
     </div>
 
@@ -9324,14 +9323,19 @@ function mcPullInbox(){
   if(!mcSyncEnabled()||!mcCryptoReady()||!mcSyncCode()) return;
   if(mcPullInFlight||navigator.onLine===false) return;
   mcPullInFlight=true;
+  var pullFailed=false;
   mcCodeHash().then(function(hash){
     var prefix="mc1in:"+hash+":";
     return fetch(MC_SYNC_URL+"?user_key=like."+
       encodeURIComponent(prefix+"*")+"&select=user_key,data",
       { headers:mcHeaders() })
-    .then(function(res){ return res.ok?res.json():[]; })
+    .then(function(res){
+      if(!res.ok) throw new Error("inbox pull failed");
+      return res.json();
+    })
     .then(function(rows){
-      if(!Array.isArray(rows)||!rows.length) return 0;
+      if(!Array.isArray(rows)) throw new Error("inbox pull failed");
+      if(!rows.length) return 0;
       var done=mcInboxDoneIds(), applied=0, chain=Promise.resolve();
       rows.forEach(function(row){
         chain=chain.then(function(){
@@ -9345,7 +9349,10 @@ function mcPullInbox(){
               mcInboxMarkDone(id);
               done.push(id);
             }
-          }).catch(function(){ /* صف مش مفهوم: سيبه مكانه */ })
+          }).catch(function(){
+            /* صف مش مفهوم: سيبه مكانه للمحاولة الجاية */
+            pullFailed=true;
+          })
           .then(function(){
             if(!understood) return;
             /* امسح الصف بعد الاستلام؛ لو المسح فشل، الـid المحفوظ
@@ -9353,7 +9360,8 @@ function mcPullInbox(){
             return fetch(MC_SYNC_URL+"?user_key=eq."+
               encodeURIComponent(row.user_key),
               { method:"DELETE", headers:mcHeaders() })
-              .catch(function(){});
+              .then(function(res){ if(!res.ok) pullFailed=true; })
+              .catch(function(){ pullFailed=true; });
           });
         });
       });
@@ -9369,24 +9377,39 @@ function mcPullInbox(){
         toast(state.lang==="en"
           ?"New task arrived and was added ✓"
           :"وصلتك مهمة جديدة واتضافت في جدولك ✓");
+    }else if(!pullFailed&&!mcSyncPending&&!mcSyncInFlight&&
+        mcSyncState!=="error"&&mcSyncState!=="offline"){
+      /* فحص صندوق الوارد نجح ومفيش تغيير محلي مستني الإرسال،
+         فحالة آخر مزامنة تعكس آخر فحص تلقائي فعلي */
+      try{
+        var content=stateContent();
+        if(!content||content===mcSyncLastContent){
+          localStorage.setItem(MC_SYNC_LAST_KEY,new Date().toISOString());
+          if(mcSyncState==="idle") mcSyncState="ok";
+          renderMcSync();
+        }
+      }catch(e){}
     }
   }).catch(function(){ mcPullInFlight=false; });
 }
-/* عند الفتح إرسال وسحب، وعند رجوع النت، وسحب دوري قصير وهو
-   مفتوح، وفحص دوري خفيف يلقط أي تغيير اتحفظ من غير ما يعدي
-   على الحفظ المعتاد */
-setTimeout(function(){ mcSyncNow(false); mcPullInbox(); },1800);
-window.addEventListener("online",function(){
-  mcSyncNow(false); mcPullInbox();
-});
-document.addEventListener("visibilitychange",function(){
+/* المزامنة شغالة لوحدها على طول: سحب صندوق الوارد كل 15 ثانية
+   والتطبيق في الواجهة، وفورًا عند رجوعه للواجهة أو رجوع النت،
+   فإضافات البوت وMCP (ومنها Gemini) تظهر من غير أي ضغط. الفحص
+   الدوري نفسه يلقط أي تغيير محلي اتحفظ من غير الحفظ المعتاد. */
+function mcAutoSyncForeground(){
   if(document.hidden) return;
   mcPullInbox();
   try{
     if(mcSyncPending||(stateContent()&&stateContent()!==mcSyncLastContent))
       scheduleMcSync(800);
   }catch(e){}
+}
+setTimeout(function(){ mcSyncNow(false); mcPullInbox(); },1800);
+window.addEventListener("online",function(){
+  mcSyncNow(false); mcPullInbox();
 });
+document.addEventListener("visibilitychange",mcAutoSyncForeground);
+window.addEventListener("focus",mcAutoSyncForeground);
 setInterval(function(){
   if(document.hidden) return;
   mcPullInbox();
@@ -9394,7 +9417,7 @@ setInterval(function(){
   try{
     if(stateContent()&&stateContent()!==mcSyncLastContent) scheduleMcSync(600);
   }catch(e){}
-},45000);
+},15000);
 
 /* ================= Helpers ================= */
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -38742,9 +38765,6 @@ if($("syncCopyBtn")) $("syncCopyBtn").addEventListener("click",function(){
   copyTextToClipboard(code,state.lang==="en"
     ?"Sync code copied — send it to the bot once"
     :"اتنسخ كود المزامنة — ابعته للبوت مرة واحدة");
-});
-if($("syncNowBtn")) $("syncNowBtn").addEventListener("click",function(){
-  if(typeof mcSyncNow==="function") mcSyncNow(true);
 });
 if($("accountLogout")) $("accountLogout").addEventListener("click",function(){
   closeAccountSheet();
