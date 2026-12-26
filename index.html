@@ -1106,8 +1106,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     .ma-note,.wg-note,.td-note-wrap,.task-note-mark,.att-pick-note,
     .hx-scope-note,.login-note,.deep-dnd-note,.deep-note,.vr-note,
     #noteStats,#pwStrength,.tools-empty,
-    .home-pins-empty,.cd-empty,#todayBanner .sub,
-    #chatFirebaseAiState
+    .home-pins-empty,.cd-empty,#todayBanner .sub
   ){display:none !important}
   .empty{color:var(--muted); font-size:.92rem; margin:0}
   .addrow{display:flex; gap:8px}
@@ -3378,9 +3377,45 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   .chat-quick-btn svg{width:17px; height:17px; flex:none; fill:none;
     stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
   .chat-quick-btn:hover{border-color:var(--accent); background:var(--accent-soft)}
-  /* خيار الردود العامة بـ Firebase AI: مفتاح تشغيل/إيقاف فوق
-     كارت الترحيب، بنفس شكل مفاتيح الحساب */
-  .chat-ai-toggle{margin-top:12px}
+  /* مفتاح تفعيل الـAI رقم ١ «Classic Pill» الوردي: كبسولة
+     كلاسيك جنب عنوان الشات — مفعّل: وردي وكلمة AI بيضا
+     والدايرة على اليمين، مقفول: رمادي وكلمة AI رمادي
+     والدايرة على الشمال (زي الصورة المرجعية بالظبط) */
+  .chat-title-row{display:flex; align-items:center; gap:10px; min-width:0}
+  .chat-ai-pill{position:relative; flex:none; direction:ltr;
+    width:64px; height:34px; min-height:34px; border:0; padding:0;
+    border-radius:999px; cursor:pointer; background:#e9e4e7;
+    box-shadow:inset 0 1px 3px rgba(74,36,56,.14);
+    font-family:Rubik,sans-serif;
+    transition:background .25s ease}
+  .chat-ai-pill .cap-label{position:absolute; top:50%;
+    transform:translateY(-50%); inset-inline-end:11px;
+    font-size:.86rem; font-weight:700; letter-spacing:.02em;
+    color:#8d8289; transition:color .25s ease}
+  .chat-ai-pill .cap-knob{position:absolute; top:4px; left:4px;
+    width:26px; height:26px; border-radius:50%; background:#fff;
+    box-shadow:0 1px 4px rgba(74,36,56,.28);
+    transition:transform .25s ease}
+  .chat-ai-pill[aria-checked="true"]{
+    background:linear-gradient(135deg,#ff5c93,#f43f7f);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.10),
+      0 3px 10px rgba(244,63,127,.35)}
+  .chat-ai-pill[aria-checked="true"] .cap-label{
+    inset-inline-end:auto; inset-inline-start:12px; color:#fff}
+  .chat-ai-pill[aria-checked="true"] .cap-knob{
+    transform:translateX(30px)}
+  .chat-ai-pill:focus-visible{outline:3px solid #f43f7f;
+    outline-offset:2px}
+  :root[data-mode="dark"] .chat-ai-pill{background:#4a4247}
+  :root[data-mode="dark"] .chat-ai-pill .cap-label{color:#c4b8be}
+  :root[data-mode="dark"] .chat-ai-pill[aria-checked="true"]{
+    background:linear-gradient(135deg,#ff5c93,#f43f7f)}
+  :root[data-mode="dark"] .chat-ai-pill[aria-checked="true"] .cap-label{
+    color:#fff}
+  @media (prefers-reduced-motion: reduce){
+    .chat-ai-pill,.chat-ai-pill .cap-label,.chat-ai-pill .cap-knob{
+      transition:none}
+  }
   .msg{max-width:85%; padding:10px 14px; border-radius:16px; white-space:pre-wrap; word-break:break-word}
   .msg.me{align-self:flex-start; background:var(--accent); color:var(--accent-ink); border-end-start-radius:4px}
   .msg.bebo{align-self:flex-end; background:var(--card2); border:1px solid var(--line); border-end-end-radius:4px}
@@ -8652,8 +8687,15 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
       <div class="chat-head">
         <div class="chat-id">
           <span class="chat-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 4l1.6 4.1L16.8 9.6l-4.2 1.5L11 15.2l-1.6-4.1L5.2 9.6l4.2-1.5z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span>
-          <div>
+          <div class="chat-title-row">
             <h2>رفيقي الذكي</h2>
+            <button class="chat-ai-pill" type="button" role="switch"
+              aria-checked="true" id="chatFirebaseAiToggle"
+              aria-label="تفعيل الذكاء الاصطناعي"
+              title="الذكاء الاصطناعي مفعّل: بيرد وينفّذ">
+              <span class="cap-label" aria-hidden="true">AI</span>
+              <span class="cap-knob" aria-hidden="true"></span>
+            </button>
           </div>
         </div>
         <div class="chat-head-btns">
@@ -8661,12 +8703,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
           <button class="chat-close" id="chatClose" type="button" aria-label="اقفل المحادثة">✕</button>
         </div>
       </div>
-      <button class="explain-toggle explain-toggle-drawer chat-ai-toggle" type="button"
-        role="switch" aria-checked="true" id="chatFirebaseAiToggle">
-        <span class="et-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 4l1.6 4.1L16.8 9.6l-4.2 1.5L11 15.2l-1.6-4.1L5.2 9.6l4.2-1.5z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span>
-        <span class="et-text"><strong>الردود العامة بـ Firebase AI</strong><small id="chatFirebaseAiState">شغالة: الردود العامة من Gemini عبر Firebase، ولو وقعت بنرجع للبوت</small></span>
-        <span class="explain-switch" aria-hidden="true"></span>
-      </button>
       <div class="chat-welcome">
         <h3>أهلاً، أقدر أساعدك في إيه؟</h3>
         <div class="chat-squares">
@@ -27367,13 +27403,13 @@ function chatStartFocus(p){
    الترتيب: القواعد المحلية المضمونة الأول وتنفذ بسرعة (إضافة/
    إكمال/حذف مهمة، مهارة اليوم، التقدم، فتح قسم، كود مرفق، رد
    على سؤال pending). الذكاء يتدخل بس في الكلام الحر أو اللي
-   المحلي كان هيرد عليه بسؤال توضيحي/رد عام. خيار Firebase AI
-   في الشات شغال: الرد من Gemini عبر Firebase AI Logic ولو وقع
-   نرجع للبوت؛ مقفول: البوت كوسيط على طول، والطلب بيتحط مشفر
-   في صف mc1ai:<hash>:<requestId> في جدول المزامنة نفسه، والرد
-   بييجي مشفر في mc1air بنفس الـrequestId. أي فشل أو حد أو
-   تأخير في المسارين: رجوع فوري للرد المحلي من غير رسالة خطأ
-   للمستخدم. تفاصيل خيار Firebase تحت عند chatAiDispatch. */
+   المحلي كان هيرد عليه بسؤال توضيحي/رد عام. مفتاح الـAI
+   الوردي جنب عنوان الشات مفعّل: الرد من Gemini عبر Firebase
+   AI Logic ولو وقع نرجع للبوت كوسيط (الطلب بيتحط مشفر في صف
+   mc1ai:<hash>:<requestId> في جدول المزامنة نفسه، والرد بييجي
+   مشفر في mc1air بنفس الـrequestId)؛ مقفول: أوامر محلية بس.
+   أي فشل أو حد أو تأخير: رجوع فوري للرد المحلي من غير رسالة
+   خطأ للمستخدم. التفاصيل تحت عند chatAiDispatch. */
 function chatAiHistory(){
   var out=[], log=$("chatLog");
   if(!log) return out;
@@ -28201,8 +28237,10 @@ function chatAiQueueAdd(text,history){
   return entry;
 }
 function chatAiFlushQueue(){
+  /* الطابور بيتبعت بس والـAI مفعّل؛ مقفول يفضل محفوظ لحد
+     ما المستخدم يفعّله تاني (أوامر محلية بس وهو مقفول) */
   if(chatAiQueueFlushing||navigator.onLine===false||
-     !chatAiAccountEligible())
+     (typeof chatFirebaseAiOn==="function"&&!chatFirebaseAiOn()))
     return;
   var list=chatAiQueueLoad();
   if(!list.length) return;
@@ -28245,13 +28283,13 @@ document.addEventListener("visibilitychange",function(){
 });
 setTimeout(chatAiFlushQueue,2500);
 setInterval(chatAiFlushQueue,30000);
-/* ===== الردود العامة بـ Firebase AI Logic (اختيار المستخدم) =====
-   مفتاح في الشات يقدر المستخدم يشغّله أو يقفله واختياره بيتحفظ
-   على الجهاز (الشغال هو الافتراضي). شغال: الكلام الحر والردود
-   العامة بتروح لـGemini عبر Firebase AI Logic (Gemini Developer
-   API) من المتصفح على طول، محمية بـApp Check (Fraud Defense /
-   reCAPTCHA Enterprise بالمفتاح العام تحت، وهو مفتاح موقع عام
-   مش سر). مقفول: المسار الحالي عبر البوت زي ما هو. أي فشل في
+/* ===== مفتاح تفعيل الـAI رقم ١ الوردي جنب عنوان الشات =====
+   المستخدم يشغّله أو يقفله واختياره بيتحفظ على الجهاز
+   (المفعّل هو الافتراضي). مفعّل: الشات يرد كموديل AI وينفّذ —
+   الكلام الحر بيروح لـGemini عبر Firebase AI Logic (Gemini
+   Developer API) من المتصفح على طول، محمي بـApp Check (Fraud
+   Defense / reCAPTCHA Enterprise بالمفتاح العام تحت، وهو مفتاح
+   موقع عام مش سر). مقفول: أوامر محلية بس. أي فشل في
    Firebase (مكتبة ما حمّلتش، توكن اترفض، رد فاضي أو بايظ،
    مهلة خلصت) بيرجع فورًا لمسار البوت، ولو البوت كمان وقع
    الرد المحلي موجود — من غير رسالة خطأ للمستخدم.
@@ -28295,24 +28333,27 @@ function chatFirebaseAiOn(){
   catch(e){ return true; }
 }
 function renderChatFirebaseAiToggle(){
-  var btn=$("chatFirebaseAiToggle"), st=$("chatFirebaseAiState");
+  var btn=$("chatFirebaseAiToggle");
   if(!btn) return;
   var on=chatFirebaseAiOn();
+  var en=(typeof state!=="undefined"&&state.lang==="en");
   btn.setAttribute("aria-checked",on?"true":"false");
-  if(st){
-    var en=(typeof state!=="undefined"&&state.lang==="en");
-    st.textContent=on
-      ? (en?"On: general replies from Gemini via Firebase, falling back to the bot if it fails"
-           :"شغالة: الردود العامة من Gemini عبر Firebase، ولو وقعت بنرجع للبوت")
-      : (en?"Off: general replies go through the bot as before"
-           :"مقفولة: الردود العامة عبر البوت زي ما هي");
-  }
+  btn.setAttribute("aria-label",en?"Enable AI":"تفعيل الذكاء الاصطناعي");
+  btn.title=on
+    ? (en?"AI is on: it replies and carries out your requests"
+         :"الذكاء الاصطناعي مفعّل: بيرد وينفّذ")
+    : (en?"AI is off: local commands only"
+         :"الذكاء الاصطناعي مقفول: أوامر محلية بس");
 }
 function setChatFirebaseAi(on){
   try{ localStorage.setItem(CHAT_FIREBASE_AI_KEY,on?"1":"0"); }
   catch(e){}
   renderChatFirebaseAiToggle();
-  if(on) chatFirebaseWarm();
+  if(on){
+    chatFirebaseWarm();
+    /* أي رسالة اتحفظت وانت أوف لاين تتبعت أول ما تفعّل الـAI */
+    if(typeof chatAiFlushQueue==="function") chatAiFlushQueue();
+  }
 }
 var chatFirebaseLoadPromise=null, chatFirebaseAppCheck=null;
 function chatFirebaseWaitFor(check,timeoutMs){
@@ -28514,25 +28555,25 @@ function chatFirebaseAiTry(text,history,fallback,onDone){
     fail();
   });
 }
-/* توزيع الرد الذكي: Firebase لو الخيار شغال، ولو وقع البوت،
-   ولو الخيار مقفول البوت على طول (والضيف من غير بوت يرجع محلي) */
+/* توزيع الرد الذكي حسب مفتاح الـAI اللي جنب عنوان الشات:
+   مفعّل: الموديل يرد وينفّذ (Gemini عبر Firebase، ولو وقع
+   البوت كوسيط لو الحساب مربوط). مقفول: أوامر محلية بس،
+   من غير أي طلب لأي موديل. */
 function chatAiDispatch(text,history,fallback,onDone){
-  if(chatFirebaseAiOn()){
-    chatFirebaseAiTry(text,history,function(typing){
-      if(chatAiAccountEligible())
-        chatAiTry(text,history,fallback,onDone,typing);
-      else{
-        if(typing) typing.remove();
-        if(fallback) fallback();
-        if(onDone) onDone(false);
-      }
-    },onDone);
-  }else if(chatAiAccountEligible()){
-    chatAiTry(text,history,fallback,onDone);
-  }else{
+  if(!chatFirebaseAiOn()){
     if(fallback) fallback();
     if(onDone) onDone(false);
+    return;
   }
+  chatFirebaseAiTry(text,history,function(typing){
+    if(chatAiAccountEligible())
+      chatAiTry(text,history,fallback,onDone,typing);
+    else{
+      if(typing) typing.remove();
+      if(fallback) fallback();
+      if(onDone) onDone(false);
+    }
+  },onDone);
 }
 if($("chatFirebaseAiToggle"))
   $("chatFirebaseAiToggle").addEventListener("click",function(){
@@ -28632,23 +28673,24 @@ function handleChat(raw,voice){
       +"جرّب تاني واتكلم بوضوح، أو اكتبلي اللي عايزه وأنا أنفذه على طول.");
     return;
   }
-  /* المحلي المضمون الأول؛ والذكاء بس لو المحلي سابها (كلام حر
-     أو سؤال توضيحي/رد عام). خيار Firebase AI شغال: الرد العام
-     من Gemini عبر Firebase ولو وقع نرجع للبوت؛ مقفول: البوت
-     على طول (والضيف من غير مزامنة محلي بس). لو الحساب مربوط
-     والنت مقطوع، الرسالة بتتحفظ وتتبعت لوحدها أول ما النت
-     يرجع بدل ما تقع في رد محلي عام وتضيع. */
-  var aiAccount=chatAiAccountEligible();
-  if(handleChatLocal(text,aiAccount||chatFirebaseAiOn())) return;
+  /* مفتاح الـAI اللي جنب عنوان الشات هو الحكم:
+     مفعّل: الأوامر المحلية المضمونة تتنفذ فورًا، والكلام الحر
+     يروح للموديل يرد وينفّذ؛ والنت مقطوع الرسالة بتتحفظ
+     وتتبعت لوحدها أول ما النت يرجع.
+     مقفول: أوامر محلية بس، من غير أي موديل. */
+  var aiOn=chatFirebaseAiOn();
+  if(handleChatLocal(text,aiOn)) return;
+  if(!aiOn){
+    handleChatLocal(text,false);
+    return;
+  }
   if(navigator.onLine!==false){
     chatAiDispatch(text,history,
       function(){ handleChatLocal(text,false); });
-  }else if(aiAccount){
+  }else{
     chatAiQueueAdd(text,history);
     chatMsg("bebo","إنت أوف لاين، فحفظت رسالتك على الجهاز "+
       "وهبعتها لرفيقي الذكي لوحدها أول ما النت يرجع. مش هتضيع.");
-  }else{
-    handleChatLocal(text,false);
   }
 }
 /* تحية لوحدها (مرحبا/الو/سلام/اهلا...): رد محلي فوري،
@@ -38881,7 +38923,6 @@ var I18N=[
 ["الملف ده مش نسخة احتياطية صالحة للجدول","That file is not a valid schedule backup"],
 ["شات My companion♥️","My companion♥️ chat"],
 ["رفيقي الذكي","Your smart companion"],
-["الردود العامة بـ Firebase AI","General replies via Firebase AI"],
 ["بينفذ من الشات على طول","Executes right from chat"],
 ["محادثة رفيقي الذكي","Smart companion chat"],
 ["قولّي عايز إيه… مثال: ضيف مهمة أراجع الدرس بكره الساعة 5 مساءً","Tell me what you need… e.g. Add a task: review the lesson tomorrow at 5 pm"],
