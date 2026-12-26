@@ -9188,11 +9188,11 @@ function freshState(){
     notifyInPage: false,
     notifyOff: false, /* المستخدم قفل الإشعارات بنفسه من الحساب */
     notifyTime: "09:00",
-    nightStreakEnabled: true, /* تنبيه الليل الذكي لو اليوم لسه ما خلصش */
+    nightStreakEnabled: false, /* تنبيه الليل اتحذف نهائيًا بطلب صاحب التطبيق */
     nightStreakTime: "21:00",
-    morningSummaryEnabled: true, /* الملخص الصباحي: خطة اليوم من أوله */
+    morningSummaryEnabled: false, /* تنبيه الملخص الصباحي اتحذف نهائيًا */
     morningSummaryTime: "08:00",
-    eveningSummaryEnabled: true, /* الملخص المسائي: إنجاز اليوم وبكرة */
+    eveningSummaryEnabled: false, /* تنبيه الملخص المسائي اتحذف نهائيًا */
     eveningSummaryTime: "20:00",
     days: makeDays(GENERIC_SKILLS),
     completions: [],   /* {date, dayIndex, skill, task, note, attachments, priority, archived, archivedAt} — never reset */
@@ -13523,8 +13523,10 @@ function summaryTimeStr(kind){
   return /^\d{2}:\d{2}$/.test(v||"") ? v : (kind==="morning"?"08:00":"20:00");
 }
 function summaryEnabled(kind){
-  return kind==="morning" ? state.morningSummaryEnabled!==false
-                          : state.eveningSummaryEnabled!==false;
+  /* تنبيهات الملخص الصباحي والمسائي اتحذفت نهائيًا بطلب صاحب
+     التطبيق: ما ترجعش بأي إعداد محفوظ أو متزامن أو نسخة احتياطية.
+     الإشعارات بس لمهام وتنبيهات ضافها المستخدم بنفسه. */
+  return false;
 }
 function summaryKindNow(now){
   now=now||new Date();
@@ -13862,51 +13864,10 @@ function bindDaySummary(){
   });
 }
 bindDaySummary();
-/* محرك الملخصين: كل واحد بيرن مرة واحدة في اليوم في وقته، ولو
-   الصفحة اتفتحت بعد وقته بحد أقصى 4 ساعات (والمسائي لحد آخر
-   اليوم) بيلحقك، وبعد كده بيستنى لليوم اللي بعده بدل ما يرن في
-   وقت غلط. ولو منبه تاني شغال بيستنى لما يخلص. */
-function checkDaySummaries(){
-  if(!nightPrefReady){
-    if(Date.now()<nightPrefDeadline) return;
-    nightPrefReady=true;
-  }
-  if(alarm.active) return;
-  var now=new Date(), dIso=iso(now);
-  var kinds=["morning","evening"];
-  for(var i=0;i<kinds.length;i++){
-    var kind=kinds[i];
-    if(!summaryEnabled(kind)||lastSummaryDate[kind]===dIso) continue;
-    var t=summaryTimeStr(kind);
-    var at=new Date(now.getFullYear(),now.getMonth(),now.getDate(),
-      +t.slice(0,2),+t.slice(3,5));
-    var until=new Date(Math.min(at.getTime()+4*60*60000,
-      new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).getTime()));
-    if(now<at||now>=until) continue;
-    lastSummaryDate[kind]=dIso;
-    saveNotifyPref();
-    summaryView=kind; summaryViewTouched=true;
-    var a=summaryData(now);
-    if(notifyEnabled()) startAlarm(summaryTitle(kind,a),summaryText(kind,now),"summary",
-      {link:linkNextUndoneCtx("")||
-        linkGeneric("مهام النهاردة","calendar",iso(now))});
-    else toast(summaryTitle(kind,a));
-    renderDaySummary();
-    /* ولو المحادثة بدأت قبلها، التشجيع الصباحي أو الملخص المسائي
-       بينزل فيها في وقته على طول */
-    if(typeof chatStarted!=="undefined"&&chatStarted
-        &&typeof chatSendMorningCheer==="function"
-        &&!chatDailySentToday(kind)){
-      if(kind==="morning") chatSendMorningCheer();
-      else chatSendEveningSummary();
-    }
-    return;
-  }
-}
-setTimeout(checkDaySummaries,6000);
-document.addEventListener("visibilitychange",function(){
-  if(!document.hidden) checkDaySummaries();
-});
+/* محرك الملخصين اتحذف نهائيًا: مفيش كارت ملخص صباحي أو مسائي
+   بيظهر من نفسه أبدًا، حتى لو مفيش مهام أو فيه. الملخص لسه
+   متاح يدويًا من المحادثة بطلب المستخدم نفسه بس. */
+function checkDaySummaries(){ return; }
 
 function nextBadge(info){
   for(var i=0;i<BADGE_DAYS.length;i++)
@@ -22621,7 +22582,7 @@ function saveNotifyPref(){
   values[NOTIFY_PREF_KEY]=state.notifyOff?"off":state.notifyInPage?"1":"0";
   values[NOTIFY_TIME_KEY]=state.notifyTime||"09:00";
   if(nightPrefReady){
-    values[NIGHT_STREAK_ENABLED_KEY]=state.nightStreakEnabled?"1":"0";
+    values[NIGHT_STREAK_ENABLED_KEY]="0"; /* محذوف نهائيًا */
     values[NIGHT_STREAK_TIME_KEY]=nightStreakTimeStr();
     values[NIGHT_STREAK_LAST_KEY]=lastNightStreakDate||"";
     values[MORNING_SUMMARY_ENABLED_KEY]=summaryEnabled("morning")?"1":"0";
@@ -22664,10 +22625,8 @@ function applyNotifyPref(enabled,time,nightEnabled,nightTime,nightLast,sum,bot,b
     }
   }
   if(!nightPrefReady){
-    if(nightEnabled==="1"||nightEnabled==="0"){
-      var ne=nightEnabled==="1";
-      if(ne!==state.nightStreakEnabled){ state.nightStreakEnabled=ne; changed=true; }
-    }
+    /* تنبيه الليل محذوف نهائيًا: أي قيمة محفوظة قديمة تتتجاهل */
+    state.nightStreakEnabled=false;
     if(nightTime && /^\d{2}:\d{2}$/.test(nightTime) &&
        nightTime!==state.nightStreakTime){
       state.nightStreakTime=nightTime; changed=true;
@@ -22675,22 +22634,14 @@ function applyNotifyPref(enabled,time,nightEnabled,nightTime,nightLast,sum,bot,b
     if(nightLast && /^\d{4}-\d{2}-\d{2}$/.test(nightLast))
       lastNightStreakDate=nightLast;
     sum=sum||{};
-    if(sum.mEn==="1"||sum.mEn==="0"){
-      var me=sum.mEn==="1";
-      if(me!==summaryEnabled("morning")){
-        state.morningSummaryEnabled=me; changed=true; }
-    }
+    state.morningSummaryEnabled=false; /* محذوف نهائيًا */
     if(sum.mTime && /^\d{2}:\d{2}$/.test(sum.mTime) &&
        sum.mTime!==state.morningSummaryTime){
       state.morningSummaryTime=sum.mTime; changed=true;
     }
     if(sum.mLast && /^\d{4}-\d{2}-\d{2}$/.test(sum.mLast))
       lastSummaryDate.morning=sum.mLast;
-    if(sum.eEn==="1"||sum.eEn==="0"){
-      var ee=sum.eEn==="1";
-      if(ee!==summaryEnabled("evening")){
-        state.eveningSummaryEnabled=ee; changed=true; }
-    }
+    state.eveningSummaryEnabled=false; /* محذوف نهائيًا */
     if(sum.eTime && /^\d{2}:\d{2}$/.test(sum.eTime) &&
        sum.eTime!==state.eveningSummaryTime){
       state.eveningSummaryTime=sum.eTime; changed=true;
@@ -22704,9 +22655,12 @@ function applyNotifyPref(enabled,time,nightEnabled,nightTime,nightLast,sum,bot,b
       if(bot){
         try{
           var bp=JSON.parse(bot);
-          ["daily","morning","evening","night","lead","habit"].forEach(function(k){
+          ["lead","habit"].forEach(function(k){
             if(typeof bp[k]==="boolean") botNotifyPrefs[k]=bp[k];
           });
+          /* المحذوفين نهائيًا يفضلوا مقفولين مهما كان المحفوظ */
+          botNotifyPrefs.daily=false; botNotifyPrefs.morning=false;
+          botNotifyPrefs.evening=false; botNotifyPrefs.night=false;
         }catch(e){}
       }
       if(botSent) botNotifySentAt=String(botSent);
@@ -22825,11 +22779,20 @@ var ALERT_SOUNDS={
     [196,0,.45,"sine",.5],[147,.55,.55,"sine",.5],[196,1.1,.45,"sine",.45]]},
   silent:{label:"صامت — اهتزاز بس",len:1.5,vib:[500,200,500,200,500],notes:[]}
 };
+/* تنبيهات تلقائية اتحذفت نهائيًا بطلب صاحب التطبيق (الملخص
+   الصباحي والمسائي، تنبيه الليل، التنبيه اليومي العام): ما
+   تظهرش أبدًا، ولا من تأجيل قديم ولا من قايمة عدم الإزعاج.
+   اللي يظهر بس مهام وتنبيهات ضافها المستخدم بنفسه. */
+function isDeletedAutoAlert(kind,title){
+  if(kind==="weekstart"||kind==="night") return true;
+  title=String(title||"");
+  return /^ملخصك (الصباحي|المسائي)/.test(title)||
+    /^تنبيه الليل:/.test(title)||
+    /^منبه My companion♥️ — النهاردة عندك/.test(title);
+}
 var ALERT_KINDS=[
-  ["daily","مهارة اليوم ومهامها","bell"],
   ["lead","قبل مهمة أو حدث","chime"],
-  ["summary","الملخص الصباحي والمسائي","morning"],
-  ["night","تنبيه الليل الذكي","gentle"],
+  ["summary","الأذكار والصلاة والصيام","morning"],
   ["habit","تنبيه العادات المتكرر","marimba"],
   ["focus","نهاية جلسة التركيز","marimba"],
   ["quick","المنبه السريع","digital"]
@@ -23049,7 +23012,7 @@ function applySoundDndPref(sounds,dnd,held){
   try{
     var hp=held?JSON.parse(held):null;
     if(Array.isArray(hp))
-      dndHeld=hp.filter(function(h){ return h&&h.title&&h.kind!=="weekstart"; }).slice(-20);
+      dndHeld=hp.filter(function(h){ return h&&h.title&&!isDeletedAutoAlert(h.kind,h.title); }).slice(-20);
   }catch(e){}
   soundDndReady=true;
   renderSoundDnd();
@@ -23114,7 +23077,7 @@ var snoozeTimers={}, deliveredSnoozeIds={}, snoozedCloudReady=false;
 function cleanSnoozed(list){
   var now=Date.now();
   return (Array.isArray(list)?list:[]).filter(function(s){
-    return s&&typeof s.title==="string"&&s.title&&s.kind!=="weekstart"&&
+    return s&&typeof s.title==="string"&&s.title&&!isDeletedAutoAlert(s.kind,s.title)&&
       isFinite(+s.due)&&+s.due>now-24*60*60000&&!deliveredSnoozeIds[s.id];
   }).map(function(s){
     return {id:String(s.id||nid()),title:s.title,body:String(s.body||""),
@@ -23226,6 +23189,7 @@ function restartAlarmSound(){
 }
 function startAlarm(title,body,kind,opts){
   kind=kind||"daily"; opts=opts||{};
+  if(isDeletedAutoAlert(kind,title)) return; /* محذوف نهائيًا */
   /* عدم الإزعاج: التنبيه يستنى بهدوء بدل ما يرن، ويوصل مجمع بعد ما
      يخلص. نهاية التركيز والمنبه السريع والتجريبي والمستثنى بيرنوا. */
   if(!opts.force&&kind!=="focus"&&kind!=="quick"&&dndReason()){
@@ -24698,7 +24662,7 @@ document.addEventListener("visibilitychange",function(){
    بروتوكول البوت (لبرنامج البوت): رسالة نصية أول سطر فيها
    /notifications وتاني سطر JSON مضغوط:
      {"v":1,"tz":"Africa/Cairo","name":"...","nt":"09:00",
-      "on":{"daily":1,"morning":1,"evening":1,"weekstart":0,"night":1,"lead":1,"habit":1},
+      "on":{"daily":0,"morning":0,"evening":0,"weekstart":0,"night":0,"lead":1,"habit":1},
       "mt":"08:00","et":"20:00","gt":"21:00",
       "days":[[مهارة السبت,[[نص المهمة,"HH:MM"|"",دقايق قبلها|-1,مدة المهمة بالدقايق|0],...]], ... لحد الجمعة],
       "ev":[[العنوان,"YYYY-MM-DD","HH:MM"|"","none|weekly|monthly",
@@ -24707,12 +24671,10 @@ document.addEventListener("visibilitychange",function(){
       "hab":[[اسم العادة,كل كام دقيقة,"HH:MM" من,"HH:MM" لحد],...]}
    البوت يخزنها لكل محادثة (وكل رسالة جديدة تستبدل اللي قبلها)،
    وجدوله يبعت في المنطقة الزمنية tz:
-   - daily: كل يوم الساعة nt مهارة اليوم ومهامها وأحداثه وتنبيهاته.
-   - morning/et evening: الملخص الصباحي mt والمسائي et.
-   - weekstart: دايمًا 0 — التنبيه ده اتحذف نهائيًا وما يتبعتش لأي مستخدم.
-   - night: الساعة gt تنبيه سلسلة (مش في أيام الراحة الخميس والجمعة)،
-     بصياغة شرطية «لو لسه ما سجلتش إنجاز النهاردة…» لأنه ما يعرفش
-     إنجاز اليوم لحظتها.
+   - daily/morning/evening/weekstart/night: دايمًا 0 — التنبيهات
+     دي اتحذفت نهائيًا بطلب صاحب التطبيق وما تتبعتش لأي مستخدم،
+     حتى لو جدول قديم عند البوت كان مفعّلها. الإشعارات بس لمهام
+     وأحداث وتنبيهات وعادات ضافها المستخدم بنفسه.
    - lead: قبل كل مهمة/حدث بالدقايق المحددة (اللي مالوش وقت بيتحسب
      من nt)، وتنبيهات الأيام rem في وقتها لو محدد وإلا الساعة nt في يومها.
    - وقت ومدة كل مهمة (العنصر الرابع في المهمة = مدتها بالدقايق،
@@ -24728,8 +24690,10 @@ document.addEventListener("visibilitychange",function(){
    إزعاج النوم: أي تنبيه معاده جوه الوقت ده (من from لحد to، وبيعدي
    نص الليل) ما يتبعتش في معاده، يستنى ويتبعت مجمع مع غيره أول ما
    الوقت يخلص — إلا تنبيه حدث مهم مثبت لو important=1. */
-var botNotifyPrefs={daily:true,morning:true,evening:true,
-  night:true,lead:true,habit:true};
+/* daily/morning/evening/night اتحذفوا نهائيًا: دايمًا مقفولين،
+   والبوت ما يبعتش غير تنبيهات مهام وأحداث وعادات المستخدم نفسه */
+var botNotifyPrefs={daily:false,morning:false,evening:false,
+  night:false,lead:true,habit:true};
 var botNotifySentAt="";
 var botPrefReady=false, botPrefTouched=false;
 function botNotifyAt(date,timeStr){
@@ -24745,20 +24709,6 @@ function botNotifyUpcoming(limit){
   var base=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   for(var k=0;k<8;k++){
     var d=addDays(base,k), dIso=iso(d), idx=dayIndexOf(d), day=state.days[idx];
-    if(botNotifyPrefs.daily)
-      out.push({at:botNotifyAt(d,state.notifyTime),
-        what:"مهارة يوم "+DAY_NAMES[idx]+": "+day.skill+
-          (day.tasks.length?" — "+day.tasks.length+" مهمة":"")+
-          (dayDurationText(day)?" · "+dayDurationText(day):"")});
-    if(botNotifyPrefs.morning&&summaryEnabled("morning"))
-      out.push({at:botNotifyAt(d,summaryTimeStr("morning")),
-        what:"الملخص الصباحي — "+day.skill});
-    if(botNotifyPrefs.evening&&summaryEnabled("evening"))
-      out.push({at:botNotifyAt(d,summaryTimeStr("evening")),
-        what:"الملخص المسائي — إنجاز يوم "+DAY_NAMES[idx]});
-    if(botNotifyPrefs.night&&state.nightStreakEnabled&&!isRestDay(idx))
-      out.push({at:botNotifyAt(d,nightStreakTimeStr()),
-        what:"تنبيه الليل"});
     if(botNotifyPrefs.lead){
       day.tasks.forEach(function(t){
         var lead=cleanRemind(t.remindBefore);
@@ -24839,11 +24789,9 @@ function botNotifyMessage(){
     tz:(window.Intl&&Intl.DateTimeFormat().resolvedOptions().timeZone)||"Africa/Cairo",
     name:botTrim(state.name,40),
     nt:/^\d{2}:\d{2}$/.test(state.notifyTime||"")?state.notifyTime:"09:00",
-    on:{daily:botNotifyPrefs.daily?1:0,
-        morning:(botNotifyPrefs.morning&&summaryEnabled("morning"))?1:0,
-        evening:(botNotifyPrefs.evening&&summaryEnabled("evening"))?1:0,
-        weekstart:0, /* محذوف نهائيًا: صفر صريح يقفل أي جدول قديم عند البوت */
-        night:(botNotifyPrefs.night&&state.nightStreakEnabled)?1:0,
+    /* daily/morning/evening/weekstart/night محذوفين نهائيًا: صفر
+       صريح يقفل أي جدول قديم عند البوت وما يتبعتوش لأي مستخدم */
+    on:{daily:0,morning:0,evening:0,weekstart:0,night:0,
         lead:botNotifyPrefs.lead?1:0,
         habit:botNotifyPrefs.habit?1:0},
     mt:summaryTimeStr("morning"), et:summaryTimeStr("evening"),
@@ -24944,39 +24892,8 @@ $("botNotifyCopy").addEventListener("click",function(){
       : "البوت مش هيبعتلك «"+row[2]+"» — ابعت جدولك للبوت عشان يحدّثه");
   });
 });
-/* محرك تنبيه الليل: بيتفحص كل 30 ثانية مع باقي التنبيهات، وأول ما
-   تفتح الجدول، ولما ترجع له من بره. بيرن مرة واحدة بس في الليلة
-   (آخر ليلة رن فيها محفوظة)، ولو منبه تاني شغال بيستنى لما يخلص
-   بدل ما يرن فوقه أو يضيع. */
-function checkNightStreakAlert(){
-  if(!state.nightStreakEnabled) return;
-  if(!nightPrefReady){
-    if(Date.now()<nightPrefDeadline) return; /* استنى الإعدادات المحفوظة */
-    nightPrefReady=true;
-  }
-  var info=nightStreakInfo();
-  if(!info.needs||!info.due) return;
-  if(lastNightStreakDate===info.dateIso) return;
-  if(alarm.active) return;
-  lastNightStreakDate=info.dateIso;
-  saveNotifyPref();
-  var msg=nightStreakMessage(info);
-  if(notifyEnabled()){
-    startAlarm(msg.title,msg.body,"night",
-      {link:linkNextUndoneCtx("")||
-        linkGeneric("مهام النهاردة","calendar",iso(new Date()))});
-  }else{
-    toast(msg.title+" — "+
-      (info.remaining.length
-        ? "لسه فاضل: "+info.remaining[0].text
-        : "ضيف مهمة صغيرة وخلّصها قبل آخر اليوم"));
-  }
-  renderStreak(); renderNightStreakSettings();
-}
-setTimeout(checkNightStreakAlert,5000);
-document.addEventListener("visibilitychange",function(){
-  if(!document.hidden) checkNightStreakAlert();
-});
+/* محرك تنبيه الليل اتحذف نهائيًا بطلب صاحب التطبيق. */
+function checkNightStreakAlert(){ return; }
 /* محرك التنبيه قبل المهمة / الحدث: بيدوّر على التنبيهات اللي معادها
    جه ولسه وقت المهمة أو الحدث ما عدّاش، وبيرنها زي المنبه مرة واحدة
    لكل مرة (المهمة بتتكرر كل أسبوع في يومها، والحدث حسب تكراره).
@@ -25093,26 +25010,13 @@ function fireDueReminders(){
   }
 }
 setTimeout(fireDueReminders,1500);
-var lastNotifiedDate="";
+/* التنبيه اليومي العام (مهارة اليوم) اتحذف نهائيًا بطلب صاحب
+   التطبيق: اللي بيرن هنا بس تنبيهات مهام وأحداث وتنبيهات وعادات
+   ضافها المستخدم بنفسه. */
 setInterval(function(){
   fireDueReminders();
   checkHabitAlerts();
-  checkNightStreakAlert();
-  checkDaySummaries();
   checkDndRelease();
-  var now=new Date();
-  var hhmm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-  if(hhmm===state.notifyTime && lastNotifiedDate!==iso(now)){
-    lastNotifiedDate=iso(now);
-    if(notifyEnabled()){
-      /* منبه مستمر: يفضل يرن لحد ما يقفله بنفسه */
-      startAlarm("منبه My companion♥️ — النهاردة عندك "+state.days[todayIdx].skill,notifyBody(),"daily",
-        {link:linkNextUndoneCtx("")||
-          linkGeneric("مهام النهاردة","calendar",iso(now))});
-    }else{
-      toast("تنبيهك: النهاردة عندك "+state.days[todayIdx].skill);
-    }
-  }
 },30000);
 
 /* ================= المحادثة مع رفيقي الذكي =================
@@ -27476,8 +27380,9 @@ function chatAiSetNotifications(on){
     state.notifyOff=false;
     try{
       if(typeof botNotifyPrefs!=="undefined")
-        Object.keys(botNotifyPrefs).forEach(function(k){
-          botNotifyPrefs[k]=true; });
+        botNotifyPrefs.lead=true; botNotifyPrefs.habit=true;
+          botNotifyPrefs.daily=false; botNotifyPrefs.morning=false;
+          botNotifyPrefs.evening=false; botNotifyPrefs.night=false;
     }catch(e){}
     var perm=(typeof notifyPermission==="function")
       ? notifyPermission() : "unsupported";
@@ -31446,11 +31351,11 @@ function applyBackup(data){
     notifyInPage:data.notifyInPage!==undefined?!!data.notifyInPage:state.notifyInPage,
     notifyOff:!!data.notifyOff,
     notifyTime:data.notifyTime||"09:00",
-    nightStreakEnabled:data.nightStreakEnabled!==false,
+    nightStreakEnabled:false, /* محذوف نهائيًا */
     nightStreakTime:/^\d{2}:\d{2}$/.test(data.nightStreakTime||"")?data.nightStreakTime:"21:00",
-    morningSummaryEnabled:data.morningSummaryEnabled!==false,
+    morningSummaryEnabled:false, /* محذوف نهائيًا */
     morningSummaryTime:/^\d{2}:\d{2}$/.test(data.morningSummaryTime||"")?data.morningSummaryTime:"08:00",
-    eveningSummaryEnabled:data.eveningSummaryEnabled!==false,
+    eveningSummaryEnabled:false, /* محذوف نهائيًا */
     eveningSummaryTime:/^\d{2}:\d{2}$/.test(data.eveningSummaryTime||"")?data.eveningSummaryTime:"20:00",
     days:data.days.map(function(d,di){return {
       skill:String(d.skill||"مهارة"),
@@ -42067,7 +41972,9 @@ if($("accountNotifyToggle"))
     }
     /* التفعيل الكامل: كل أنواع تنبيهات البوت كمان */
     state.notifyOff=false;
-    Object.keys(botNotifyPrefs).forEach(function(k){ botNotifyPrefs[k]=true; });
+    botNotifyPrefs.lead=true; botNotifyPrefs.habit=true;
+    botNotifyPrefs.daily=false; botNotifyPrefs.morning=false;
+    botNotifyPrefs.evening=false; botNotifyPrefs.night=false;
     var perm=notifyPermission();
     if(perm==="granted"){
       state.notifyInPage=true; saveNotifyPref();
