@@ -28,7 +28,7 @@
    الكاش القديم يتمسح. */
 "use strict";
 
-var CACHE = "rafeeqi-offline-v4";
+var CACHE = "rafeeqi-offline-v5";
 var SCOPE = self.registration.scope;
 /* لو الملف اتسجل من assets/ فجذر التطبيق هو اللي فوقه */
 var BASE = /\/assets\/$/.test(SCOPE) ? SCOPE.replace(/assets\/$/, "") : SCOPE;
@@ -193,4 +193,59 @@ self.addEventListener("fetch", function (event) {
   } else {
     event.respondWith(staleWhileRevalidate(req, event));
   }
+});
+
+/* Web Push: إشعارات التلفون الحقيقية حتى والتطبيق مقفول.
+   البوت يبعت payload JSON {title, body, target, tag} مشفرًا بمعيار
+   Web Push، والمتصفح يفك تشفيره ويسلمه هنا. الضغط يفتح القسم الصح
+   عن طريق ?go= اللي التطبيق بيقرأه أصلًا. */
+self.addEventListener("push", function (event) {
+  var data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) {
+    try { data = { body: event.data ? event.data.text() : "" }; } catch (e2) {}
+  }
+  var title = data.title || "My companion♥️";
+  var target = data.target || "home";
+  var url = BASE + "?go=" + encodeURIComponent(target);
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || "",
+      icon: BASE + "assets/icon-192.png",
+      badge: BASE + "assets/icon-192.png",
+      tag: data.tag || ("rafeeqi-" + target),
+      renotify: true,
+      dir: "rtl",
+      lang: "ar",
+      data: { url: url, target: target }
+    })
+  );
+});
+
+self.addEventListener("notificationclick", function (event) {
+  event.notification.close();
+  var url = (event.notification.data && event.notification.data.url) || BASE;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true })
+      .then(function (clients) {
+        for (var i = 0; i < clients.length; i++) {
+          var client = clients[i];
+          if (client.url.indexOf(BASE) === 0 && "focus" in client) {
+            if ("navigate" in client) {
+              return client.navigate(url).then(function (c) {
+                return (c || client).focus();
+              }).catch(function () { return client.focus(); });
+            }
+            return client.focus();
+          }
+        }
+        return self.clients.openWindow(url);
+      })
+  );
+});
+
+/* لو المتصفح بدّل الاشتراك (pushsubscriptionchange) نبلّغ الصفحات
+   المفتوحة عشان تعيد الاشتراك وتحدّث صف mc1push؛ ولو مافيش صفحة
+   مفتوحة، الفتحة الجاية هتحدّثه لأن التطبيق يفحص الاشتراك عند الفتح. */
+self.addEventListener("pushsubscriptionchange", function (event) {
+  event.waitUntil(notifyClients({ type: "rafeeqi-push-changed" }));
 });

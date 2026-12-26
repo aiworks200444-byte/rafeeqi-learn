@@ -4,6 +4,95 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<script>/* Sentry — مراقبة الأخطاء بس (Error Monitoring): من غير Session
+   Replay ولا Tracing ولا Logs ولا Metrics، ومن غير أي بيانات مستخدم
+   أو كود مزامنة — الـbreadcrumbs مقفولة، وبيانات المستخدم والطلب
+   بتتشال من أي تقرير قبل ما يتبعت، وأي كود أو توكن أو بريد ظهر في
+   نص الخطأ بيتنقّى. الإعداد ده لازم يكون قبل سكربت Sentry اللي تحته.
+   ولو السكربت ما حمّلش (أوفلاين مثلًا) التطبيق بيكمل عادي، لأن مفيش
+   أي كود في الصفحة معتمد على Sentry في شغله */
+try {
+  window.sentryOnLoad = function () {
+    try {
+      var scrub = function (value) {
+        if (typeof value !== "string") return value;
+        return value
+          .replace(/\bMC-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}\b/gi, "[redacted]")
+          .replace(/([?&][^=\s&#]+)=[^&\s#"']+/g, "$1=[redacted]")
+          .replace(/(authorization|token|sync[_-]?code|code|password|secret|api[_-]?key)\s*[:=]\s*[^\s,;"']+/gi, "$1=[redacted]")
+          .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer [redacted]")
+          .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[redacted]");
+      };
+      Sentry.init({
+        sendDefaultPii: false,
+        tracesSampleRate: 0,
+        tracePropagationTargets: [],
+        replaysSessionSampleRate: 0,
+        replaysOnErrorSampleRate: 0,
+        profilesSampleRate: 0,
+        enableLogs: false,
+        autoSessionTracking: false,
+        sendClientReports: false,
+        maxBreadcrumbs: 0,
+        attachStacktrace: false,
+        normalizeDepth: 0,
+        denyUrls: [/js\.sentry-cdn\.com/i, /browser\.sentry-cdn\.com/i],
+        integrations: function (defaults) {
+          return defaults.filter(function (integration) {
+            return !/replay|tracing|profiling|feedback|logging|metrics|breadcrumbs|httpcontext/i
+              .test((integration && integration.name) || "");
+          });
+        },
+        beforeBreadcrumb: function () { return null; },
+        beforeSendTransaction: function () { return null; },
+        beforeSend: function (event) {
+          try {
+            if (!event) return null;
+            delete event.user;
+            delete event.breadcrumbs;
+            delete event.extra;
+            delete event.tags;
+            delete event.request;
+            delete event.spans;
+            delete event.measurements;
+            delete event.logs;
+            if (event.contexts) {
+              delete event.contexts.replay;
+              delete event.contexts.trace;
+              delete event.contexts.device;
+            }
+            if (event.message) event.message = scrub(event.message);
+            if (event.culprit) event.culprit = scrub(event.culprit);
+            if (event.transaction)
+              event.transaction = scrub(event.transaction).split(/[?#]/)[0];
+            var values = event.exception && event.exception.values;
+            if (values) values.forEach(function (value) {
+              if (!value) return;
+              if (value.value) value.value = scrub(value.value);
+              var frames = value.stacktrace && value.stacktrace.frames;
+              if (frames) frames.forEach(function (frame) {
+                if (!frame) return;
+                if (frame.filename)
+                  frame.filename = scrub(frame.filename).split(/[?#]/)[0];
+                if (frame.abs_path)
+                  frame.abs_path = scrub(frame.abs_path).split(/[?#]/)[0];
+                delete frame.vars;
+                delete frame.context_line;
+                delete frame.pre_context;
+                delete frame.post_context;
+              });
+            });
+          } catch (e) { /* التنقية لو وقعت ما توقفش التطبيق */ }
+          return event;
+        }
+      });
+    } catch (e) { /* Sentry لو وقع التطبيق يكمل عادي */ }
+  };
+} catch (e) { /* إعداد Sentry لو وقع التطبيق يكمل عادي */ }</script>
+<script
+  src="https://js.sentry-cdn.com/d4a2ad70df3b77396b36d3052bdd3e5f.min.js"
+  crossorigin="anonymous"
+></script>
 <script>/* لون التطبيق المحفوظ (الأساسي: ٦ الوردي الهادي) قبل ما الصفحة ترسم.
    مرة واحدة بس: اللي كان على الأساسي القديم (٢ الأزرق الهادي) بيتنقل
    للوردي، واللي اختار لون تاني بنفسه بيفضل على اختياره، وأي اختيار
@@ -6351,6 +6440,23 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   .account-notify-device{width:100%; margin-top:9px; padding:12px 14px;
     font-size:1rem; min-height:50px}
   .account-notify-device[hidden]{display:none}
+  /* إشعارات التلفون الحقيقية (Web Push) في الحساب: زر تفعيل واضح،
+     حالة صريحة بالعربي، ومفاتيح لأنواع التنبيه (مهام/أذكار/صلاة) */
+  .push-box{margin-top:12px; border-top:1px solid var(--line);
+    padding-top:12px}
+  .push-box[hidden],.push-enable[hidden],.push-disable[hidden]{display:none}
+  .push-title{display:block; font-weight:800; font-size:1rem;
+    line-height:1.5}
+  .push-status{margin:6px 2px 0; color:var(--muted); font-weight:600;
+    font-size:.92rem; line-height:1.65; overflow-wrap:anywhere}
+  .push-status:empty{display:none}
+  .push-enable{width:100%; margin-top:10px; padding:12px 14px;
+    font-size:1rem; min-height:50px; font-weight:800}
+  .push-enable[disabled]{opacity:.55; cursor:default}
+  .push-prefs{display:grid; gap:8px; margin-top:10px}
+  .push-prefs .explain-toggle-drawer{margin-top:0}
+  .push-disable{width:100%; margin-top:10px; padding:12px 14px;
+    font-size:1rem; min-height:50px; font-weight:800}
   /* المزامنة التلقائية: كود المزامنة وحالتها في الحساب */
   .sync-code{display:block; margin-top:6px; padding:10px 12px;
     background:var(--card); border:1px dashed var(--line);
@@ -6759,6 +6865,38 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
       </button>
       <button class="btn account-notify-device" type="button"
         id="accountNotifyDeviceBtn" hidden>فعّلها على الجهاز</button>
+      <!-- إشعارات التلفون الحقيقية: توصلك والتطبيق مقفول كمان،
+           ومرتبطة بإشعارات التطبيق اللي فوق (المحلية أثناء الفتح
+           بتفضل شغالة زي ما هي) -->
+      <div class="push-box" id="pushBox">
+        <span class="push-title">إشعارات التلفون</span>
+        <p class="push-status" id="pushStatus" role="status"></p>
+        <button class="btn primary push-enable" type="button"
+          id="pushEnableBtn">فعّل إشعارات التلفون</button>
+        <div class="push-prefs" id="pushPrefs" role="group"
+          aria-label="أنواع إشعارات التلفون">
+          <button class="explain-toggle explain-toggle-drawer" type="button"
+            role="switch" aria-checked="true" data-push-pref="tasks"
+            aria-label="إشعارات المهام">
+            <span class="et-text"><strong>المهام</strong></span>
+            <span class="explain-switch" aria-hidden="true"></span>
+          </button>
+          <button class="explain-toggle explain-toggle-drawer" type="button"
+            role="switch" aria-checked="true" data-push-pref="adhkar"
+            aria-label="إشعارات الأذكار">
+            <span class="et-text"><strong>الأذكار</strong></span>
+            <span class="explain-switch" aria-hidden="true"></span>
+          </button>
+          <button class="explain-toggle explain-toggle-drawer" type="button"
+            role="switch" aria-checked="true" data-push-pref="prayer"
+            aria-label="إشعارات الصلاة">
+            <span class="et-text"><strong>الصلاة</strong></span>
+            <span class="explain-switch" aria-hidden="true"></span>
+          </button>
+        </div>
+        <button class="btn push-disable" type="button"
+          id="pushDisableBtn" hidden>إيقاف إشعارات التلفون</button>
+      </div>
     </div>
 
     <!-- مجموعة الشروح -->
@@ -9216,6 +9354,14 @@ var thisWeekStart = weekStart(today);
    الإرسال أو السحب فشل التطبيق بيكمل عادي وبيحاول تاني لوحده. */
 var MC_SYNC_URL="https://ajztolzravwdrsfcsmdz.supabase.co/rest/v1/mc_sync";
 var MC_SYNC_KEY="sb_publishable_q2xjTXjG79_j6j9hEpshDw_l8H6WQ0_";
+
+/* مفتاح VAPID العام لإشعارات التلفون (Web Push): ده المكان الوحيد
+   اللي بيتحط فيه، وهو عام بطبيعته وبيتبعت للمتصفح وقت الاشتراك.
+   المفتاح الخاص ما بيتحطش هنا أبدًا — بيقعد على لابتوب صاحب
+   التطبيق مع البوت اللي بيبعت الإشعارات. لسه فارغ لحد ما يتولّد
+   الزوج على اللابتوب؛ وطول ما هو فارغ التطبيق بيقول صراحة إن
+   الإعداد لسه ناقص ومش بيدّعي إن الإشعارات اتفعّلت. */
+var MC_VAPID_PUBLIC_KEY = "";
 var MC_SYNC_CODE_KEY="rafeeqi_sync_key_v1";
 var MC_SYNC_LAST_KEY="rafeeqi_sync_last_v1";
 var MC_INBOX_DONE_KEY="rafeeqi_sync_inbox_done_v1";
@@ -23954,6 +24100,7 @@ function renderNotifyStatus(){
   if(toolsBtn) toolsBtn.textContent=notifyEnabled()
     ? "التنبيهات مفعّلة ✓" : "التنبيهات";
   if(typeof renderAccountNotify==="function") renderAccountNotify();
+  if(typeof renderPushStatus==="function") renderPushStatus();
   if(!status||!btn||!help) return;
   settings.hidden=true;
   var disableBtn=$("notifyDisableBtn");
@@ -31220,6 +31367,455 @@ window.addEventListener("online",function(){
   backupReadReceipt(true);
   backupMaybeRefresh();
 });
+
+
+/* ================= إشعارات التلفون الحقيقية (Web Push) =================
+   الإشعارات المحلية الحالية بتشتغل والتطبيق مفتوح بس. دي بتوصّل
+   والتطبيق مقفول كمان: الزر في الحساب بيطلب إذن الجهاز وبعدين
+   يشترك بـPushManager.subscribe بـVAPID public key اللي في
+   MC_VAPID_PUBLIC_KEY فوق (ثابت إعداد واحد، فارغ لحد ما يتولّد
+   على لابتوب صاحب التطبيق — والمفتاح الخاص عمره ما بيكون هنا).
+   الاشتراك بيتحفظ مشفرًا بـmcEncrypt في mc_sync على صف
+   user_key="mc1push:"+sha256hex(كود المزامنة) بنفس نمط mc1bk،
+   ونصه {v:1, subscription:{endpoint,keys:{p256dh,auth}},
+   prefs:{tasks,adhkar,prayer}, enabled, updatedAt}
+   عشان البوت يقراه ويبعت. للضيف مفيش تفعيل: لازم يسجل عبر
+   البوت الأول (mcSyncEnabled) زي النسخ الاحتياطي. الإيقاف بيلغي
+   الاشتراك محليًا وبيكتب enabled:false. وعند فتح التطبيق لو
+   الإذن ممنوح والاشتراك موجود، الصف بيتحدّث لو الـendpoint
+   اتغيّر أو الصف قديم (أكتر من يوم) أو فيه كتابة معلّقة.
+   الإشعارات المحلية أثناء فتح التطبيق بتفضل شغالة زي ما هي. */
+var PUSH_PREFS_KEY="rafeeqi_push_prefs_v1";
+var pushBusy=false, pushRefreshInFlight=false, pushReady=false;
+var pushStatusOverride="";
+function pushLocal(){
+  var p={prefs:{tasks:true,adhkar:true,prayer:true},enabled:false,
+    choice:"",endpoint:"",keys:null,updatedAt:"",pendingSync:false};
+  try{
+    var raw=JSON.parse(localStorage.getItem(PUSH_PREFS_KEY)||"null");
+    if(raw&&typeof raw==="object"){
+      if(raw.prefs&&typeof raw.prefs==="object"){
+        p.prefs.tasks=raw.prefs.tasks!==false;
+        p.prefs.adhkar=raw.prefs.adhkar!==false;
+        p.prefs.prayer=raw.prefs.prayer!==false;
+      }
+      p.enabled=raw.enabled===true;
+      p.choice=(raw.choice==="on"||raw.choice==="off")?raw.choice:"";
+      p.endpoint=String(raw.endpoint||"");
+      if(raw.keys&&typeof raw.keys==="object")
+        p.keys={p256dh:String(raw.keys.p256dh||""),
+                auth:String(raw.keys.auth||"")};
+      p.updatedAt=String(raw.updatedAt||"");
+      p.pendingSync=raw.pendingSync===true;
+    }
+  }catch(e){}
+  return p;
+}
+function savePushLocal(p){
+  try{ localStorage.setItem(PUSH_PREFS_KEY,JSON.stringify(p)); }catch(e){}
+}
+function pushGuest(){
+  return !(typeof mcSyncEnabled==="function"&&mcSyncEnabled());
+}
+function pushIsIOS(){
+  try{
+    var ua=navigator.userAgent||"";
+    return /iPhone|iPad|iPod/i.test(ua)||
+      (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  }catch(e){ return false; }
+}
+function pushStandalone(){
+  try{
+    return !!(window.matchMedia&&
+      (window.matchMedia("(display-mode: standalone)").matches||
+       window.matchMedia("(display-mode: fullscreen)").matches||
+       window.matchMedia("(display-mode: minimal-ui)").matches))||
+      window.navigator.standalone===true;
+  }catch(e){ return false; }
+}
+function pushSupported(){
+  return "serviceWorker" in navigator&&"PushManager" in window&&
+    "Notification" in window;
+}
+function pushVapidKey(){
+  return String(typeof MC_VAPID_PUBLIC_KEY!=="undefined"
+    ?MC_VAPID_PUBLIC_KEY:"").trim();
+}
+/* تحويل مفتاح VAPID العام من base64url لـUint8Array زي ما
+   PushManager.subscribe بيطلبه في applicationServerKey */
+function mcUrlBase64ToUint8Array(base64String){
+  var padding="=".repeat((4-base64String.length%4)%4);
+  var base64=(base64String+padding).replace(/-/g,"+").replace(/_/g,"/");
+  var raw=atob(base64), out=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i);
+  return out;
+}
+function pushBytesToB64Url(buf){
+  var bytes=new Uint8Array(buf), bin="";
+  for(var i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_")
+    .replace(/=+$/,"");
+}
+function pushSubJson(sub){
+  if(!sub) return null;
+  var j=null;
+  try{ j=sub.toJSON(); }catch(e){}
+  if(j&&j.endpoint&&j.keys&&j.keys.p256dh&&j.keys.auth)
+    return {endpoint:String(j.endpoint),
+      keys:{p256dh:String(j.keys.p256dh),auth:String(j.keys.auth)}};
+  try{
+    var p256dh=sub.getKey?sub.getKey("p256dh"):null;
+    var auth=sub.getKey?sub.getKey("auth"):null;
+    if(sub.endpoint&&p256dh&&auth)
+      return {endpoint:String(sub.endpoint),
+        keys:{p256dh:pushBytesToB64Url(p256dh),
+              auth:pushBytesToB64Url(auth)}};
+  }catch(e){}
+  return null;
+}
+function pushStateCode(){
+  var local=pushLocal();
+  if(local.enabled&&local.endpoint&&notifyPermission()==="granted")
+    return "subscribed";
+  if(pushGuest()) return "guest";
+  if(pushIsIOS()&&!pushStandalone()) return "ios-not-installed";
+  if(!pushSupported()) return "unsupported";
+  if(notifyPermission()==="denied") return "denied";
+  if(!pushVapidKey()) return "no-vapid";
+  return "ready";
+}
+function pushStatusText(code){
+  var en=state.lang==="en", local=pushLocal();
+  if(code==="subscribed"){
+    if(local.pendingSync)
+      return en
+        ?"Phone notifications are on for this device ✓ — saving them for the bot will finish by itself as soon as the connection is back."
+        :"إشعارات التلفون مفعّلة على الجهاز ده ✓ — حفظها للبوت هيكمل لوحده أول ما النت يرجع.";
+    return en
+      ?"Phone notifications are on for this device ✓ — they will reach you even while the app is closed."
+      :"إشعارات التلفون مفعّلة على الجهاز ده ✓ — هتوصلك والتطبيق مقفول كمان.";
+  }
+  if(code==="guest"){
+    var guest=en
+      ?"Sign in via the bot first, then you can turn on phone notifications."
+      :"سجّل دخولك عبر البوت الأول، وبعدها تقدر تفعّل إشعارات التلفون.";
+    if(pushIsIOS()&&!pushStandalone())
+      guest+=en
+        ?" On iPhone they also need the app on the Home Screen: Safari → Share → Add to Home Screen, then open it from the icon."
+        :" وعلى الآيفون لازم التطبيق يكون على الشاشة الرئيسية كمان: Safari ← مشاركة ← إضافة إلى الشاشة الرئيسية، وبعدين افتحه من الأيقونة.";
+    return guest;
+  }
+  if(code==="ios-not-installed")
+    return en
+      ?"On iPhone, phone notifications only work when the app is installed on the Home Screen: open it in Safari → Share → Add to Home Screen, then open it from the icon and turn them on here."
+      :"على الآيفون إشعارات التلفون بتشتغل بس لما التطبيق يكون مثبّت على الشاشة الرئيسية: افتحه في Safari ← مشاركة ← إضافة إلى الشاشة الرئيسية، وبعدين افتحه من الأيقونة وفعّلها من هنا.";
+  if(code==="unsupported")
+    return en
+      ?"This browser does not support phone notifications (Push). Open the app in your device browser instead — in-app notifications keep working as they are."
+      :"المتصفح ده مش بيدعم إشعارات التلفون (Push). افتح التطبيق في متصفح الجهاز نفسه — وإشعارات التطبيق جوه الصفحة شغالة زي ما هي.";
+  if(code==="denied")
+    return pushIsIOS()
+      ?(en
+        ?"Notification permission is denied on this device. Turn it on in Settings → Notifications → My companion♥️ → Allow, then come back here and tap “Turn on phone notifications”."
+        :"إذن الإشعارات مرفوض على الجهاز ده. فعّله من الإعدادات ← الإشعارات ← My companion♥️ ← سماح، وبعدين ارجع هنا ودوس «فعّل إشعارات التلفون».")
+      :(en
+        ?"Notification permission is denied in this browser. Allow it in the site settings (lock icon → Site settings → Notifications → Allow), then come back here and tap “Turn on phone notifications”."
+        :"إذن الإشعارات مرفوض في المتصفح ده. اسمح بيه من إعدادات الموقع (القفل ← إعدادات الموقع ← التنبيهات ← سماح)، وبعدين ارجع هنا ودوس «فعّل إشعارات التلفون».");
+  if(code==="no-vapid")
+    return en
+      ?"Phone notifications are not set up on our side yet (the public sending key is still missing), so they cannot be turned on right now. In-app notifications keep working as they are."
+      :"إعداد إشعارات التلفون لسه ناقص من عندنا (مفتاح الإرسال العام لسه ما اتحطش)، فمش هتتفعل دلوقتي. إشعارات التطبيق جوه الصفحة شغالة زي ما هي، وهنكمل الإعداد ونقولك.";
+  return notifyPermission()==="granted"
+    ?(en
+      ?"Notification permission is granted — tap “Turn on phone notifications” to link this device."
+      :"إذن الإشعارات ممنوح — دوس «فعّل إشعارات التلفون» عشان نربط الجهاز ده.")
+    :(en
+      ?"Tap “Turn on phone notifications” and choose Allow, so alerts reach you even while the app is closed."
+      :"دوس «فعّل إشعارات التلفون» واختار «سماح»، عشان توصلك التنبيهات والتطبيق مقفول كمان.");
+}
+function renderPushStatus(){
+  if(!pushReady) return;
+  var box=$("pushBox"); if(!box) return;
+  var en=state.lang==="en", local=pushLocal(), code=pushStateCode();
+  var status=$("pushStatus"), enableBtn=$("pushEnableBtn"),
+      disableBtn=$("pushDisableBtn");
+  if(status) status.textContent=pushBusy
+    ?(en?"Turning on phone notifications…":"جاري تفعيل إشعارات التلفون…")
+    :(pushStatusOverride||pushStatusText(code));
+  if(enableBtn){
+    enableBtn.hidden=code==="subscribed";
+    enableBtn.disabled=!!pushBusy;
+    enableBtn.textContent=en?"Turn on phone notifications"
+                             :"فعّل إشعارات التلفون";
+  }
+  if(disableBtn){
+    disableBtn.hidden=!(local.enabled||local.choice==="on");
+    disableBtn.disabled=!!pushBusy;
+    disableBtn.textContent=en?"Turn off phone notifications"
+                              :"إيقاف إشعارات التلفون";
+  }
+  document.querySelectorAll("[data-push-pref]").forEach(function(b){
+    var k=b.getAttribute("data-push-pref");
+    b.setAttribute("aria-checked",
+      local.prefs[k]!==false?"true":"false");
+  });
+}
+/* كتابة صف mc1push مشفرًا بنفس نمط mc1bk. أوفلاين/ضيف: التفضيل
+   بيتحفظ محليًا pendingSync وبيتكتب أول ما يقدر. */
+function pushWriteRow(){
+  var local=pushLocal();
+  if(pushGuest()||!mcCryptoReady()||!mcSyncCode()||
+     navigator.onLine===false){
+    local.pendingSync=true; savePushLocal(local);
+    return Promise.resolve(false);
+  }
+  var body={v:1,
+    subscription:(local.endpoint&&local.keys)
+      ?{endpoint:local.endpoint,
+        keys:{p256dh:local.keys.p256dh,auth:local.keys.auth}}
+      :null,
+    prefs:{tasks:local.prefs.tasks!==false,
+           adhkar:local.prefs.adhkar!==false,
+           prayer:local.prefs.prayer!==false},
+    enabled:!!local.enabled,
+    updatedAt:new Date().toISOString()};
+  return Promise.all([mcCodeHash(),mcEncrypt(body)])
+  .then(function(parts){
+    return fetch(MC_SYNC_URL,{
+      method:"POST",
+      headers:mcHeaders({"Content-Type":"application/json",
+        "Prefer":"resolution=merge-duplicates,return=minimal"}),
+      body:JSON.stringify({user_key:"mc1push:"+parts[0],data:parts[1],
+        updated_at:new Date().toISOString()})
+    });
+  }).then(function(res){
+    if(!res.ok) throw new Error("push row write failed");
+    var cur=pushLocal();
+    cur.pendingSync=false; cur.updatedAt=body.updatedAt;
+    savePushLocal(cur);
+    return true;
+  }).catch(function(){
+    var cur=pushLocal();
+    cur.pendingSync=true; savePushLocal(cur);
+    return false;
+  });
+}
+function pushRegistration(){
+  if(typeof swRegistration!=="undefined"&&swRegistration&&
+     swRegistration.pushManager)
+    return Promise.resolve(swRegistration);
+  if(!("serviceWorker" in navigator))
+    return Promise.reject(new Error("no service worker"));
+  var attempt=navigator.serviceWorker.getRegistration()
+  .then(function(reg){
+    if(reg) return reg;
+    return navigator.serviceWorker.register("sw.js",
+      {updateViaCache:"none"})
+    .catch(function(){
+      return navigator.serviceWorker.register("data:application/javascript;base64,LyogTXkgY29tcGFuaW9u4pml77iPIOKAlCBTZXJ2aWNlIFdvcmtlciDZhNmE2KPZiNmBINmE2KfZitmGINmI2KfZhNiq2K3Yr9mK2Ksg2KfZhNiq2YTZgtin2KbZigogICDYp9mE2KrYt9io2YrZgiDZitiq2YHYqtitINmF2LHYqSDZiNin2K3Yr9ipINio2KfZhNmG2KogKNiq2LPYrNmK2YQg2KfZhNiv2K7ZiNmEINmI2KfZhNix2KjYtyDYqNin2YTYqNmI2Kop2IwKICAg2YjZgdmKINin2YTZgdiq2K3YqSDYr9mKINio2YrYqtit2YHYuCDZg9mE2Ycg2LnZhNmJINin2YTYrNmH2KfYsi4g2KjYudiv2YfYpyDYp9mE2KPZitmC2YjZhtipINin2YTZhdir2KjYqtipCiAgINiq2YHYqtit2Ycg2YjZiti02KrYutmEINij2YjZgSDZhNin2YrZhiDYqNin2YTZg9in2YXZhCDZhdmGINi62YrYsSDZhtiqINiu2KfZhNi1OiDYp9mE2LXZgdit2Kkg2YbZgdiz2YfYp9iMCiAgINin2YTYo9mK2YLZiNmG2KfYqtiMINil2LnZhNin2YYg2YTYp9mB2YrYsdin2Iwg2KfZhNiu2LfZiNi32Iwg2YjZhdmD2KrYqNin2KogUVIg2YjYqtmK2YTZitis2LHYp9mFINin2YTZhNmKCiAgINio2KrYqtit2YXZhCDYudmG2K8g2KfZhNit2KfYrNipLiDYqtiz2KzZitmEINin2YTYr9iu2YjZhCDZhtmB2LPZhyDZhdit2YHZiNi4INi52YTZiSDYp9mE2KzZh9in2LLYjCDZgdmF2LQKICAg2KjZiti32YTYqCDYr9iu2YjZhCDYqtin2YbZiiDYo9mI2YEg2YTYp9mK2YYg2YjZhNinINij2YjZhiDZhNin2YrZhi4KCiAgINin2YTYqtit2K/ZitirINmF2YYg2LrZitixINit2LDZgSDYp9mE2KPZitmC2YjZhtipINmI2YTYpyDYpdi52KfYr9ipINiq2KvYqNmK2Ko6CiAgIC0g2KfZhNiq2YbZgtmR2YQgbmV0d29yay1maXJzdCDZhdi5INiq2KzYp9mI2LIg2YPYp9i0IEhUVFAgKG5vLWNhY2hlKTog2YjYp9mG2Kog2YXYqti12YQKICAgICDYqNin2YTZhtiqINmD2YQg2YHYqtit2Kkg2KrYrNmK2Kgg2KPYrdiv2Ksg2YbYs9iu2Kkg2YXZhti02YjYsdipINmI2KrYrdmB2LjZh9inINmF2YPYp9mGINin2YTZgtiv2YrZhdipLgogICAtINmE2Ygg2KfZhNmG2Kog2LnZhNmR2YIg2KPZg9iq2LEg2YXZhiDZpCDYq9mI2KfZhtmKINiq2YHYqtitINin2YTZhtiz2K7YqSDYp9mE2YXYrdmB2YjYuNipINi52YTZiSDYt9mI2YTYjAogICAgINmI2YTZiCDZiNi12YTYqiDZhtiz2K7YqSDYo9it2K/YqyDZgdmKINin2YTYrtmE2YHZitipINio2YbYqNmE2ZHYuiDYp9mE2LXZgdit2Kkg2YHYqtiq2K3Yr9irINmE2YjYrdiv2YfYpy4KICAgLSDZhdmGINi62YrYsSDZhtiqINiq2YHYqtitINii2K7YsSDZhtiz2K7YqSDZhdit2YHZiNi42KnYjCDZgdin2YTYqti32KjZitmCINi02LrYp9mEINij2YjZgSDZhNin2YrZhi4KICAgLSDZhdmE2YEg2KfZhNmAU1cg2YbZgdiz2Ycg2KfZhNi12YHYrdipINio2KrYs9is2ZHZhNmHINio2YB1cGRhdGVWaWFDYWNoZToibm9uZSIg2YjYqNiq2LfZhNioCiAgICAg2YHYrdi1INiq2K3Yr9mK2KvZhyDYudmG2K8g2YPZhCDZgdiq2K3YqSDZiNix2KzZiNi5INin2YTZhtiq2Iwg2YjYp9mE2KzYr9mK2K8g2KjZiti02KrYutmEINmB2YjYsdmL2KcKICAgICAoc2tpcFdhaXRpbmcgKyBjbGllbnRzLmNsYWltKSDZhdmGINi62YrYsSDZhdinINmK2LPYqtmG2Ykg2YLZgdmEINin2YTYqti32KjZitmCLgoKICAg2YXZhNit2YjYuNipINmG2LTYsSDZhdmH2YXYqTog2KfZhNmF2YTZgSDYr9mHINmE2KfYstmFINmK2YPZiNmGINmB2Yog2KzYsNixINin2YTZhdmI2YLYuSDYrNmG2KggaW5kZXguaHRtbAogICAo2YrYudmG2Yog2LnZhNmJIEdpdEh1YiBQYWdlcyDZitiq2YbYs9iuIHN3LmpzINmB2Yog2KzYsNixINin2YTYsdmK2KjZiCnYjCDZhNij2YYg2KfZhNmF2KrYtdmB2K0KICAg2YXYpyDYqNmK2K7ZhNmK2LQgU2VydmljZSBXb3JrZXIg2YrYqtit2YPZhSDZgdmKINi12YHYrdin2Kog2KjYsdmHINmF2KzZhNiv2YcuINin2YTZhtiz2K7YqSDYp9mE2YTZigogICDZgdmKIGFzc2V0cy8g2K/ZiiDZh9mKINin2YTZhdi12K/YsSDYp9mE2YTZiiDYqNmK2KrZhtiz2K4g2YXZhtmHINi52YbYryDZg9mEINmG2LTYsSDigJQg2YTZiCDYp9iq2LrZitmR2LEKICAg2KfZhNmF2YTZgSDZh9mG2Kcg2YTYp9iy2YUg2KfZhNmG2LPYrtipINin2YTZhNmKINmB2Yog2KfZhNis2LDYsSDYqtiq2LrZitmR2LEg2YXYudin2YfYjCDZiNil2YTYpyDYp9mE2KPYrNmH2LLYqQogICDYp9mE2YXYq9io2KrYqSDZh9iq2YHYttmEINi52YTZiSDYp9mE2YBTVyDYp9mE2YLYr9mK2YUgKNin2YTYtdmB2K3YqSDZhtmB2LPZh9inINio2LHYttmHINmH2KrYqtit2K/YqyDZhNij2YYKICAg2KfZhNiq2YbZgtmR2YQgbmV0d29yay1maXJzdCkuCgogICDYudmG2K8g2YPZhCDZhti02LEg2YHZitmHINiq2LrZitmK2LEg2YHZiiDZgtin2KbZhdipINin2YTYrdmB2LjYjCDYutmK2ZHYsSDYsdmC2YUg2KfZhNmG2LPYrtipINiq2K3YqiDYudi02KfZhgogICDYp9mE2YPYp9i0INin2YTZgtiv2YrZhSDZitiq2YXYs9itLgoKICAg2YbYs9iu2KkgdjQ6INin2YTYtdmI2Kog2YjYp9mE2YHZitiv2YrZiCDZiNi32YTYqNin2KogUmFuZ2Ug2YjYp9mE2YXYstin2YXZhtipINmI2K7Yr9mF2KfYqiBhcGkuKgogICDYqNiq2LnYr9mKINmF2KjYp9i02LHYqSDZhdmGINi62YrYsSDZhdinINin2YTZgFNXINmK2LnYqtix2LbZh9inINij2LXZhNmL2KcuINin2LnYqtix2KfYtiDYt9mE2KjYp9iqCiAgIE1QMyDYp9mE2KzYstim2YrYqSDZiNmF2K3Yp9mI2YTYqSDYrdmB2Lgg2LHYr9mI2K8gMjA2INmD2KfZhiDYqNmK2LnYt9mR2YQg2KrYtNi62YrZhCDYp9mE2YLYsdii2YYKICAg2LnZhNmJIGlPUyBTYWZhcmnYjCDZiNmD2KfYtCDYt9mE2KjYp9iqINin2YTZhdiy2KfZhdmG2Kkg2YPYp9mGINmF2YXZg9mGINmK2KPYrtixINil2LbYp9mB2KfYqgogICDYp9mE2KjZiNiqINmITUNQLiDYs9mI2LEg2KfZhNmC2LHYotmGINin2YTZhdit2YHZiNi42Kkg2KPZiNmB2YTYp9mK2YYg2KjYqtiq2K7YstmGINmF2YYg2YPZiNivCiAgINin2YTYqti32KjZitmCINmG2YHYs9mHINmB2Yog2YPYp9i0INmF2YbZgdi12YTYjCDZiNin2YTZgFNXINmF2Kcg2KjZitmF2LPYrdmI2LQg2LnZhtivINin2YTYqtit2K/ZitirLiAqLwoidXNlIHN0cmljdCI7Cgp2YXIgQ0FDSEUgPSAicmFmZWVxaS1vZmZsaW5lLXY0IjsKdmFyIFFVUkFOX0NBQ0hFID0gInJhZmVlcWktcXVyYW4tYXVkaW8tdjEiOwp2YXIgR1VJREVfQ0FDSEUgPSAicmFmZWVxaS1ndWlkZS12aWRlby12MSI7CnZhciBTQ09QRSA9IHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlOwovKiDZhNmIINin2YTZhdmE2YEg2KfYqtiz2KzZhCDZhdmGIGFzc2V0cy8g2YHYrNiw2LEg2KfZhNiq2LfYqNmK2YIg2YfZiCDYp9mE2YTZiiDZgdmI2YLZhyAqLwp2YXIgQkFTRSA9IC9cL2Fzc2V0c1wvJC8udGVzdChTQ09QRSkgPyBTQ09QRS5yZXBsYWNlKC9hc3NldHNcLyQvLCAiIikgOiBTQ09QRTsKCnZhciBTSEVMTCA9IFsKICBCQVNFLAogIEJBU0UgKyAiaW5kZXguaHRtbCIsCiAgQkFTRSArICJhc3NldHMvbWFuaWZlc3Qud2VibWFuaWZlc3QiLAogIEJBU0UgKyAiYXNzZXRzL2ljb24tMTgwLnBuZyIsCiAgQkFTRSArICJhc3NldHMvaWNvbi0xOTIucG5nIiwKICBCQVNFICsgImFzc2V0cy9pY29uLTUxMi5wbmciLAogIEJBU0UgKyAiYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyIsCiAgQkFTRSArICJhc3NldHMvbGF2ZXJhLWFkLWFyLndlYnAiLAogIEJBU0UgKyAiYXNzZXRzL2xhdmVyYS1hZC1lbi53ZWJwIiwKICBCQVNFICsgImFzc2V0cy9tY3AtdHV0b3JpYWwtcG9zdGVyLmpwZyIKXTsKCi8qINit2KfYrNin2Kog2YXZhiDYqNix2Ycg2KfZhNmF2YjZgti5INin2YTYqti32KjZitmCINio2YrYs9iq2K7Yr9mF2YfYpzog2KfZhNiu2LfZiNi32Iwg2LPZg9ix2KjYqiDYqtmK2YTZitis2LHYp9mF2IwKICAg2YjZhdmD2KrYqNin2KogUVIg2Yhqc1FSINmIUERGLiDYqNiq2KrYrdmB2Lgg2YXZhiDYo9mI2YQg2YXYsdip2Iwg2YHYp9mE2KPZiNmBINmE2KfZitmGINmK2KjZgtmJCiAgINi02YPZhNmHINmI2KPYr9mI2KfYqtmHINiy2Yog2KfZhNij2YjZhiDZhNin2YrZhiDYqNin2YTYuNio2LcuINmF2YTZgdin2Kog2KfZhNiu2LfZiNi3INmG2YHYs9mH2KcKICAg2YjYtdmB2K3Yp9iqINin2YTZhdi12K3ZgSDYp9mE2YTZiiDYp9iq2YHYqtit2Kog2KjYqtiq2K3Zgdi4INij2YjZhCDZhdinINiq2KrYt9mE2Kgg2KjYp9mE2YbYqi4gKi8KdmFyIEVYVEVSTkFMID0gWwogICJodHRwczovL2ZvbnRzLmdvb2dsZWFwaXMuY29tL2NzczI/ZmFtaWx5PUZyZWRva2E6d2dodEA1MDA7NjAwOzcwMCZmYW1pbHk9SUJNK1BsZXgrU2FucytBcmFiaWM6d2dodEA0MDA7NTAwOzYwMDs3MDAmZmFtaWx5PVJ1YmlrOndnaHRANTAwOzcwMCZkaXNwbGF5PXN3YXAiLAogICJodHRwczovL3RlbGVncmFtLm9yZy9qcy90ZWxlZ3JhbS13ZWItYXBwLmpzIiwKICAiaHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvcXJjb2RlanMvMS4wLjAvcXJjb2RlLm1pbi5qcyIsCiAgImh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9ucG0vanNxckAxLjQuMC9kaXN0L2pzUVIuanMiLAogICJodHRwczovL2NkbmpzLmNsb3VkZmxhcmUuY29tL2FqYXgvbGlicy9wZGYuanMvMy4xMS4xNzQvcGRmLm1pbi5qcyIsCiAgImh0dHBzOi8vY2RuanMuY2xvdWRmbGFyZS5jb20vYWpheC9saWJzL3BkZi5qcy8zLjExLjE3NC9wZGYud29ya2VyLm1pbi5qcyIsCiAgImh0dHBzOi8vY2RuLmpzZGVsaXZyLm5ldC9ucG0vcGRmLWxpYkAxLjE3LjEvZGlzdC9wZGYtbGliLm1pbi5qcyIKXTsKCmZ1bmN0aW9uIGNhY2hlYWJsZShyZXMpIHsKICBpZiAoIXJlcyB8fCAocmVzLnN0YXR1cyAhPT0gMjAwICYmIHJlcy50eXBlICE9PSAib3BhcXVlIikpIHJldHVybiBmYWxzZTsKICB2YXIgdHlwZSA9ICIiOwogIHRyeSB7IHR5cGUgPSAocmVzLmhlYWRlcnMuZ2V0KCJjb250ZW50LXR5cGUiKSB8fCAiIikudG9Mb3dlckNhc2UoKTsgfQogIGNhdGNoIChlKSB7IC8qINix2K8gb3BhcXVlINmF2YYg2LrZitixINmH2YrYr9ix2LIg2YXZgtix2YjYodipICovIH0KICByZXR1cm4gdHlwZS5pbmRleE9mKCJhdWRpby8iKSAhPT0gMCAmJiB0eXBlLmluZGV4T2YoInZpZGVvLyIpICE9PSAwOwp9CgpmdW5jdGlvbiBob3N0SXMoaG9zdG5hbWUsIGRvbWFpbikgewogIHJldHVybiBob3N0bmFtZSA9PT0gZG9tYWluIHx8IGhvc3RuYW1lLmVuZHNXaXRoKCIuIiArIGRvbWFpbik7Cn0KCi8qINi32YTYqNin2Kog2YXYpyDZitmG2YHYudi0INin2YTZgFNXINmK2YTZhdiz2YfYpyDYo9i12YTZi9inOiDYp9mE2LXZiNiqINmI2KfZhNmB2YrYr9mK2Ygg2YhSYW5nZQogICDZiNiu2K/Zhdin2Kog2KfZhNmF2LLYp9mF2YbYqSDZiNin2YTZgEFQSSDYp9mE2K3ZitipLiDYqNmG2LHYrNi5INmF2YYg2LrZitixIHJlc3BvbmRXaXRoCiAgINmB2KfZhNmF2KrYtdmB2K0g2YrYqti52KfZhdmEINmF2LnYp9mH2Kcg2YXYqNin2LTYsdipINiy2Yog2YXYpyDZhdmB2YrYtCBTVy4gKi8KZnVuY3Rpb24gc2hvdWxkQnlwYXNzKHJlcSwgdXJsKSB7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm4gdHJ1ZTsKICBpZiAoIS9eaHR0cHM/OiQvLnRlc3QodXJsLnByb3RvY29sKSkgcmV0dXJuIHRydWU7CiAgaWYgKHJlcS5oZWFkZXJzLmdldCgicmFuZ2UiKSkgcmV0dXJuIHRydWU7CiAgaWYgKHJlcS5kZXN0aW5hdGlvbiA9PT0gImF1ZGlvIiB8fCByZXEuZGVzdGluYXRpb24gPT09ICJ2aWRlbyIpCiAgICByZXR1cm4gdHJ1ZTsKICBpZiAoL1wuKD86bXAzfG00YXx3YXZ8b2dnfG9nYXxvcHVzfGZsYWN8YWFjfG1wNHxtNHZ8d2VibXxtb3Z8bWt2KSQvaQogICAgICAudGVzdCh1cmwucGF0aG5hbWUpKQogICAgcmV0dXJuIHRydWU7CiAgdmFyIGhvc3QgPSB1cmwuaG9zdG5hbWUudG9Mb3dlckNhc2UoKTsKICBpZiAoaG9zdC5pbmRleE9mKCJhcGkuIikgPT09IDApIHJldHVybiB0cnVlOwogIHJldHVybiBob3N0SXMoaG9zdCwgIm1wM3F1cmFuLm5ldCIpIHx8CiAgICBob3N0SXMoaG9zdCwgImFyY2hpdmUub3JnIikgfHwKICAgIGhvc3RJcyhob3N0LCAiaXNsYW1pYy5uZXR3b3JrIikgfHwKICAgIGhvc3RJcyhob3N0LCAic3VwYWJhc2UuY28iKTsKfQoKLyog2KjYtdmF2Kkg2KfZhNmG2LPYrtipINmF2YYg2YfZitiv2LHYsiDYp9mE2LPZitix2YHYsdiMINi52LTYp9mGINmG2LnYsdmBINil2YYg2KfZhNmE2Yog2YjYtdmEINmB2Yog2KfZhNiu2YTZgdmK2KkKICAg2KPYrdiv2Ksg2YXZhiDYp9mE2YXYrdmB2YjYuCDZgdi52YTZi9inINmC2KjZhCDZhdinINmG2KjZhNmR2Log2KfZhNi12YHYrdipINio2KfZhNiq2K3Yr9mK2KsgKi8KZnVuY3Rpb24gZmluZ2VycHJpbnQocmVzKSB7CiAgaWYgKCFyZXMgfHwgIXJlcy5oZWFkZXJzKSByZXR1cm4gIiI7CiAgcmV0dXJuIChyZXMuaGVhZGVycy5nZXQoImV0YWciKSB8fCAiIikgKyAifCIgKwogICAgICAgICAocmVzLmhlYWRlcnMuZ2V0KCJsYXN0LW1vZGlmaWVkIikgfHwgIiIpICsgInwiICsKICAgICAgICAgKHJlcy5oZWFkZXJzLmdldCgiY29udGVudC1sZW5ndGgiKSB8fCAiIik7Cn0KCmZ1bmN0aW9uIG5vdGlmeUNsaWVudHMobWVzc2FnZSkgewogIHJldHVybiBzZWxmLmNsaWVudHMubWF0Y2hBbGwoeyB0eXBlOiAid2luZG93IiwgaW5jbHVkZVVuY29udHJvbGxlZDogdHJ1ZSB9KQogICAgLnRoZW4oZnVuY3Rpb24gKGNsaWVudHMpIHsKICAgICAgY2xpZW50cy5mb3JFYWNoKGZ1bmN0aW9uIChjbGllbnQpIHsgY2xpZW50LnBvc3RNZXNzYWdlKG1lc3NhZ2UpOyB9KTsKICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyog2YXZgdmK2LQg2LXZgdit2Kkg2YXZgdiq2YjYrdipINiq2KjZhNmR2LrZh9inICovIH0pOwp9CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsKICAgICAgdmFyIGpvYnMgPSBTSEVMTC5tYXAoZnVuY3Rpb24gKHVybCkgewogICAgICAgIC8qIG5vLWNhY2hlOiDYp9mE2YbYs9iu2Kkg2KfZhNmF2K3ZgdmI2LjYqSDYqtio2YLZiSDYo9it2K/YqyDZhtiz2K7YqSDZhdmG2LTZiNix2KnYjCDZhdi0INmG2LPYrtipCiAgICAgICAgICAg2YLYr9mK2YXYqSDZhdmGINmD2KfYtCBIVFRQINio2KrYp9i5INin2YTZhdiq2LXZgditICovCiAgICAgICAgcmV0dXJuIGNhY2hlLmFkZChuZXcgUmVxdWVzdCh1cmwsIHsgY2FjaGU6ICJuby1jYWNoZSIgfSkpCiAgICAgICAgICAuY2F0Y2goZnVuY3Rpb24gKCkgeyAvKiDYudmG2LXYsSDZhtin2YLYtSDZhdinINmK2YjZgtmB2LQg2KfZhNio2KfZgtmKICovIH0pOwogICAgICB9KTsKICAgICAgRVhURVJOQUwuZm9yRWFjaChmdW5jdGlvbiAodXJsKSB7CiAgICAgICAgam9icy5wdXNoKAogICAgICAgICAgZmV0Y2godXJsLCB7IG1vZGU6ICJuby1jb3JzIiB9KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICAgICAgaWYgKGNhY2hlYWJsZShyZXMpKSByZXR1cm4gY2FjaGUucHV0KHVybCwgcmVzKTsKICAgICAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsgLyog2YfYqtiq2K3Zgdi4INij2YjZhCDZhdix2Kkg2KrYqti32YTYqCDYqNin2YTZhtiqICovIH0pCiAgICAgICAgKTsKICAgICAgfSk7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChqb2JzKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGV2ZW50LndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGtleSkgewogICAgICAgIC8qINmD2KfYtCDYs9mI2LEg2KfZhNmC2LHYotmGINin2YTZhdit2YHZiNi42Kkg2KPZiNmB2YTYp9mK2YYg2YXZhNmDINin2YTYqti32KjZitmC2Iwg2YXYpyDZitiq2YXYs9it2LQKICAgICAgICAgICDZhdi5INiq2K3Yr9mK2Ksg2YbYs9iu2Kkg2YPYp9i0INin2YTYtdmB2K3YqSDZiNin2YTZhdmD2KrYqNin2KogKi8KICAgICAgICByZXR1cm4ga2V5ID09PSBDQUNIRSB8fCBrZXkgPT09IFFVUkFOX0NBQ0hFIHx8CiAgICAgICAgICBrZXkgPT09IEdVSURFX0NBQ0hFIHx8CiAgICAgICAgICBrZXkuaW5kZXhPZigicmFmZWVxaS1xdXJhbi0iKSA9PT0gMCB8fAogICAgICAgICAga2V5LmluZGV4T2YoInJhZmVlcWktZ3VpZGUtIikgPT09IDAKICAgICAgICAgID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCi8qINin2YTYtdmB2K3YqSDYqtmC2K/YsSDYqti32YTYqCDYqtmB2LnZitmEINin2YTZhtiz2K7YqSDYp9mE2KzYr9mK2K/YqSDZgdmI2LHZi9inINmE2Ygg2YTZgtiqINmI2KfYrdiv2Kkg2YXYs9iq2YbZitipICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibWVzc2FnZSIsIGZ1bmN0aW9uIChldmVudCkgewogIGlmIChldmVudC5kYXRhICYmIGV2ZW50LmRhdGEudHlwZSA9PT0gIlNLSVBfV0FJVElORyIpIHNlbGYuc2tpcFdhaXRpbmcoKTsKfSk7CgovKiDYp9mE2KrZhtmC2ZHZhDog2KjYp9mE2YbYqiDYo9it2K/YqyDZhtiz2K7YqSAo2YjYqtiq2K3Zgdi4KdiMINmI2YXZhiDYutmK2LEg2YbYqiDYo9mIINmE2Ygg2KfZhNmG2Kog2LnZhNmR2YIKICAg2KPZg9iq2LEg2YXZhiDZpCDYq9mI2KfZhtmKINiq2YHYqtitINin2YTZhtiz2K7YqSDYp9mE2YXYrdmB2YjYuNipINi52YTZiSDYt9mI2YQuINmE2Ygg2KfZhNmG2Kog2YjYtdmEINio2LnYrwogICDZhdinINmB2KrYrdmG2Kcg2KfZhNmF2K3ZgdmI2LjYqSDZiNis2KfYqCDZhtiz2K7YqSDYo9it2K/Yq9iMINio2YbYrdmB2LjZh9inINmI2YbYqNmE2ZHYuiDYp9mE2LXZgdit2Kkg2LnYtNin2YYKICAg2KrYqtit2K/YqyDZhNmI2K3Yr9mH2Kcg2YXZhiDYutmK2LEg2YXYpyDYp9mE2YXYs9iq2K7Yr9mFINmK2YLZgdmEINmI2YrZgdiq2K0g2YjZhNinINmK2LnZitivINin2YTYqtir2KjZitiqLiAqLwpmdW5jdGlvbiBuYXZpZ2F0aW9uKHJlcSwgZXZlbnQpIHsKICByZXR1cm4gY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICB2YXIgc2VydmVkRnJvbUNhY2hlID0gZmFsc2U7CiAgICB2YXIgbmV0d29yayA9IGZldGNoKHJlcSwgeyBjYWNoZTogIm5vLWNhY2hlIiB9KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgaWYgKGNhY2hlYWJsZShyZXMpKSB7CiAgICAgICAgdmFyIGZyZXNoID0gZmluZ2VycHJpbnQocmVzKTsKICAgICAgICByZXR1cm4gY2FjaGUubWF0Y2goQkFTRSArICJpbmRleC5odG1sIikudGhlbihmdW5jdGlvbiAob2xkKSB7CiAgICAgICAgICB2YXIgY2hhbmdlZCA9ICFvbGQgfHwgZmluZ2VycHJpbnQob2xkKSAhPT0gZnJlc2g7CiAgICAgICAgICByZXR1cm4gUHJvbWlzZS5hbGwoWwogICAgICAgICAgICBjYWNoZS5wdXQoQkFTRSArICJpbmRleC5odG1sIiwgcmVzLmNsb25lKCkpLAogICAgICAgICAgICBjYWNoZS5wdXQoQkFTRSwgcmVzLmNsb25lKCkpCiAgICAgICAgICBdKS50aGVuKGZ1bmN0aW9uICgpIHsKICAgICAgICAgICAgaWYgKHNlcnZlZEZyb21DYWNoZSAmJiBjaGFuZ2VkKSB7CiAgICAgICAgICAgICAgcmV0dXJuIG5vdGlmeUNsaWVudHMoeyB0eXBlOiAicmFmZWVxaS11cGRhdGUtcmVhZHkiIH0pOwogICAgICAgICAgICB9CiAgICAgICAgICB9KTsKICAgICAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHJlczsgfSk7CiAgICAgIH0KICAgICAgcmV0dXJuIHJlczsKICAgIH0pOwogICAgLyog2KfZhNiq2K3Yr9mK2Ksg2YHZiiDYp9mE2K7ZhNmB2YrYqSDZitmD2YXZhCDYrdiq2Ykg2YTZiCDYp9mE2LXZgdit2Kkg2YHYqtit2Kog2YXZhiDYp9mE2YPYp9i0ICovCiAgICBpZiAoZXZlbnQgJiYgZXZlbnQud2FpdFVudGlsKSBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBudWxsOyB9KSk7CiAgICB2YXIgdGltZW91dCA9IG5ldyBQcm9taXNlKGZ1bmN0aW9uIChyZXNvbHZlKSB7CiAgICAgIHNldFRpbWVvdXQoZnVuY3Rpb24gKCkgeyByZXNvbHZlKG51bGwpOyB9LCA0MDAwKTsKICAgIH0pOwogICAgcmV0dXJuIFByb21pc2UucmFjZShbbmV0d29yay5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBudWxsOyB9KSwgdGltZW91dF0pCiAgICAgIC50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzKSByZXR1cm4gcmVzOwogICAgICAgIHNlcnZlZEZyb21DYWNoZSA9IHRydWU7CiAgICAgICAgcmV0dXJuIGNhY2hlLm1hdGNoKEJBU0UgKyAiaW5kZXguaHRtbCIpCiAgICAgICAgICAudGhlbihmdW5jdGlvbiAoaGl0KSB7IHJldHVybiBoaXQgfHwgY2FjaGUubWF0Y2goQkFTRSk7IH0pCiAgICAgICAgICAudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgICAgIHJldHVybiBoaXQgfHwgY2FjaGUubWF0Y2gocmVxLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KTsKICAgICAgICAgIH0pCiAgICAgICAgICAudGhlbihmdW5jdGlvbiAoaGl0KSB7IHJldHVybiBoaXQgfHwgbmV0d29yazsgfSk7CiAgICAgIH0pOwogIH0pOwp9CgovKiDZhdmE2YHYp9iqINin2YTZhdmI2YLYuSDZiNin2YTYrti32YjYtyDZiNin2YTZhdmD2KrYqNin2Kog2KfZhNiu2KfYsdis2YrYqTog2KfZhNmF2K3ZgdmI2Lgg2YrYqti52LHYtiDZgdmI2LHZi9inCiAgICjZgdin2YTYo9mI2YEg2YTYp9mK2YYg2LPYsdmK2Lkp2Iwg2YjYp9mE2KrYrdiv2YrYqyDZitiq2KzYp9ioINmI2YrYqtit2YHYuCDZgdmKINin2YTYrtmE2YHZitip2Iwg2YHYp9mE2YHYqtit2KkKICAg2KfZhNmE2Yog2KjYudiv2YfYpyDYqtio2YLZiSDYudmE2Ykg2KPYrdiv2Ksg2YbYs9iu2KkuINin2YTZhNmKINmF2LQg2YXYrdmB2YjYuCDYo9i12YTZi9inINmK2KrYrNin2Kgg2KjYp9mE2YbYqgogICDZiNmK2KrYrdmB2LjYjCDZg9iv2Ycg2YXZg9iq2KjYp9iqIFBERiDZiNmF2KfYs9itIFFSINio2YrYtNiq2LrZhNmI2Kcg2KPZiNmBINmE2KfZitmGINio2LnYryDYo9mI2YQg2KfYs9iq2K7Yr9in2YUuICovCmZ1bmN0aW9uIHN0YWxlV2hpbGVSZXZhbGlkYXRlKHJlcSwgZXZlbnQpIHsKICByZXR1cm4gY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7CiAgICByZXR1cm4gY2FjaGUubWF0Y2gocmVxLCB7IGlnbm9yZVNlYXJjaDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgdmFyIG5ldHdvcmsgPSBmZXRjaChyZXEsIHsgY2FjaGU6ICJuby1jYWNoZSIgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKGNhY2hlYWJsZShyZXMpKSByZXR1cm4gY2FjaGUucHV0KHJlcSwgcmVzLmNsb25lKCkpLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gcmVzOyB9KTsKICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBoaXQ7IH0pOwogICAgICBpZiAoZXZlbnQgJiYgZXZlbnQud2FpdFVudGlsKSBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBudWxsOyB9KSk7CiAgICAgIHJldHVybiBoaXQgfHwgbmV0d29yazsKICAgIH0pOwogIH0pOwp9CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgdmFyIHJlcSA9IGV2ZW50LnJlcXVlc3Q7CiAgdmFyIHVybDsKICB0cnkgeyB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOyB9IGNhdGNoIChlKSB7IHJldHVybjsgfQogIGlmIChzaG91bGRCeXBhc3MocmVxLCB1cmwpKSByZXR1cm47CiAgaWYgKHJlcS5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICBldmVudC5yZXNwb25kV2l0aChuYXZpZ2F0aW9uKHJlcSwgZXZlbnQpKTsKICB9IGVsc2UgewogICAgZXZlbnQucmVzcG9uZFdpdGgoc3RhbGVXaGlsZVJldmFsaWRhdGUocmVxLCBldmVudCkpOwogIH0KfSk7Cg==",
+        {updateViaCache:"none"});
+    });
+  }).then(function(reg){
+    if(!reg||!reg.pushManager)
+      throw new Error("no push manager");
+    return reg;
+  });
+  /* لو التسجيل علّق (بيئة معاينة مثلًا) ما نعلّقش الزر للأبد */
+  return Promise.race([attempt,new Promise(function(_,reject){
+    setTimeout(function(){ reject(new Error("sw timeout")); },10000);
+  })]);
+}
+function pushRequestPermission(){
+  return new Promise(function(resolve){
+    var settled=false;
+    function done(result){
+      if(settled) return; settled=true;
+      resolve(result||notifyPermission());
+    }
+    try{
+      var req=Notification.requestPermission(done);
+      if(req&&req.then) req.then(done).catch(function(){
+        done(notifyPermission());
+      });
+    }catch(e){ done(notifyPermission()); }
+  });
+}
+function pushFail(code){
+  pushBusy=false; pushStatusOverride="";
+  renderPushStatus();
+  toast(pushStatusText(code));
+  return {ok:false,reason:code};
+}
+function pushEnable(){
+  if(pushBusy) return Promise.resolve({ok:false,reason:"busy"});
+  pushStatusOverride="";
+  var code=pushStateCode();
+  if(code==="subscribed"){
+    /* مفعّلة أصلًا: حدّث الصف لو محتاج، من غير اشتراك جديد */
+    return pushRefreshOnOpen().then(function(){
+      renderPushStatus();
+      toast(pushStatusText("subscribed"));
+      return {ok:true,reason:"subscribed"};
+    });
+  }
+  if(code!=="ready") return Promise.resolve(pushFail(code));
+  pushBusy=true; renderPushStatus();
+  var en=state.lang==="en";
+  return pushRequestPermission().then(function(perm){
+    if(perm!=="granted"&&notifyPermission()!=="granted")
+      throw {pushCode:notifyPermission()==="denied"?"denied":"ready"};
+    return pushRegistration();
+  }).then(function(reg){
+    return reg.pushManager.getSubscription().then(function(existing){
+      var wanted=mcUrlBase64ToUint8Array(pushVapidKey());
+      if(existing&&existing.options&&
+         existing.options.applicationServerKey){
+        var cur=new Uint8Array(existing.options.applicationServerKey);
+        var same=cur.length===wanted.length&&
+          cur.every(function(b,i){ return b===wanted[i]; });
+        if(!same)
+          return existing.unsubscribe().then(function(){
+            return reg.pushManager.subscribe(
+              {userVisibleOnly:true,applicationServerKey:wanted});
+          });
+      }
+      if(existing) return existing;
+      return reg.pushManager.subscribe(
+        {userVisibleOnly:true,applicationServerKey:wanted});
+    });
+  }).then(function(sub){
+    var json=pushSubJson(sub);
+    if(!json) throw new Error("bad subscription");
+    var local=pushLocal();
+    local.enabled=true; local.choice="on";
+    local.endpoint=json.endpoint; local.keys=json.keys;
+    local.updatedAt=new Date().toISOString();
+    local.pendingSync=true;
+    savePushLocal(local);
+    /* إشعارات التطبيق المحلية تفضل شغالة ومربوطة بيها */
+    state.notifyOff=false; state.notifyInPage=true;
+    if(typeof saveNotifyPref==="function") saveNotifyPref();
+    return pushWriteRow();
+  }).then(function(wrote){
+    pushBusy=false;
+    if(typeof renderNotifyStatus==="function") renderNotifyStatus();
+    renderPushStatus();
+    toast(wrote
+      ?(en?"Phone notifications are on ✓":"إشعارات التلفون اتفعّلت ✓")
+      :pushStatusText("subscribed"));
+    return {ok:true,reason:"subscribed",wrote:!!wrote};
+  }).catch(function(err){
+    pushBusy=false;
+    if(err&&err.pushCode) return pushFail(err.pushCode);
+    pushStatusOverride=en
+      ?"We could not turn on phone notifications right now — try again. In-app notifications keep working as they are."
+      :"ما قدرناش نفعّل إشعارات التلفون دلوقتي — جرّب تاني. إشعارات التطبيق جوه الصفحة شغالة زي ما هي.";
+    renderPushStatus();
+    toast(pushStatusOverride);
+    return {ok:false,reason:"error"};
+  });
+}
+function pushDisable(){
+  if(pushBusy) return Promise.resolve({ok:false,reason:"busy"});
+  pushBusy=true; pushStatusOverride=""; renderPushStatus();
+  var en=state.lang==="en";
+  var unsub=pushSupported()
+    ?pushRegistration().then(function(reg){
+       return reg.pushManager.getSubscription();
+     }).then(function(sub){
+       return sub?sub.unsubscribe():true;
+     }).catch(function(){ return false; })
+    :Promise.resolve(true);
+  return unsub.then(function(){
+    var local=pushLocal();
+    local.enabled=false; local.choice="off";
+    local.pendingSync=true;
+    savePushLocal(local);
+    /* الإيقاف بيكتب enabled:false للبوت؛ الضيف مالوش صف أصلًا */
+    return pushGuest()?Promise.resolve(false):pushWriteRow();
+  }).then(function(wrote){
+    pushBusy=false;
+    var local=pushLocal();
+    if(pushGuest()&&local.pendingSync){
+      local.pendingSync=false; savePushLocal(local);
+    }
+    renderPushStatus();
+    toast(en?"Phone notifications are off — in-app notifications keep working"
+            :"اتوقفت إشعارات التلفون — وإشعارات التطبيق جوه الصفحة شغالة زي ما هي");
+    return {ok:true,reason:"disabled",wrote:!!wrote};
+  });
+}
+/* عند فتح التطبيق: لو الإذن ممنوح والاشتراك موجود، حدّث صف
+   mc1push لو الـendpoint اتغيّر أو الصف قديم أو فيه كتابة
+   معلّقة. اختيار الإيقاف الصريح بيتحترم ومش بيترجع لوحده. */
+function pushRefreshOnOpen(){
+  if(pushRefreshInFlight||pushGuest()) return Promise.resolve(false);
+  var local=pushLocal();
+  if(local.choice==="off"){
+    if(local.pendingSync&&navigator.onLine!==false)
+      return pushWriteRow().then(function(ok){
+        renderPushStatus(); return ok;
+      });
+    return Promise.resolve(false);
+  }
+  if(!pushSupported()||notifyPermission()!=="granted")
+    return Promise.resolve(false);
+  pushRefreshInFlight=true;
+  return pushRegistration().then(function(reg){
+    return reg.pushManager.getSubscription();
+  }).then(function(sub){
+    pushRefreshInFlight=false;
+    if(!sub) return false;
+    var json=pushSubJson(sub);
+    if(!json) return false;
+    var cur=pushLocal();
+    var endpointChanged=cur.endpoint!==json.endpoint;
+    var age=cur.updatedAt
+      ?Date.now()-new Date(cur.updatedAt).getTime():Infinity;
+    var stale=!(age>=0&&age<24*60*60*1000);
+    if(!endpointChanged&&!stale&&!cur.pendingSync&&cur.enabled)
+      return false;
+    cur.enabled=true; cur.choice="on";
+    cur.endpoint=json.endpoint; cur.keys=json.keys;
+    cur.pendingSync=true;
+    savePushLocal(cur);
+    return pushWriteRow().then(function(ok){
+      renderPushStatus(); return ok;
+    });
+  }).catch(function(){
+    pushRefreshInFlight=false;
+    return false;
+  });
+}
+function pushOnAccountOpen(){
+  renderPushStatus();
+  pushRefreshOnOpen();
+}
+if($("pushEnableBtn"))
+  $("pushEnableBtn").addEventListener("click",function(){ pushEnable(); });
+if($("pushDisableBtn"))
+  $("pushDisableBtn").addEventListener("click",function(){ pushDisable(); });
+document.querySelectorAll("[data-push-pref]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var k=b.getAttribute("data-push-pref");
+    if(["tasks","adhkar","prayer"].indexOf(k)<0) return;
+    var local=pushLocal();
+    local.prefs[k]=local.prefs[k]===false?true:false;
+    savePushLocal(local);
+    pushStatusOverride="";
+    renderPushStatus();
+    /* لو الاشتراك شغال، التفضيل الجديد بيتحفظ للبوت على طول */
+    if(local.enabled&&local.endpoint&&!pushGuest())
+      pushWriteRow().then(function(){ renderPushStatus(); });
+  });
+});
+window.McPush={enable:pushEnable,disable:pushDisable,
+  refresh:pushRefreshOnOpen,render:renderPushStatus,
+  state:pushStateCode};
+pushReady=true;
+renderPushStatus();
+setTimeout(pushRefreshOnOpen,2500);
+window.addEventListener("online",function(){ pushRefreshOnOpen(); });
 
 /* ================= Tool: feedback (مرجع التطوير) ================= */
 var fbRating=0;
@@ -40469,6 +41065,7 @@ function renderAccountSheet(){
   applyExplain(explainOn(),false);
   renderAccountNotify();
   if(typeof renderAccountBackup==="function") renderAccountBackup();
+  if(typeof renderPushStatus==="function") renderPushStatus();
   if(typeof renderMcSync==="function") renderMcSync();
   if(typeof refreshInstallBtns==="function") refreshInstallBtns();
 }
@@ -40542,6 +41139,7 @@ if($("accountNotifyDeviceBtn"))
 function openAccountSheet(){
   renderAccountSheet();
   if(typeof backupOnAccountOpen==="function") backupOnAccountOpen();
+  if(typeof pushOnAccountOpen==="function") pushOnAccountOpen();
   $("accountSheet").hidden=false;
   $("accountClose").focus();
 }
