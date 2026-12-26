@@ -8310,7 +8310,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
         <div class="tool-row">
           <button class="btn primary" id="vnRecord" type="button">سجّل ملاحظة صوتية</button>
         </div>
-        <div id="vnRec" hidden></div>
+        <div class="voice-rec" id="vnRec" hidden></div>
         <div id="vnList"></div>
       </div>
     </div>
@@ -33568,46 +33568,113 @@ function voiceBarsHtml(peaks){
   }).join("");
 }
 function createVoiceRecorder(mount,opts){
+  /* مسجّل ما يعلّقش أبدًا: كل حالة ليها زر إلغاء شغال، والإلغاء فوري
+     (ما بيستناش MediaRecorder)، والوقف ليه حارس بمهلة — لو onstop
+     ما جاش بنخلّص باللي اتجمع ونحرر الميكروفون ونرجّع الواجهة.
+     وفتح الميكروفون نفسه ليه مهلة وزر إلغاء من أول لحظة. وأي تعليق
+     من دول بيتبعت تقرير Sentry صريح captureMessage (من غير أي بيانات
+     مستخدم: نوع التعليق وحالة المسجّل بس)، لأن التعليق ما بيرميش
+     exception فمش هيوصل لوحده. */
   var R={state:"idle",stream:null,recorder:null,chunks:[],mime:"",
-    samples:[],level:0,elapsedBase:0,startedAt:0,timer:null,raf:null,
-    actx:null,analyser:null,recog:null,wantRecog:false,recogFailed:false,
-    finalText:"",interimText:"",blob:null,url:"",dur:0,peaks:[],
-    previewAudio:null,discard:false};
+    samples:[],level:0,elapsedBase:0,startedAt:0,stateSince:0,
+    timer:null,raf:null,actx:null,analyser:null,recog:null,
+    wantRecog:false,recogFailed:false,finalText:"",interimText:"",
+    blob:null,url:"",dur:0,peaks:[],previewAudio:null,discard:false,
+    session:0,stopWatch:null,startWatch:null,finishing:false,reported:{}};
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   function elapsed(){
     return R.elapsedBase+(R.state==="recording"
       ? (Date.now()-R.startedAt)/1000 : 0);
   }
   function setState(st){
-    R.state=st;
-    mount.hidden=st==="idle";
-    mount.classList.toggle("paused",st==="paused");
-    if(opts.onState) opts.onState(st);
+    R.state=st; R.stateSince=Date.now();
+    try{ mount.hidden=st==="idle"; }catch(e){}
+    try{ mount.classList.toggle("paused",st==="paused"); }catch(e){}
+    if(opts.onState){ try{ opts.onState(st); }catch(e){} }
   }
-  function tr(){ if(state.lang==="en") translateNode(mount); }
+  function tr(){ try{ if(state.lang==="en") translateNode(mount); }catch(e){} }
+  /* تقرير تعليق صريح لـSentry: قيم معدودة آمنة بس (نوع التعليق
+     والحالات)، من غير نص ولا صوت ولا أي بيانات مستخدم. ملحوظة:
+     beforeSend في إعداد Sentry بيمسح tags وextra، فالمعلومة كلها
+     في نص الرسالة نفسه. ولو Sentry ما حمّلش، دي no-op والتطبيق
+     بيكمل عادي. مرة واحدة لكل نوع في جلسة التسجيل الواحدة. */
+  function hangReport(kind,extra){
+    try{
+      if(R.reported[kind]) return;
+      R.reported[kind]=true;
+      if(!window.Sentry||typeof window.Sentry.captureMessage!=="function")
+        return;
+      var recState="none";
+      try{ if(R.recorder) recState=String(R.recorder.state||"unknown"); }
+      catch(e){}
+      window.Sentry.captureMessage(
+        "voice-recorder hang: "+kind+
+        " state="+R.state+" recorder="+recState+
+        (extra?" "+extra:""),"warning");
+    }catch(e){ /* التقرير لو وقع ما يوقفش التسجيل ولا الواجهة */ }
+  }
+  function errName(e){
+    return (e&&e.name)?String(e.name).replace(/[^A-Za-z0-9_-]/g,""):"Error";
+  }
+  function clearWatch(){
+    if(R.stopWatch){ clearTimeout(R.stopWatch); R.stopWatch=null; }
+    if(R.startWatch){ clearTimeout(R.startWatch); R.startWatch=null; }
+  }
   function stopRecog(){
     R.wantRecog=false;
-    if(R.recog){ try{ R.recog.stop(); }catch(e){} R.recog=null; }
+    var recog=R.recog; R.recog=null;
+    if(recog){
+      try{ recog.onresult=null; recog.onerror=null; recog.onend=null; }
+      catch(e){}
+      try{ recog.stop(); }
+      catch(e){ try{ if(recog.abort) recog.abort(); }catch(e2){} }
+    }
   }
-  function cleanupMedia(){
+  /* تحرير الميكروفون وكل الموارد: كل خطوة لوحدها في try، فخطوة
+     واقعة ما تمنعش الباقي ولا تسيب الميك شغال */
+  function releaseMedia(){
+    clearWatch();
     stopRecog();
     if(R.timer){ clearInterval(R.timer); R.timer=null; }
     if(R.raf){ cancelAnimationFrame(R.raf); R.raf=null; }
-    if(R.stream){
-      R.stream.getTracks().forEach(function(t){ t.stop(); });
-      R.stream=null;
+    var rec=R.recorder; R.recorder=null;
+    if(rec){
+      try{ rec.ondataavailable=null; rec.onstop=null; rec.onerror=null; }
+      catch(e){}
+      try{ if(rec.state&&rec.state!=="inactive") rec.stop(); }catch(e){}
     }
-    if(R.actx){ try{ R.actx.close(); }catch(e){} R.actx=null; }
-    R.analyser=null; R.recorder=null;
+    var stream=R.stream; R.stream=null;
+    if(stream){
+      try{
+        stream.getTracks().forEach(function(t){
+          try{ t.onended=null; }catch(e){}
+          try{ t.stop(); }catch(e){}
+        });
+      }catch(e){}
+    }
+    if(R.actx){
+      var actx=R.actx; R.actx=null;
+      try{
+        var p=actx.close();
+        if(p&&p.catch) p.catch(function(){});
+      }catch(e){}
+    }
+    R.analyser=null;
   }
+  /* رجوع مضمون للواجهة: بيحصل مهما وقع في التنضيف */
   function reset(keepUrl){
-    cleanupMedia();
-    if(R.previewAudio){ R.previewAudio.pause(); R.previewAudio=null; }
-    if(R.url&&!keepUrl) URL.revokeObjectURL(R.url);
+    R.session++; /* أي callback متأخر من الجلسة دي يبقى لاغي */
+    R.finishing=false;
+    try{ releaseMedia(); }catch(e){}
+    if(R.previewAudio){
+      try{ R.previewAudio.pause(); }catch(e){}
+      R.previewAudio=null;
+    }
+    if(R.url&&!keepUrl){ try{ URL.revokeObjectURL(R.url); }catch(e){} }
     R.chunks=[]; R.samples=[]; R.finalText=""; R.interimText="";
     R.blob=null; R.url=""; R.dur=0; R.peaks=[]; R.elapsedBase=0;
     R.recogFailed=false; R.discard=false;
-    mount.innerHTML="";
+    try{ mount.innerHTML=""; }catch(e){}
     if(voiceRecActive===api) voiceRecActive=null;
     setState("idle");
   }
@@ -33626,13 +33693,14 @@ function createVoiceRecorder(mount,opts){
         (SR&&!R.recogFailed?"كلامك هيتكتب هنا وانت بتتكلم…":"")+"</span>";
   }
   function startRecog(){
-    if(!SR||R.recogFailed) return;
+    if(!SR||R.recogFailed||R.recog) return;
     var recog;
     try{ recog=new SR(); }catch(e){ R.recogFailed=true; return; }
     R.recog=recog; R.wantRecog=true;
     recog.lang=state.lang==="en"?"en-US":"ar-EG";
     recog.continuous=true; recog.interimResults=true; recog.maxAlternatives=1;
     recog.onresult=function(e){
+      if(R.recog!==recog) return;
       var interim="";
       for(var i=e.resultIndex;i<e.results.length;i++){
         var txt=e.results[i][0].transcript;
@@ -33644,15 +33712,17 @@ function createVoiceRecorder(mount,opts){
       liveTranscript();
     };
     recog.onerror=function(e){
+      if(R.recog!==recog) return;
       if(e.error==="not-allowed"||e.error==="service-not-allowed"||
          e.error==="language-not-supported"){
         R.recogFailed=true; R.wantRecog=false; liveTranscript();
       }
     };
     recog.onend=function(){
+      if(R.recog!==recog) return;
       if(R.wantRecog&&R.state==="recording"){
         setTimeout(function(){
-          if(R.wantRecog&&R.state==="recording"){
+          if(R.recog===recog&&R.wantRecog&&R.state==="recording"){
             try{ recog.start(); }catch(e){}
           }
         },250);
@@ -33661,9 +33731,10 @@ function createVoiceRecorder(mount,opts){
     try{ recog.start(); }catch(e){}
   }
   function startLevel(){
+    if(R.raf){ cancelAnimationFrame(R.raf); R.raf=null; }
     var bars=mount.querySelectorAll(".vr-level i");
     var AC=window.AudioContext||window.webkitAudioContext;
-    if(AC&&R.stream){
+    if(AC&&R.stream&&!R.actx){
       try{
         R.actx=new AC();
         var src=R.actx.createMediaStreamSource(R.stream);
@@ -33672,9 +33743,17 @@ function createVoiceRecorder(mount,opts){
         src.connect(R.analyser);
       }catch(e){ R.analyser=null; }
     }
+    if(R.actx&&R.actx.state==="suspended"&&R.actx.resume){
+      try{
+        var rp=R.actx.resume();
+        if(rp&&rp.catch) rp.catch(function(){});
+      }catch(e){}
+    }
     var data=R.analyser?new Uint8Array(R.analyser.frequencyBinCount):null;
+    var my=R.session;
     function frame(){
-      if(R.state!=="recording"&&R.state!=="paused") return;
+      if(my!==R.session){ R.raf=null; return; }
+      if(R.state!=="recording"&&R.state!=="paused"){ R.raf=null; return; }
       if(R.state==="recording"){
         var level=0.08;
         if(R.analyser){
@@ -33698,6 +33777,17 @@ function createVoiceRecorder(mount,opts){
     }
     frame();
   }
+  function renderStarting(){
+    mount.innerHTML=
+      '<div class="vr-top"><span class="vr-dot" aria-hidden="true"></span>'+
+      '<span class="vr-status" aria-live="polite">بنفتح الميكروفون…</span></div>'+
+      '<p class="vr-note">لو ظهر طلب إذن الميكروفون وافق عليه عشان '+
+        "يبدأ التسجيل.</p>"+
+      '<div class="vr-actions">'+
+      '<button class="btn danger" type="button" data-vr="cancel">إلغاء</button>'+
+      "</div>";
+    tr();
+  }
   function renderRecording(){
     mount.innerHTML=
       '<div class="vr-top"><span class="vr-dot" aria-hidden="true"></span>'+
@@ -33720,46 +33810,107 @@ function createVoiceRecorder(mount,opts){
       '<button class="btn danger" type="button" data-vr="cancel">إلغاء</button>'+
       "</div>";
     liveTranscript();
-    mount.querySelector('[data-vr="stop"]').addEventListener("click",stop);
-    mount.querySelector('[data-vr="pause"]').addEventListener("click",togglePause);
-    mount.querySelector('[data-vr="cancel"]').addEventListener("click",function(){
-      R.discard=true;
-      if(R.recorder&&R.recorder.state!=="inactive") R.recorder.stop();
-      else reset(false);
-    });
+    tr();
+  }
+  function renderStopping(){
+    mount.innerHTML=
+      '<div class="vr-top"><span class="vr-dot" aria-hidden="true"></span>'+
+      '<span class="vr-status" aria-live="polite">بيوقف التسجيل…</span>'+
+      '<span class="vr-time">'+fmtDur(R.elapsedBase)+"</span></div>"+
+      '<div class="vr-actions">'+
+      '<button class="btn vr-stop" type="button" data-vr="stop">'+
+        '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'+
+        "وقّف التسجيل</button>"+
+      '<button class="btn danger" type="button" data-vr="cancel">إلغاء</button>'+
+      "</div>";
     tr();
   }
   function tick(){
-    var el=mount.querySelector(".vr-time");
-    if(el) el.textContent=fmtDur(elapsed());
-    if(R.state==="recording"){
-      R.samples.push(Math.max(0.12,Math.min(1,R.level)));
-      if(elapsed()>=opts.maxSec){
-        toast("وصلت للحد الأقصى للتسجيل، فوقفناه.");
-        stop();
+    try{
+      if(R.state!=="recording"&&R.state!=="paused") return;
+      /* لو المسجّل مات من نفسه (النظام قفل الميك مثلًا) نخلّص
+         باللي اتسجل بدل ما الواجهة تفضل معلّقة على «بيسجل» */
+      if(R.recorder&&R.recorder.state==="inactive"){
+        hangReport("recorder-inactive");
+        finishToPreview();
+        return;
       }
-    }
+      var el=mount.querySelector(".vr-time");
+      if(el) el.textContent=fmtDur(elapsed());
+      if(R.state==="recording"){
+        R.samples.push(Math.max(0.12,Math.min(1,R.level)));
+        if(elapsed()>=opts.maxSec){
+          toast("وصلت للحد الأقصى للتسجيل، فوقفناه.");
+          requestStop(false);
+        }
+      }
+    }catch(e){}
   }
+  /* الوقف المؤقت بيبدّل الواجهة دايمًا حتى لو pause/resume رموا */
   function togglePause(){
-    if(!R.recorder) return;
-    if(R.state==="recording"&&R.recorder.pause){
+    if(R.state==="recording"){
       R.elapsedBase=elapsed();
-      try{ R.recorder.pause(); }catch(e){}
       stopRecog();
+      if(R.recorder&&R.recorder.pause){
+        try{ R.recorder.pause(); }
+        catch(e){ hangReport("pause-threw","error="+errName(e)); }
+      }
       setState("paused");
       renderRecording(); startLevel();
-    }else if(R.state==="paused"&&R.recorder.resume){
+    }else if(R.state==="paused"){
       R.startedAt=Date.now();
-      try{ R.recorder.resume(); }catch(e){}
+      if(R.recorder&&R.recorder.resume){
+        try{ R.recorder.resume(); }
+        catch(e){ hangReport("resume-threw","error="+errName(e)); }
+      }
       setState("recording");
       renderRecording(); startLevel(); startRecog();
     }
   }
-  function stop(){
-    if(R.state==="paused") R.elapsedBase=elapsed();
-    else if(R.state==="recording") R.elapsedBase=elapsed();
+  /* قلب الإصلاح: الإلغاء فوري وما بيستناش حد، والوقف ليه مهلة
+     بعدها بنخلّص باللي اتجمع. مفيش حالة من غير مخرج. */
+  function requestStop(discard){
+    if(R.state==="idle"){ return; }
+    if(discard){
+      if(R.state==="stopping"||
+         (R.state==="starting"&&Date.now()-R.stateSince>8000))
+        hangReport("cancel-while-"+R.state,
+          "waitedMs="+(Date.now()-R.stateSince));
+      reset(false);
+      return;
+    }
+    if(R.state==="preview"){ return; }
+    if(R.state==="starting"){ reset(false); return; }
+    if(R.state==="stopping"){
+      /* دوسة وقف تانية = المستخدم حس إن الزر ما استجابش: اخلص دلوقتي */
+      hangReport("stop-force","waitedMs="+(Date.now()-R.stateSince));
+      finishToPreview();
+      return;
+    }
+    /* recording / paused */
+    R.elapsedBase=elapsed();
+    R.discard=false;
     stopRecog();
-    if(R.recorder&&R.recorder.state!=="inactive") R.recorder.stop();
+    setState("stopping");
+    renderStopping();
+    var rec=R.recorder;
+    if(!rec||!rec.state||rec.state==="inactive"){
+      finishToPreview();
+      return;
+    }
+    var my=R.session;
+    R.stopWatch=setTimeout(function(){
+      R.stopWatch=null;
+      if(my===R.session&&R.state==="stopping"){
+        hangReport("stop-timeout","waitedMs=1500");
+        finishToPreview();
+      }
+    },1500);
+    try{ rec.stop(); }
+    catch(e){
+      hangReport("stop-threw","error="+errName(e));
+      finishToPreview();
+    }
   }
   function renderPreview(){
     mount.innerHTML=
@@ -33827,7 +33978,8 @@ function createVoiceRecorder(mount,opts){
       var out={blob:R.blob,url:R.url,dur:R.dur,mime:R.mime,
         peaks:R.peaks.slice(),transcript:ta.value.trim()};
       reset(!!opts.keepUrl);
-      opts.onDone(out);
+      try{ opts.onDone(out); }
+      catch(e){ toast("معرفناش نحفظ التسجيل — حاول تاني."); }
     });
     mount.querySelector('[data-vr="again"]').addEventListener("click",function(){
       reset(false);
@@ -33843,74 +33995,180 @@ function createVoiceRecorder(mount,opts){
     },60);
   }
   function finishToPreview(){
-    var dur=R.elapsedBase;
-    cleanupMedia();
-    if(R.discard){ reset(false); return; }
-    var blob=new Blob(R.chunks,{type:R.mime||"audio/webm"});
+    if(R.finishing) return;
+    if(R.state!=="recording"&&R.state!=="paused"&&R.state!=="stopping")
+      return;
+    R.finishing=true;
+    var dur=R.state==="stopping"?R.elapsedBase:elapsed();
+    var chunks=R.chunks, discard=R.discard;
+    try{ releaseMedia(); }catch(e){}
+    R.finishing=false;
+    if(discard){ reset(false); return; }
+    var blob;
+    try{ blob=new Blob(chunks,{type:R.mime||"audio/webm"}); }
+    catch(e){
+      reset(false);
+      toast("معرفناش نحفظ التسجيل — حاول تاني.");
+      return;
+    }
     if(dur<0.5||blob.size<800){
       reset(false);
       toast("التسجيل قصير أوي — اتكلم شوية الأول.");
       return;
     }
     R.blob=blob; R.dur=dur;
-    R.url=URL.createObjectURL(blob);
+    try{ R.url=URL.createObjectURL(blob); }catch(e){ R.url=""; }
     R.peaks=voicePeaks(R.samples,36);
     setState("preview");
     renderPreview();
   }
+  function failStart(my,err){
+    if(my!==R.session||R.state==="idle") return;
+    reset(false);
+    if(err&&(err.name==="NotAllowedError"||err.name==="SecurityError"))
+      toast("محتاج إذن الميكروفون. اسمح بيه وحاول تاني.");
+    else if(err&&(err.name==="NotFoundError"||err.name==="OverconstrainedError"))
+      toast("مش لاقي ميكروفون على الجهاز ده.");
+    else
+      toast("معرفناش نبدأ التسجيل — حاول تاني.");
+  }
+  /* أزرار التسجيل بتتسمع مرة واحدة بالتفويض على الحاوية، فبتفضل
+     شغالة مهما اترسمت الواجهة من جديد، وأي خطأ غير متوقع فيها
+     بيرجّع الواجهة ويحرر الميكروفون بدل ما يعلّق التطبيق */
+  mount.addEventListener("click",function(e){
+    var act="";
+    try{
+      if(R.state==="idle"||R.state==="preview") return;
+      var btn=(e.target&&e.target.closest)
+        ? e.target.closest("[data-vr]") : null;
+      if(!btn||!mount.contains(btn)) return;
+      act=btn.getAttribute("data-vr")||"";
+      if(act==="stop") requestStop(false);
+      else if(act==="pause") togglePause();
+      else if(act==="cancel") requestStop(true);
+    }catch(err){
+      hangReport("button-error","action="+(act||"unknown")+
+        " error="+errName(err));
+      try{ reset(false); }catch(e2){}
+    }
+  });
   var api={
     busy:function(){ return R.state!=="idle"; },
-    cancel:function(){ if(R.state!=="idle"){
-      R.discard=true;
-      if(R.recorder&&R.recorder.state!=="inactive") R.recorder.stop();
-      else reset(false);
-    }},
+    state:function(){ return R.state; },
+    cancel:function(){
+      try{ requestStop(true); }
+      catch(e){ try{ reset(false); }catch(e2){} }
+    },
     start:function(){
       if(R.state!=="idle") return;
-      if(voiceRecActive&&voiceRecActive!==api) voiceRecActive.cancel();
+      if(voiceRecActive&&voiceRecActive!==api){
+        try{ voiceRecActive.cancel(); }catch(e){}
+      }
       voiceRecActive=api;
+      R.session++; var my=R.session;
+      R.discard=false; R.finishing=false; R.reported={};
+      R.chunks=[]; R.samples=[]; R.finalText=""; R.interimText="";
+      R.elapsedBase=0; R.blob=null; R.url=""; R.dur=0; R.peaks=[];
+      R.recogFailed=false;
       setState("starting");
-      mount.innerHTML='<div class="vr-top"><span class="vr-dot" aria-hidden="true"></span>'+
-        '<span class="vr-status">بيسجل دلوقتي… اتكلم</span></div>';
-      tr();
-      navigator.mediaDevices.getUserMedia({
-        audio:{echoCancellation:true,noiseSuppression:true}
-      }).then(function(stream){
-        if(R.state!=="starting"){
-          stream.getTracks().forEach(function(t){ t.stop(); });
+      renderStarting();
+      /* حارس فتح الميكروفون: إذن أو جهاز علّق ما يعلّقش الواجهة،
+         وزر الإلغاء موجود من أول لحظة أصلًا */
+      R.startWatch=setTimeout(function(){
+        R.startWatch=null;
+        if(my===R.session&&R.state==="starting"){
+          hangReport("start-timeout","waitedMs=30000");
+          reset(false);
+          toast("الميكروفون ما ردش. حاول تاني واسمح بالإذن لو ظهر.");
+        }
+      },30000);
+      var gum;
+      try{
+        gum=navigator.mediaDevices.getUserMedia({
+          audio:{echoCancellation:true,noiseSuppression:true}});
+      }catch(err){
+        hangReport("start-threw","error="+errName(err));
+        failStart(my,err);
+        return;
+      }
+      if(!gum||typeof gum.then!=="function"){
+        hangReport("start-threw","error=NoPromise");
+        failStart(my,new Error("getUserMedia"));
+        return;
+      }
+      gum.then(function(stream){
+        if(my!==R.session||R.state!=="starting"){
+          /* المستخدم لغى أو المهلة خلصت قبل ما الميك يفتح:
+             نقفل اللي وصل متأخر على طول */
+          try{
+            stream.getTracks().forEach(function(t){
+              try{ t.stop(); }catch(e){}
+            });
+          }catch(e){}
           return;
         }
-        R.stream=stream; R.chunks=[]; R.samples=[];
-        R.finalText=""; R.interimText=""; R.elapsedBase=0;
+        if(R.startWatch){ clearTimeout(R.startWatch); R.startWatch=null; }
+        R.stream=stream;
+        try{
+          stream.getTracks().forEach(function(t){
+            t.onended=function(){
+              if(my===R.session&&
+                 (R.state==="recording"||R.state==="paused")){
+                hangReport("track-ended");
+                requestStop(false);
+              }
+            };
+          });
+        }catch(e){}
         R.mime=voiceMime();
         try{
           R.recorder=new MediaRecorder(stream,R.mime
             ? {mimeType:R.mime,audioBitsPerSecond:64000} : undefined);
-        }catch(e){
-          R.mime="";
-          R.recorder=new MediaRecorder(stream);
+        }catch(e1){
+          try{
+            R.mime="";
+            R.recorder=new MediaRecorder(stream);
+          }catch(e2){
+            hangReport("start-threw","error="+errName(e2));
+            failStart(my,e2);
+            return;
+          }
         }
         if(R.recorder.mimeType) R.mime=R.recorder.mimeType;
         R.recorder.ondataavailable=function(e){
+          if(my!==R.session) return;
           if(e.data&&e.data.size) R.chunks.push(e.data);
         };
-        R.recorder.onstop=finishToPreview;
+        R.recorder.onstop=function(){
+          if(my!==R.session) return;
+          finishToPreview();
+        };
+        R.recorder.onerror=function(e){
+          if(my!==R.session) return;
+          if(R.state==="recording"||R.state==="paused"||
+             R.state==="stopping"){
+            hangReport("recorder-error",
+              "error="+errName(e&&e.error));
+            finishToPreview();
+          }
+        };
         R.startedAt=Date.now();
         setState("recording");
         renderRecording();
-        R.recorder.start(250);
+        try{ R.recorder.start(250); }
+        catch(e3){
+          try{ R.recorder.start(); }
+          catch(e4){
+            hangReport("start-threw","error="+errName(e4));
+            failStart(my,e4);
+            return;
+          }
+        }
         startLevel();
         startRecog();
+        if(R.timer) clearInterval(R.timer);
         R.timer=setInterval(tick,200);
-      }).catch(function(err){
-        reset(false);
-        if(err&&(err.name==="NotAllowedError"||err.name==="SecurityError"))
-          toast("محتاج إذن الميكروفون. اسمح بيه وحاول تاني.");
-        else if(err&&(err.name==="NotFoundError"||err.name==="OverconstrainedError"))
-          toast("مش لاقي ميكروفون على الجهاز ده.");
-        else
-          toast("معرفناش نبدأ التسجيل — حاول تاني.");
-      });
+      }).catch(function(err){ failStart(my,err); });
     }
   };
   return api;
@@ -39073,6 +39331,10 @@ var I18N=[
 ["سجّل بصوتك","Record with your voice"],
 ["المرفقات والملاحظة الصوتية بيتحفظوا مع المهمة لما تدوس «احفظ»، وبيروحوا مع نسختك الاحتياطية. تقدر كمان تلصق صورة على طول في خانة الملاحظة.","Attachments and the voice note are saved with the task when you tap Save, and travel with your backup. You can also paste an image straight into the note box."],
 ["بيسجل دلوقتي… اتكلم","Recording now… speak"],
+["بنفتح الميكروفون…","Opening the microphone…"],
+["لو ظهر طلب إذن الميكروفون وافق عليه عشان يبدأ التسجيل.","If a microphone permission prompt appears, allow it to start recording."],
+["بيوقف التسجيل…","Stopping the recording…"],
+["الميكروفون ما ردش. حاول تاني واسمح بالإذن لو ظهر.","The microphone did not respond. Try again and allow permission if prompted."],
 ["التسجيل واقف مؤقتًا","Recording paused"],
 ["وقّف التسجيل","Stop recording"],
 ["وقّف مؤقتًا","Pause"],
