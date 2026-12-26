@@ -276,7 +276,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     --bg:#fff0f4; --card:#ffffff; --card2:#ffe7ef; --ink:#4a2438; --muted:#85596b;
     --line:#f3c3d3; --accent:#ec6f99; --accent-ink:#4a2438; --accent-soft:#ffe3ec;
     --warn:#a85b1e; --danger:#c93a4b; --shadow:0 10px 30px rgba(238,127,162,.16);
-    --radius:16px; --rail:64px;
+    --radius:16px;
     --hero-a:#f9c9d8; --hero-b:#f28ba8;
     --deep-a:#a34a6d; --deep-b:#341627; --deep-accent:#f7a8bf;
   }
@@ -298,7 +298,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   button{font-family:inherit; cursor:pointer}
   input,select,textarea{font-family:inherit; color:var(--ink)}
   /* الجدول يملأ عرض الشاشة كله: موبايل أو تابلت أو لابتوب */
-  /* مساحة تحت زيادة عشان زر القائمة العائم ما يغطيش آخر المحتوى */
+  /* مساحة تحت زيادة عشان الشريط السفلي ما يغطيش آخر المحتوى */
   .wrap{width:100%; max-width:none; margin:0; padding:14px clamp(12px,2.5vw,40px) 96px}
 
   /* ---------- خانة الإعلان: شرائح بالتمرير بره في صفحة الدخول وجوه
@@ -933,12 +933,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     .blog-sort button{padding:5px 11px; font-size:.86rem}
   }
 
-  /* ---------- Tabs ---------- */
-  .tabs{position:sticky; top:0; z-index:5; display:flex; gap:8px; flex-wrap:wrap;
-    background:var(--bg); padding:14px 0 10px}
-  .tab{border:1px solid var(--line); background:var(--card); color:var(--ink);
-    border-radius:999px; padding:8px 20px; font-weight:600; font-size:1rem}
-  .tab[aria-selected="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
   section.panel{display:none}
   section.panel.active{display:block}
 
@@ -1049,7 +1043,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   .today-drag-hint{color:color-mix(in srgb,var(--hero-ink,#fff) 88%,transparent); font-size:.88rem; margin:10px 0 0}
 
   /* ---------- مفتاح الكتاب: الشروح ----------
-     مفتاح بكتاب/معلومات أعلى كارت مهارة النهاردة (ونفسه في القائمة):
+     مفتاح بكتاب/معلومات أعلى كارت مهارة النهاردة (ونفسه في الحساب):
      مفتوح = كل الشروح والكلام التوضيحي ظاهر، مقفول = مخفي والشكل
      أنضف وأهدى. الاختيار بيتحفظ ويتفتكر. اللي بيختفي هو الشرح بس:
      ملاحظات المستخدم وبياناته وحالات التنبيه والأخطاء والتأكيدات
@@ -1086,25 +1080,25 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   .explain-toggle:focus-visible{outline:3px solid var(--accent-text,var(--accent));
     outline-offset:2px}
   .today .explain-toggle:focus-visible{outline-color:var(--hero-ink,#fff)}
-  .explain-toggle-drawer{display:flex; width:100%; text-align:start;
+  .explain-toggle-row{display:flex; width:100%; text-align:start;
     background:var(--card2); border-color:var(--line); color:var(--ink);
     border-radius:14px; padding:10px 12px; min-height:52px}
-  html[dir="ltr"] .explain-toggle-drawer{padding:10px 12px}
-  .explain-toggle-drawer:hover{background:var(--accent-soft)}
-  .explain-toggle-drawer .et-ic{color:var(--accent-text,var(--accent))}
-  .explain-toggle-drawer .et-text{flex:1; min-width:0}
-  .explain-toggle-drawer .et-text strong{display:block; font-size:.98rem}
-  .explain-toggle-drawer .et-text small{display:block; color:var(--muted);
+  html[dir="ltr"] .explain-toggle-row{padding:10px 12px}
+  .explain-toggle-row:hover{background:var(--accent-soft)}
+  .explain-toggle-row .et-ic{color:var(--accent-text,var(--accent))}
+  .explain-toggle-row .et-text{flex:1; min-width:0}
+  .explain-toggle-row .et-text strong{display:block; font-size:.98rem}
+  .explain-toggle-row .et-text small{display:block; color:var(--muted);
     font-weight:500; font-size:.86rem; line-height:1.55; margin-top:2px}
-  .explain-toggle-drawer .explain-switch{background:var(--line)}
-  .explain-toggle-drawer[aria-checked="true"]{background:var(--accent-soft);
+  .explain-toggle-row .explain-switch{background:var(--line)}
+  .explain-toggle-row[aria-checked="true"]{background:var(--accent-soft);
     border-color:var(--accent); color:var(--ink)}
-  .explain-toggle-drawer[aria-checked="true"]:hover{background:var(--accent-soft)}
+  .explain-toggle-row[aria-checked="true"]:hover{background:var(--accent-soft)}
   @media (prefers-reduced-motion: reduce){
     .explain-switch,.explain-switch::after{transition:none}}
   /* وكمان: مفاتيح الألوان والرموز (التقويم والرسوم، من غير مفتاح
      المهارات اللي بيشتغل كأزرار إظهار وإخفاء)، ووصف الأوامر السريعة
-     اللي تحت كل زرار، وشرح المفتاح نفسه في القائمة، ووش/ضهر الفلاش
+     اللي تحت كل زرار، وشرح المفتاح نفسه في الحساب، ووش/ضهر الفلاش
      كارد، وحالة فراغ أزرار الاختصارات. وقوة كلمة المرور حالة، فبتفضل */
   html[data-explain="off"] :is(
     .explain,[class*="-sub"],[class*="-hint"],[class*="-desc"],
@@ -4706,109 +4700,10 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   :root[data-theme="6"] .cal-wday .cal-whead,
   :root[data-theme="6"] .cal-dayview .cal-dhead{color:#4a2438}
 
-  /* ---------- الشريط الجانبي الطويل + القائمة المنزلقة ---------- */
-  @media (max-width:560px){ :root{--rail:56px} }
   .wrap{padding-inline:clamp(10px,2.5vw,36px)}
-  /* المستطيل الجانبي مخفي برّه الشاشة على طول، وبيظهر بس بزر القائمة
-     العائم اللي تحت، أو بالسحب من حافة نفس الجنب اللي فيه الشريط لجوه */
-  .rail{position:fixed; top:0; bottom:0; inset-inline-start:0; width:var(--rail); z-index:70;
-    display:flex; flex-direction:column; align-items:center; gap:4px;
-    padding:calc(10px + env(safe-area-inset-top,0px)) 6px
-      calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    background:var(--card); border-inline-end:1px solid var(--line);
-    overflow-y:auto; scrollbar-width:none;
-    box-shadow:6px 0 24px rgba(15,30,60,.14);
-    transform:translateX(-106%); visibility:hidden;
-    transition:transform .28s ease,visibility .28s}
-  [dir="rtl"] .rail{transform:translateX(106%)}
-  [dir="ltr"] .rail{box-shadow:-6px 0 24px rgba(15,30,60,.14)}
-  body.rail-open .rail{transform:none; visibility:visible}
-  /* زر القائمة: دايرة عائمة تحت على نفس جنب الشريط — يمين في العربي
-     وشمال في الإنجليزي — فيها علامة الهمبرجر ☰، وبتفتح وتقفل الشريط الجانبي.
-     لما الشريط يفتح بتزحف جنبه وتفضل هي زر القفل، ولما المشغّل المصغّر
-     يظهر بتطلع فوقه عشان ما يغطوش بعض */
-  .rail-fab{position:fixed; z-index:69;
-    bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    width:58px; height:58px; min-height:58px; border:0; padding:0;
-    border-radius:50%;
-    background:var(--accent); color:var(--accent-ink);
-    box-shadow:0 8px 24px rgba(15,30,60,.32);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
-    transition:right .28s ease,left .28s ease,bottom .28s ease,filter .15s}
-  [dir="rtl"] .rail-fab{right:16px}
-  [dir="ltr"] .rail-fab{left:16px}
-  /* زر القائمة العائم همبرجر ☰: ٣ شرطات أفقية، مش نقاط */
-  .rail-fab i{display:block; width:24px; height:3px; border-radius:99px; background:currentColor}
-  .rail-fab:hover{filter:brightness(1.08)}
-  [dir="rtl"] body.rail-open .rail-fab{right:calc(var(--rail) + 14px)}
-  [dir="ltr"] body.rail-open .rail-fab{left:calc(var(--rail) + 14px)}
-  body.has-mini .rail-fab{
-    bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  body.has-quran-mini .rail-fab{
-    bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  body.has-mini.has-quran-mini .rail-fab{
-    bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .rail-burger{width:46px; height:46px; min-height:46px; border:0; border-radius:14px;
-    background:var(--accent); color:var(--accent-ink);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px}
-  .rail-burger i{display:block; width:22px; height:2.5px; border-radius:99px; background:currentColor}
-  .rail-burger:hover{filter:brightness(1.08)}
-  .rail-sep{width:30px; border-top:1px solid var(--line); margin:8px 0 6px}
-  .rail-btn{position:relative; width:100%; border:0; background:transparent; color:var(--muted);
-    border-radius:14px; padding:8px 2px 6px; display:flex; flex-direction:column;
-    align-items:center; gap:3px; font-size:.66rem; font-weight:700; line-height:1.25}
-  .rail-btn svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8;
-    stroke-linecap:round; stroke-linejoin:round}
-  .rail-btn:hover{color:var(--accent-text,var(--accent)); background:var(--card2)}
-  .rail-btn[aria-current="page"]{color:var(--accent-text,var(--accent)); background:var(--accent-soft)}
-  .rail-btn[aria-current="page"]::before{content:""; position:absolute; inset-inline-start:-6px;
-    top:22%; height:56%; width:3.5px; border-radius:99px; background:var(--accent)}
-  .rail-spacer{flex:1}
-  .rail-btn .rail-dots{display:flex; gap:3px}
-  .rail-btn .rail-dots i{width:9px; height:9px; border-radius:50%; border:1px solid var(--line)}
-  .menu-scrim{position:fixed; inset:0; z-index:71; background:rgba(8,15,30,.5);
-    opacity:0; visibility:hidden; transition:opacity .25s,visibility .25s}
-  .menu-scrim.show{opacity:1; visibility:visible}
-  .drawer{position:fixed; top:0; bottom:0; inset-inline-start:0; z-index:72;
-    width:min(348px,90vw); background:var(--card); color:var(--ink);
-    border-inline-end:1px solid var(--line); box-shadow:var(--shadow);
-    transform:translateX(-106%); visibility:hidden;
-    transition:transform .28s ease,visibility .28s;
-    overflow-y:auto; overscroll-behavior:contain;
-    padding:calc(16px + env(safe-area-inset-top,0px)) 18px
-      calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  [dir="rtl"] .drawer{transform:translateX(106%)}
-  .drawer.open{transform:none; visibility:visible}
-  body.menu-open{overflow:hidden}
-  .drawer-head{display:flex; align-items:center; justify-content:space-between; gap:10px}
-  .drawer-head h2{margin:0; font-size:1.35rem}
-  .drawer-close{width:40px; height:40px; min-height:40px; border-radius:50%;
-    border:1px solid var(--line); background:var(--card2); color:var(--muted); font-size:1.05rem}
-  .drawer-close:hover{color:var(--danger); border-color:var(--danger)}
-  .drawer-account{margin:10px 0 4px; background:var(--accent-soft); border:1px solid var(--line);
-    border-radius:14px; padding:10px 14px; font-weight:700; font-size:.95rem;
-    display:flex; align-items:center; gap:10px;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .drawer-account:empty{display:none}
-  /* صورة الحساب جنب الاسم في شريط القائمة الجانبية */
-  .drawer-account img{width:38px; height:38px; flex:none;
-    border-radius:50%; object-fit:cover; display:block;
-    border:2px solid color-mix(in srgb,#fff 85%,transparent)}
-  .drawer-account .who-txt{min-width:0; overflow:hidden;
-    text-overflow:ellipsis; white-space:nowrap}
-  .drawer-sec{margin-top:20px}
-  .drawer-sec>h3{margin:0 0 10px; font-size:.95rem; color:var(--muted)}
-  .drawer .tabs{position:static; flex-direction:column; flex-wrap:nowrap; gap:6px;
-    background:transparent; padding:0}
-  .drawer .tab{display:flex; align-items:center; gap:12px; text-align:start;
-    border-radius:14px; padding:12px 14px; font-size:1.04rem; width:100%}
-  .drawer .tab svg{width:22px; height:22px; flex:none; fill:none; stroke:currentColor;
-    stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
   /* خيارات الألوان صغيرة: دايرة واحدة لكل لون في صفين، من غير أرقام
      ولا أسماء ولا تفاصيل — الاسم في التلميح وقارئ الشاشة بس */
-  #themeSec{margin-top:16px}
-  #themeSec>h3{margin-bottom:8px}
-  .theme-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:7px}
+    .theme-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:7px}
   .theme-btn{display:flex; align-items:center; justify-content:center;
     border:1px solid var(--line); background:var(--card2);
     border-radius:12px; padding:0; min-height:44px}
@@ -4821,14 +4716,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
   .theme-btn .tcheck{visibility:hidden}
   .theme-btn[aria-pressed="true"] .tcheck{visibility:visible}
-  .drawer .lang-toggle{display:flex; width:100%}
-  .drawer .lang-toggle button{flex:1; padding:10px 16px; font-size:1rem}
-  .drawer-actions{display:grid; grid-template-columns:1fr 1fr; gap:8px}
-  .drawer-actions .btn{width:100%; padding:11px 10px; font-size:.95rem; text-align:center;
-    text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:7px}
-  .drawer-actions .btn.wide{grid-column:1/-1}
-  .drawer-actions .btn[hidden]{display:none}
-  @media (prefers-reduced-motion: reduce){ .drawer,.menu-scrim,.rail,.rail-fab{transition:none} }
 
   /* ---------- صفحات منفصلة: كل خانة صفحة لوحدها، والشات نافذة فوقها ----------
      الرئيسية (الإعلان + مهارة اليوم + السلسلة + الإحصائيات + الأسبوع)
@@ -6252,7 +6139,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
      السجل فوق على اليمين، التقويم فوق على الشمال، وتحت شريط
      أبيض: الرئيسية والمهام، زرار إضافة كبير في النص، العبادة
      والأدوات. */
-  .rail,.rail-fab{display:none !important}
   .wrap{padding-top:104px;
     padding-bottom:calc(122px + max(env(safe-area-inset-bottom,0px),
       var(--bottom-padding,0px)))}
@@ -6304,8 +6190,8 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     color:var(--accent-ink)}
   /* اسم التطبيق في نص الشريط العلوي بين السجل والتقويم، بالخط
      رقم ٢ اللي اختاره صاحب التطبيق: عريض عصري مدوّر (Fredoka)
-     وقلب وردي، والدوس عليه يفتح القائمة */
-  .top-menu-btn{pointer-events:auto; border:0; background:transparent;
+     وقلب وردي — اسم بس، مش زر */
+  .top-brand{pointer-events:none; background:transparent;
     color:var(--ink); min-width:0; height:54px; min-height:54px;
     padding:2px 4px 0; display:flex; align-items:center;
     justify-content:center}
@@ -6652,7 +6538,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   .account-actions .btn[hidden]{display:none}
   .account-actions .btn svg{width:20px; height:20px; fill:currentColor;
     flex:none}
-  .account-group .explain-toggle-drawer{background:var(--card);
+  .account-group .explain-toggle-row{background:var(--card);
     border:1px solid var(--line); margin-top:8px}
   /* حالة الإشعارات سطر حالة حقيقي، بيظهر حتى والشروح مقفولة */
   .account-notify-status{display:block; color:var(--muted);
@@ -6674,7 +6560,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     font-size:1rem; min-height:50px; font-weight:800}
   .push-enable[disabled]{opacity:.55; cursor:default}
   .push-prefs{display:grid; gap:8px; margin-top:10px}
-  .push-prefs .explain-toggle-drawer{margin-top:0}
+  .push-prefs .explain-toggle-row{margin-top:0}
   .push-disable{width:100%; margin-top:10px; padding:12px 14px;
     font-size:1rem; min-height:50px; font-weight:800}
   /* المزامنة التلقائية: كود المزامنة وحالتها في الحساب */
@@ -6792,9 +6678,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     <span>السجل</span>
   </button>
   <div class="top-clock top-date" id="topDate" aria-hidden="true"></div>
-  <button class="top-menu-btn" id="menuBtn" type="button"
-    aria-label="افتح القائمة" aria-expanded="false"
-    aria-controls="sideMenu"><span class="brand-name" dir="ltr">My companion<span class="brand-heart" aria-hidden="true">♥</span></span></button>
+  <div class="top-brand"><span class="brand-name" dir="ltr">My companion<span class="brand-heart" aria-hidden="true">♥</span></span></div>
   <div class="top-clock top-time" id="topTime" dir="ltr" aria-hidden="true"></div>
   <button class="top-nav-btn" type="button" data-nav="calendar">
     <span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15h.01M12 15h.01M16 15h.01"/></svg></span>
@@ -6862,7 +6746,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
         <button type="button" data-quick-choice="worship">العبادة</button>
         <button type="button" data-quick-choice="tools">الأدوات</button>
         <button type="button" data-quick-choice="history">السجل</button>
-        <button type="button" data-quick-choice="menu">القائمة</button>
       </div>
     </div>
   </div>
@@ -6976,7 +6859,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
         <button class="theme-btn" type="button" data-theme-btn="9" aria-pressed="false" aria-label="الخوخي الدافئ" title="الخوخي الدافئ"><span class="sw" style="background:#c2410c" aria-hidden="true"><span class="tcheck">✓</span></span></button>
         <button class="theme-btn" type="button" data-theme-btn="10" aria-pressed="false" aria-label="العنابي الهادي" title="العنابي الهادي"><span class="sw" style="background:#8e2a3c" aria-hidden="true"><span class="tcheck">✓</span></span></button>
       </div>
-      <button class="explain-toggle explain-toggle-drawer" type="button"
+      <button class="explain-toggle explain-toggle-row" type="button"
         role="switch" aria-checked="false" id="accountModeToggle"
         aria-label="الوضع الليلي">
         <span class="et-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
@@ -7036,7 +6919,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     <!-- مجموعة الإشعارات: مفتاح واحد يفعّل كل إشعارات التطبيق على الجهاز -->
     <div class="account-group">
       <h3>الإشعارات</h3>
-      <button class="explain-toggle explain-toggle-drawer" type="button"
+      <button class="explain-toggle explain-toggle-row" type="button"
         role="switch" aria-checked="false" id="accountNotifyToggle"
         aria-label="إشعارات التطبيق">
         <span class="et-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span>
@@ -7045,7 +6928,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
       </button>
       <button class="btn account-notify-device" type="button"
         id="accountNotifyDeviceBtn" hidden>فعّلها على الجهاز</button>
-      <button class="explain-toggle explain-toggle-drawer" type="button"
+      <button class="explain-toggle explain-toggle-row" type="button"
         role="switch" aria-checked="false" id="accountMuteToggle"
         aria-label="كتم صوت التنبيهات">
         <span class="et-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/></svg></span>
@@ -7063,19 +6946,19 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
           id="pushEnableBtn">فعّل إشعارات التلفون</button>
         <div class="push-prefs" id="pushPrefs" role="group"
           aria-label="أنواع إشعارات التلفون">
-          <button class="explain-toggle explain-toggle-drawer" type="button"
+          <button class="explain-toggle explain-toggle-row" type="button"
             role="switch" aria-checked="true" data-push-pref="tasks"
             aria-label="إشعارات المهام">
             <span class="et-text"><strong>المهام</strong></span>
             <span class="explain-switch" aria-hidden="true"></span>
           </button>
-          <button class="explain-toggle explain-toggle-drawer" type="button"
+          <button class="explain-toggle explain-toggle-row" type="button"
             role="switch" aria-checked="true" data-push-pref="adhkar"
             aria-label="إشعارات الأذكار">
             <span class="et-text"><strong>الأذكار</strong></span>
             <span class="explain-switch" aria-hidden="true"></span>
           </button>
-          <button class="explain-toggle explain-toggle-drawer" type="button"
+          <button class="explain-toggle explain-toggle-row" type="button"
             role="switch" aria-checked="true" data-push-pref="prayer"
             aria-label="إشعارات الصلاة">
             <span class="et-text"><strong>الصلاة</strong></span>
@@ -7090,11 +6973,21 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     <!-- مجموعة الشروح -->
     <div class="account-group">
       <h3>الشروح</h3>
-      <button class="explain-toggle explain-toggle-drawer" type="button" role="switch" aria-checked="false" data-explain-toggle aria-label="الشروح">
+      <button class="explain-toggle explain-toggle-row" type="button" role="switch" aria-checked="false" data-explain-toggle aria-label="الشروح">
         <span class="et-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.4 5.2 8 4.5 4.5 4.5v13c3.5 0 5.9.7 7.5 2 1.6-1.3 4-2 7.5-2v-13c-3.5 0-5.9.7-7.5 2z"/><path d="M12 10.2v3.6"/><circle cx="12" cy="8.2" r="1" fill="currentColor" stroke="none"/></svg></span>
         <span class="et-text"><strong>إظهار الشروح</strong><small>افتحها لعرض شرح قصير تحت كل قسم، واقفلها لإخفائه.</small></span>
         <span class="explain-switch" aria-hidden="true"></span>
       </button>
+    </div>
+
+    <!-- مجموعة التطبيق: ملء الشاشة والخلفية والخروج -->
+    <div class="account-group">
+      <h3>التطبيق</h3>
+      <div class="account-actions">
+        <button class="btn" id="fullscreenBtn" type="button">⛶ ملء الشاشة</button>
+        <button class="btn bg-btn" id="backgroundBtn" type="button">تشغيل في الخلفية</button>
+        <button class="btn exit-btn" id="exitBtn" type="button">خروج من My companion♥️</button>
+      </div>
     </div>
 
     <button class="account-logout" id="accountLogout" type="button">
@@ -7103,75 +6996,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     </button>
   </div>
 </div>
-
-<div class="menu-scrim" id="menuScrim"></div>
-<aside class="drawer" id="sideMenu" aria-label="القائمة" aria-hidden="true">
-  <div class="drawer-head">
-    <h2>القائمة</h2>
-    <button class="drawer-close" id="menuClose" type="button" aria-label="اقفل القائمة">✕</button>
-  </div>
-  <p class="drawer-account" id="accountWho"></p>
-
-  <div class="drawer-sec">
-    <h3>الصفحات</h3>
-    <nav class="tabs" role="tablist" aria-label="أقسام الجدول">
-      <button class="tab" role="tab" data-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M9.5 20v-6h5v6"/></svg><span>الرئيسية</span></button>
-      <button class="tab" role="tab" data-tab="week" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 15h3M14 15h3"/></svg><span>المهام</span></button>
-      <button class="tab" role="tab" data-tab="history" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>السجل</span></button>
-      <button class="tab" role="tab" data-tab="calendar" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M15.5 15.5a2.5 2.5 0 1 1-1.8-2.4"/></svg><span>التقويم</span></button>
-      <button class="tab" role="tab" data-tab="tools" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span>أدوات</span></button>
-      <button class="tab" role="tab" data-tab="worship" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10.2 4.6 7.7 4 4 4v12c3.7 0 6.2.6 8 2 1.8-1.4 4.3-2 8-2V4c-3.7 0-6.2.6-8 2z"/><path d="M12 6v12"/><path d="M6.8 7.6c1.2-.1 2.3.1 3.2.5M14 8.1c.9-.4 2-.6 3.2-.5M6.8 10.6c1.2-.1 2.3.1 3.2.5M14 11.1c.9-.4 2-.6 3.2-.5"/><path d="M5 21l7-3 7 3"/></svg><span>عبادة</span></button>
-      <button class="tab" role="tab" data-tab="chat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg><span>كلّم My companion♥️</span></button>
-    </nav>
-  </div>
-
-  <div class="drawer-sec" id="themeSec">
-    <h3>ألوان التطبيق</h3>
-    <div class="theme-grid" role="group" aria-label="ألوان التطبيق">
-        <button class="theme-btn" type="button" data-theme-btn="1" aria-pressed="false" aria-label="الأخضر الهادي" title="الأخضر الهادي"><span class="sw" style="background:#0e7c66" aria-hidden="true"><span class="tcheck">✓</span></span></button>
-        <button class="theme-btn" type="button" data-theme-btn="2" aria-pressed="false" aria-label="الأزرق الهادي" title="الأزرق الهادي"><span class="sw" style="background:#2563eb" aria-hidden="true"><span class="tcheck">✓</span></span></button>
-        <button class="theme-btn" type="button" data-theme-btn="3" aria-pressed="false" aria-label="البيج الدافئ" title="البيج الدافئ"><span class="sw" style="background:#8a5a2b" aria-hidden="true"><span class="tcheck">✓</span></span></button>
-        <button class="theme-btn" type="button" data-theme-btn="4" aria-pressed="false" aria-label="البنفسجي الناعم" title="البنفسجي الناعم"><span class="sw" style="background:#7c3aed" aria-hidden="true"><span class="tcheck">✓</span></span></button>
-        <button class="theme-btn" type="button" data-theme-btn="5" aria-pressed="false" aria-label="النعناعي" title="النعناعي"><span class="sw" style="background:#0f766e" aria-hidden="true"><span class="tcheck">✓</span></span></button>
-        <button class="theme-btn" type="button" data-theme-btn="6" aria-pressed="true" aria-label="الوردي الهادي" title="الوردي الهادي"><span class="sw" style="background:#f28ba8" aria-hidden="true"><span class="tcheck">✓</span></span></button>
-        <button class="theme-btn" type="button" data-theme-btn="7" aria-pressed="false" aria-label="الزيتوني" title="الزيتوني"><span class="sw" style="background:#5f6f2a" aria-hidden="true"><span class="tcheck">✓</span></span></button>
-        <button class="theme-btn" type="button" data-theme-btn="8" aria-pressed="false" aria-label="الرمادي الأنيق" title="الرمادي الأنيق"><span class="sw" style="background:#475569" aria-hidden="true"><span class="tcheck">✓</span></span></button>
-        <button class="theme-btn" type="button" data-theme-btn="9" aria-pressed="false" aria-label="الخوخي الدافئ" title="الخوخي الدافئ"><span class="sw" style="background:#c2410c" aria-hidden="true"><span class="tcheck">✓</span></span></button>
-        <button class="theme-btn" type="button" data-theme-btn="10" aria-pressed="false" aria-label="العنابي الهادي" title="العنابي الهادي"><span class="sw" style="background:#8e2a3c" aria-hidden="true"><span class="tcheck">✓</span></span></button>
-    </div>
-  </div>
-
-  <div class="drawer-sec">
-    <h3>لغة التطبيق</h3>
-    <div class="lang-toggle" role="group" aria-label="اللغة / Language">
-      <button type="button" data-lang-btn="ar" aria-pressed="true">العربية</button>
-      <button type="button" data-lang-btn="en" aria-pressed="false">English</button>
-    </div>
-  </div>
-
-  <div class="drawer-sec">
-    <h3>الشروح</h3>
-    <button class="explain-toggle explain-toggle-drawer" type="button" role="switch" aria-checked="false" data-explain-toggle aria-label="الشروح">
-      <span class="et-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.4 5.2 8 4.5 4.5 4.5v13c3.5 0 5.9.7 7.5 2 1.6-1.3 4-2 7.5-2v-13c-3.5 0-5.9.7-7.5 2z"/><path d="M12 10.2v3.6"/><circle cx="12" cy="8.2" r="1" fill="currentColor" stroke="none"/></svg></span>
-      <span class="et-text"><strong>إظهار الشروح</strong><small>افتحها لعرض شرح قصير تحت كل قسم، واقفلها لإخفائه.</small></span>
-      <span class="explain-switch" aria-hidden="true"></span>
-    </button>
-  </div>
-
-  <div class="drawer-sec">
-    <h3>الحساب</h3>
-    <div class="drawer-actions">
-      <a class="btn tg wide" id="drawerBotLogin" href="https://t.me/rafeeqi_learn_bot?start=login" target="_blank" rel="noopener noreferrer">تسجيل الدخول عبر البوت</a>
-      <button class="btn install-btn install-ios" type="button" data-install-platform="ios" hidden aria-label="ثبّت التطبيق على الآيفون"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 16.5 7h-3v7h-3V7h-3z"/><path d="M5 11h2.5v8.5h9V11H19v10.5H5z"/></svg><span>ثبّت للآيفون</span></button>
-      <button class="btn install-btn install-android" type="button" data-install-platform="android" hidden aria-label="ثبّت التطبيق على الأندرويد"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3h3v8.2l2.8-2.8 2.1 2.1L12 16.9l-6.4-6.4 2.1-2.1 2.8 2.8z"/><path d="M5 19h14v2.5H5z"/></svg><span>ثبّت للأندرويد</span></button>
-      <button class="btn" id="fullscreenBtn" type="button">⛶ ملء الشاشة</button>
-      <button class="btn bg-btn" id="backgroundBtn" type="button">تشغيل في الخلفية</button>
-      <button class="btn" id="logoutBtn" type="button">تسجيل الخروج</button>
-      <button class="btn exit-btn" id="exitBtn" type="button">خروج من My companion♥️</button>
-    </div>
-  </div>
-</aside>
-
 
 <div class="login-gate" id="loginGate" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
   <div class="login-card">
@@ -31420,9 +31244,6 @@ document.querySelectorAll("[data-calc]").forEach(function(btn){
    وتتقفل وترجع لها من غير ما تغيّر مكانك. */
 var currentPage="home";
 function syncNav(name){
-  document.querySelectorAll(".tab").forEach(function(t){
-    t.setAttribute("aria-selected",t.dataset.tab===name?"true":"false");
-  });
   document.querySelectorAll("[data-nav]").forEach(function(b){
     if(b.dataset.nav===name) b.setAttribute("aria-current","page");
     else b.removeAttribute("aria-current");
@@ -31540,9 +31361,6 @@ function switchTab(name){
   resetSectionToRoot(name);
   window.scrollTo({top:0,behavior:"instant"});
 }
-document.querySelectorAll(".tab").forEach(function(tab){
-  tab.addEventListener("click",function(){ switchTab(tab.dataset.tab); });
-});
 document.querySelectorAll("[data-go-home]").forEach(function(b){
   b.addEventListener("click",function(){ switchTab("home"); });
 });
@@ -39036,8 +38854,7 @@ var I18N=[
 ["مهمة خلصت الأسبوع ده","tasks finished this week"],
 ["تنبيه جاي في التقويم","upcoming reminders in the calendar"],
 ["المهام","Tasks"],["السجل","History"],["التقويم والتنبيهات","Calendar & reminders"],
-["افتح القائمة","Open the menu"],["افتح أو اقفل الشريط الجانبي","Open or close the side bar"],["اقفل القائمة","Close the menu"],["القائمة والصفحات","Menu & pages"],
-["القائمة","Menu"],["الصفحات","Pages"],["ألوان التطبيق","App colors"],["الألوان","Colors"],
+["الصفحات","Pages"],["ألوان التطبيق","App colors"],["الألوان","Colors"],
 ["لغة التطبيق","App language"],["الحساب","Account"],
 ["خيارات سريعة","Quick options"],["المعلومات الشخصية","Personal info"],["الإشعارات","Notifications"],["إشعارات التطبيق","App notifications"],["فعّلها على الجهاز","Turn on for this device"],
 ["الاسم","Name"],["البريد الإلكتروني","Email"],
@@ -41265,12 +41082,9 @@ function unlockSchedule(label,mode,welcomeMsg){
   state.account=label;
   state.access=mode==="guest"?"guest":(mode==="admin"?"admin":"bot");
   if(state.access==="bot"){ clearBotPending(); saveAccessPref(); }
-  $("accountWho").textContent=label;
   if(typeof renderAccountAvatar==="function") renderAccountAvatar();
-  /* المسجل من البوت ما يظهرلوش في القائمة لا تسجيل دخول عبر البوت
-     ولا دخول كضيف — الضيف للتجربة من صفحة الدخول قبل الربط بس،
-     وتسجيل الخروج ثابت زي ما هو */
-  $("drawerBotLogin").hidden=state.access==="bot"||state.access==="admin";
+  /* المسجل من البوت ما يظهرلوش دخول كضيف — الضيف للتجربة من
+     صفحة الدخول قبل الربط بس، وتسجيل الخروج من الحساب ثابت */
   $("loginGate").hidden=true;
   syncAdPosition();
   document.body.classList.remove("locked");
@@ -41296,9 +41110,9 @@ $("loginGuest").addEventListener("click",function(){
   unlockSchedule("وضع الضيف — للتجربة","guest");
 });
 /* من داخل وضع الضيف: الربط بالبوت يفعّل الدخول الكامل دون خروج */
-/* بانر الضيف اتشال من الرئيسية: الربط بالبوت من القائمة،
+/* بانر الضيف اتشال من الرئيسية: الربط بالبوت من الحساب،
    والرجوع من البوت بيكمل الدخول الكامل لوحده */
-/* ونفس الحكاية من أي زرار ربط بالبوت في أي مكان (القائمة، شارة
+/* ونفس الحكاية من أي زرار ربط بالبوت في أي مكان (الحساب، شارة
    التنبيهات للضيف...): الرجوع منه بيكمل الدخول لوحده وبيتحفظ،
    فما يتطلبش تسجيل الدخول تاني بعدها */
 document.addEventListener("click",function(e){
@@ -41520,7 +41334,7 @@ $("loginAdminForm").addEventListener("submit",function(e){
   $("loginAdminCode").value="";
   enterAdmin();
 });
-$("logoutBtn").addEventListener("click",function(){
+function doLogout(){
   saveStateNow();
   if(adminUnlocked){
     adminSnapshot=JSON.stringify(state);
@@ -41543,14 +41357,12 @@ $("logoutBtn").addEventListener("click",function(){
   clearAccessPref();
   state.access="";
   state.account="";
-  $("accountWho").textContent="";
-  $("drawerBotLogin").hidden=false;
   $("loginBotDone").hidden=true;
   $("loginGate").hidden=false;
   syncAdPosition();
   document.body.classList.add("locked");
   if(typeof window.mcTrackSection==="function") window.mcTrackSection("login");
-});
+}
 function initLogin(){
   startLangObserver();
   /* مفتوح من جوه تيليجرام كـ Mini App: الحساب معروف، ادخل على طول */
@@ -41977,10 +41789,9 @@ if($("guideVideo"))
   });
 
 
-/* ================= القائمة الجانبية + ألوان التطبيق =================
-   الشريط الطويل على الجنب فيه ٣ شرطات تفتح القائمة (الصفحات، الألوان،
-   اللغة، تسجيل الدخول والخروج) وأيقونات سريعة للصفحات، عشان الواجهة
-   الأساسية تفضل فاضية وواسعة. الأساسي لون رقم ٦ الوردي الهادي. */
+/* ================= ألوان التطبيق =================
+   الألوان واللغة وباقي الخيارات في خانة الحساب، والتنقل من الشريط
+   العلوي والسفلي. الأساسي لون رقم ٦ الوردي الهادي. */
 var THEME_KEY="rafeeqi_theme";
 function applyTheme(n,save){
   n=String(n);
@@ -42031,29 +41842,8 @@ if($("accountModeToggle"))
   });
 applyMode(document.documentElement.dataset.mode||"light",false);
 
-var railOpen=false;
-function setRail(){ railOpen=false; }
-var menuOpen=false;
-function setMenu(open,focusColors){
-  menuOpen=open;
-  $("sideMenu").classList.toggle("open",open);
-  $("sideMenu").setAttribute("aria-hidden",open?"false":"true");
-  $("menuScrim").classList.toggle("show",open);
-  $("menuBtn").setAttribute("aria-expanded",open?"true":"false");
-  document.body.classList.toggle("menu-open",open);
-  if(open){
-    if(focusColors) setTimeout(function(){ $("themeSec").scrollIntoView({block:"start"}); },60);
-    $("menuClose").focus();
-  }else if($("menuBtn")){
-    $("menuBtn").focus();
-  }
-}
-$("menuBtn").addEventListener("click",function(){ setMenu(true); });
-$("menuClose").addEventListener("click",function(){ setMenu(false); });
-$("menuScrim").addEventListener("click",function(){ setMenu(false); });
 document.addEventListener("keydown",function(e){
-  if(e.key==="Escape"&&menuOpen) setMenu(false);
-  else if(e.key==="Escape"&&$("quickAddSheet")&&
+  if(e.key==="Escape"&&$("quickAddSheet")&&
           !$("quickAddSheet").hidden) $("quickAddSheet").hidden=true;
 });
 document.querySelectorAll("[data-nav]").forEach(function(b){
@@ -42067,7 +41857,7 @@ document.querySelectorAll("[data-nav]").forEach(function(b){
 /* الزائد بيفتح الخيارات الدائرية وبيقلب × يقفلها */
 if($("quickAddBtn")) $("quickAddBtn").addEventListener("click",function(){
   var sheet=$("quickAddSheet");
-  /* دايرة الحساب تعرض الصورة الحالية قبل ما القائمة تفتح */
+  /* دايرة الحساب تعرض الصورة الحالية قبل ما الخيارات تفتح */
   if(sheet.hidden&&typeof renderAccountAvatar==="function")
     renderAccountAvatar();
   sheet.hidden=!sheet.hidden;
@@ -42077,7 +41867,7 @@ if($("quickAddBtn")) $("quickAddBtn").addEventListener("click",function(){
 if($("quickAddSheet")) $("quickAddSheet").addEventListener("click",function(e){
   if(e.target===$("quickAddSheet")) $("quickAddSheet").hidden=true;
 });
-/* زرار الزائد يعرف القائمة مفتوحة ولا مقفولة مهما اتقفلت إزاي */
+/* زرار الزائد يعرف الخيارات مفتوحة ولا مقفولة مهما اتقفلت إزاي */
 if($("quickAddSheet")&&$("quickAddBtn")&&window.MutationObserver){
   new MutationObserver(function(){
     var open=!$("quickAddSheet").hidden;
@@ -42087,7 +41877,7 @@ if($("quickAddSheet")&&$("quickAddBtn")&&window.MutationObserver){
 }
 var QUICK_CUSTOM_KEY="rafeeqi_quick_custom";
 var QUICK_CUSTOM_LABELS={event:"إضافة حدث",chat:"كلّم رفيقي",
-  worship:"العبادة",tools:"الأدوات",history:"السجل",menu:"القائمة"};
+  worship:"العبادة",tools:"الأدوات",history:"السجل"};
 function quickCustomChoice(){
   try{
     var v=localStorage.getItem(QUICK_CUSTOM_KEY);
@@ -42124,7 +41914,6 @@ function runQuickAdd(kind){
   else if(kind==="worship") switchTab("worship");
   else if(kind==="tools") switchTab("tools");
   else if(kind==="history") switchTab("history");
-  else if(kind==="menu") setMenu(true);
 }
 document.querySelectorAll("[data-quick-add]").forEach(function(b){
   b.addEventListener("click",function(){ runQuickAdd(b.dataset.quickAdd); });
@@ -42149,10 +41938,9 @@ document.querySelectorAll("[data-quick-choice]").forEach(function(b){
 renderQuickCustom();
 
 /* خانة الحساب: المعلومات الشخصية والألوان واللغة وطريقة تسجيل
-   الدخول في مكان واحد، بتتفتح من خيار «الحساب» اللي فوق في
-   قائمة الزائد. الألوان واللغة والشروح والتثبيت نفس أزرار
-   القائمة الجانبية بالظبط (نفس الربط)، فأي تغيير من هنا بيبان
-   في التطبيق كله على طول */
+   الدخول وملء الشاشة والخلفية والخروج في مكان واحد، بتتفتح من
+   خيار «الحساب» اللي فوق في خيارات الزائد، وأي تغيير من هنا
+   بيبان في التطبيق كله على طول */
 var ACCOUNT_PHOTO_KEY="rafeeqi_avatar";
 function accountPhoto(){
   try{
@@ -42192,22 +41980,6 @@ function renderAccountAvatar(){
     }else{
       if(!qa.querySelector("svg")) qa.innerHTML=ACCOUNT_ICON_SVG;
       if(qaBtn) qaBtn.classList.remove("has-photo");
-    }
-  }
-  /* شريط الحساب في القائمة الجانبية: الصورة جنب الاسم */
-  var who=$("accountWho");
-  if(who){
-    var label=(who.textContent||"").trim();
-    if(label){
-      who.innerHTML="";
-      if(photo){
-        var wi=document.createElement("img");
-        wi.src=photo; wi.alt="";
-        who.appendChild(wi);
-      }
-      var wt=document.createElement("span");
-      wt.className="who-txt"; wt.textContent=label;
-      who.appendChild(wt);
     }
   }
 }
@@ -42402,12 +42174,8 @@ if($("syncCopyBtn")) $("syncCopyBtn").addEventListener("click",function(){
 });
 if($("accountLogout")) $("accountLogout").addEventListener("click",function(){
   closeAccountSheet();
-  $("logoutBtn").click();
+  doLogout();
 });
-document.querySelectorAll(".drawer .tab").forEach(function(t){
-  t.addEventListener("click",function(){ setMenu(false); window.scrollTo({top:0,behavior:"instant"}); });
-});
-$("logoutBtn").addEventListener("click",function(){ if(menuOpen) setMenu(false); });
 
 /* ================= Render all ================= */
 function renderAll(){ scheduleSaveState(); generateWeeklyTasks(true); renderToday(); renderTodayTools(); renderDaySummary(); renderStats(); renderWeekProgress(); renderStreak(); renderCheer(); renderHomeCountdowns(); renderWeek(); renderHistory(); renderCalendar(); renderNotifyStatus(); renderFlash(); renderFocusStats(); renderShortcuts(); renderQuickCmds(); renderNewTools(); renderLinkedPanels(); renderLinkBar(); renderHomeDuo(true); }
@@ -42433,7 +42201,6 @@ var FOLD_CHEV='<svg viewBox="0 0 24 24" aria-hidden="true">'+
 var FOLD_GROUPS=[
   {box:".tool-cat",head:":scope > h3"},
   {box:".wcard",head:":scope > h3"},
-  {box:".drawer-sec",head:":scope > h3"},
   {box:".dua-card",head:":scope > h3"},
   {box:"article.day",head:":scope > .day-head"},
   {box:".week-group",head:":scope > .week-group-head"},
