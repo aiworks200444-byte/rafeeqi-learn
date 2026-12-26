@@ -51,7 +51,7 @@
    التوكنات والردود ما ينفعش تتخزن في الكاش ولا تتأخر. */
 "use strict";
 
-var CACHE = "rafeeqi-offline-v10";
+var CACHE = "rafeeqi-offline-v11";
 var QURAN_CACHE = "rafeeqi-quran-audio-v1";
 var GUIDE_CACHE = "rafeeqi-guide-video-v1";
 var SCOPE = self.registration.scope;
