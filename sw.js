@@ -25,10 +25,26 @@
    التنقّل network-first).
 
    عند كل نشر فيه تغيير في قائمة الحفظ، غيّر رقم النسخة تحت عشان
-   الكاش القديم يتمسح. */
+   الكاش القديم يتمسح.
+
+   نسخة v4: الصوت والفيديو وطلبات Range والمزامنة وخدمات api.*
+   بتعدي مباشرة من غير ما الـSW يعترضها أصلًا. اعتراض طلبات
+   MP3 الجزئية ومحاولة حفظ ردود 206 كان بيعطّل تشغيل القرآن
+   على iOS Safari، وكاش طلبات المزامنة كان ممكن يأخر إضافات
+   البوت وMCP. سور القرآن المحفوظة أوفلاين بتتخزن من كود
+   التطبيق نفسه في كاش منفصل، والـSW ما بيمسحوش عند التحديث.
+
+   نسخة v6: معالجات Web Push (push/notificationclick/
+   pushsubscriptionchange) اتدمجت هنا في مصدر assets/ نفسه،
+   فنسخة النشر اللي بتتنسخ لجذر الموقع تبقى كاملة: إشعارات
+   التلفون توصل وتظهر والتطبيق مقفول، والضغط عليها يفتح
+   القسم الصح. رقم الكاش اترفع عشان الأجهزة المثبتة تنضّف
+   الكاش القديم وتاخد النسخة دي عند أول فتحة بالنت. */
 "use strict";
 
-var CACHE = "rafeeqi-offline-v5";
+var CACHE = "rafeeqi-offline-v6";
+var QURAN_CACHE = "rafeeqi-quran-audio-v1";
+var GUIDE_CACHE = "rafeeqi-guide-video-v1";
 var SCOPE = self.registration.scope;
 /* لو الملف اتسجل من assets/ فجذر التطبيق هو اللي فوقه */
 var BASE = /\/assets\/$/.test(SCOPE) ? SCOPE.replace(/assets\/$/, "") : SCOPE;
@@ -42,20 +58,54 @@ var SHELL = [
   BASE + "assets/icon-512.png",
   BASE + "assets/icon-maskable-512.png",
   BASE + "assets/lavera-ad-ar.webp",
-  BASE + "assets/lavera-ad-en.webp"
+  BASE + "assets/lavera-ad-en.webp",
+  BASE + "assets/mcp-tutorial-poster.jpg"
 ];
 
 /* حاجات من بره الموقع التطبيق بيستخدمها: الخطوط، سكربت تيليجرام،
-   ومكتبة QR. بتتحفظ من أول مرة، فالأوف لاين يبقى شكله وأدواته
-   زي الأون لاين بالظبط. */
+   ومكتبات QR وjsQR وPDF. بتتحفظ من أول مرة، فالأوف لاين يبقى
+   شكله وأدواته زي الأون لاين بالظبط. ملفات الخطوط نفسها
+   وصفحات المصحف اللي اتفتحت بتتحفظ أول ما تتطلب بالنت. */
 var EXTERNAL = [
-  "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Rubik:wght@500;700&display=swap",
+  "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Rubik:wght@500;700&display=swap",
   "https://telegram.org/js/telegram-web-app.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+  "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js",
+  "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
+  "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"
 ];
 
 function cacheable(res) {
-  return res && (res.status === 200 || res.type === "opaque");
+  if (!res || (res.status !== 200 && res.type !== "opaque")) return false;
+  var type = "";
+  try { type = (res.headers.get("content-type") || "").toLowerCase(); }
+  catch (e) { /* رد opaque من غير هيدرز مقروءة */ }
+  return type.indexOf("audio/") !== 0 && type.indexOf("video/") !== 0;
+}
+
+function hostIs(hostname, domain) {
+  return hostname === domain || hostname.endsWith("." + domain);
+}
+
+/* طلبات ما ينفعش الـSW يلمسها أصلًا: الصوت والفيديو وRange
+   وخدمات المزامنة والـAPI الحية. بنرجع من غير respondWith
+   فالمتصفح يتعامل معاها مباشرة زي ما مفيش SW. */
+function shouldBypass(req, url) {
+  if (req.method !== "GET") return true;
+  if (!/^https?:$/.test(url.protocol)) return true;
+  if (req.headers.get("range")) return true;
+  if (req.destination === "audio" || req.destination === "video")
+    return true;
+  if (/\.(?:mp3|m4a|wav|ogg|oga|opus|flac|aac|mp4|m4v|webm|mov|mkv)$/i
+      .test(url.pathname))
+    return true;
+  var host = url.hostname.toLowerCase();
+  if (host.indexOf("api.") === 0) return true;
+  return hostIs(host, "mp3quran.net") ||
+    hostIs(host, "archive.org") ||
+    hostIs(host, "islamic.network") ||
+    hostIs(host, "supabase.co");
 }
 
 /* بصمة النسخة من هيدرز السيرفر، عشان نعرف إن اللي وصل في الخلفية
@@ -99,7 +149,13 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (key) {
-        return key === CACHE ? null : caches.delete(key);
+        /* كاش سور القرآن المحفوظة أوفلاين ملك التطبيق، ما يتمسحش
+           مع تحديث نسخة كاش الصفحة والمكتبات */
+        return key === CACHE || key === QURAN_CACHE ||
+          key === GUIDE_CACHE ||
+          key.indexOf("rafeeqi-quran-") === 0 ||
+          key.indexOf("rafeeqi-guide-") === 0
+          ? null : caches.delete(key);
       }));
     }).then(function () { return self.clients.claim(); })
   );
@@ -172,22 +228,9 @@ function staleWhileRevalidate(req, event) {
 
 self.addEventListener("fetch", function (event) {
   var req = event.request;
-  if (req.method !== "GET") return;
-  var url = new URL(req.url);
-  if (!/^https?:$/.test(url.protocol)) return;
-  /* طلبات جزئية (Range) بتاعة ملفات PDF ما بتتحفظش في الكاش */
-  if (req.headers.get("range")) return;
-  /* الصوت والفيديو ما يعدوش على الـSW خالص: اعتراض طلبات MP3
-     وكاش ردود 206 بيكسر تشغيل التلاوة على iOS Safari */
-  if (req.destination === "audio" || req.destination === "video") return;
-  if (/\.(mp3|m4a|aac|wav|ogg|opus|mp4|webm)(\?|$)/i.test(url.pathname)) return;
-  if (/mp3quran\.net$|archive\.org$|islamic\.network$/.test(url.hostname)) return;
-  /* الترجمة خدمة حية، ما تتحفظش ولا تتعرض قديمة */
-  if (url.hostname === "api.mymemory.translated.net") return;
-  /* المزامنة وخدمات API حية: ما تتكاشش ولا تتعرض قديمة أبدًا،
-     وإلا إضافات البوت/MCP تتأخر أو تختفي */
-  if (/\.supabase\.co$/.test(url.hostname)) return;
-  if (/^api\./.test(url.hostname)) return;
+  var url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (shouldBypass(req, url)) return;
   if (req.mode === "navigate") {
     event.respondWith(navigation(req, event));
   } else {
