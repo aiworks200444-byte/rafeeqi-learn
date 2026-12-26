@@ -47,24 +47,22 @@
    المكتبة ما تحملش والتطبيق يكمل عادي من النسخة المحفوظة. */
 "use strict";
 
-var CACHE = "rafeeqi-offline-v7";
+var CACHE = "rafeeqi-offline-v8";
 var QURAN_CACHE = "rafeeqi-quran-audio-v1";
 var GUIDE_CACHE = "rafeeqi-guide-video-v1";
 var SCOPE = self.registration.scope;
 /* لو الملف اتسجل من assets/ فجذر التطبيق هو اللي فوقه */
 var BASE = /\/assets\/$/.test(SCOPE) ? SCOPE.replace(/assets\/$/, "") : SCOPE;
 
+/* نسخة v8: ملفات assets/ اتشالت من قائمة الحفظ المسبق — على
+   GitHub Pages النشر بيحط index.html وsw.js في الجذر وملفات
+   assets/ مش موجودة هناك، فطلبها كان بيرد 404 في الكونسول عند
+   كل تثبيت. الصفحة نفسها بتتحفظ هنا، وأي ملف أصول يظهر فعلًا
+   على السيرفر ويتطلب من الصفحة بيتحفظ وقتها بـstaleWhileRevalidate
+   زي باقي الملفات، فالأوف لاين ما خسرش حاجة كانت شغالة. */
 var SHELL = [
   BASE,
-  BASE + "index.html",
-  BASE + "assets/manifest.webmanifest",
-  BASE + "assets/icon-180.png",
-  BASE + "assets/icon-192.png",
-  BASE + "assets/icon-512.png",
-  BASE + "assets/icon-maskable-512.png",
-  BASE + "assets/lavera-ad-ar.webp",
-  BASE + "assets/lavera-ad-en.webp",
-  BASE + "assets/mcp-tutorial-poster.jpg"
+  BASE + "index.html"
 ];
 
 /* حاجات من بره الموقع التطبيق بيستخدمها: الخطوط، سكربت تيليجرام،
