@@ -640,14 +640,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   .wp-day.complete .wp-dbar i{background:linear-gradient(90deg,#f2b879,#ee8f5a)}
   @media (prefers-reduced-motion: reduce){ .wp-dbar i{transition:none} }
   .wp-empty{color:var(--muted); margin:12px 0 0}
-  /* حالة تنبيه بداية الأسبوع في كارت إنجاز الأسبوع: حالة تنبيه،
-     فبتفضل ظاهرة حتى ومفتاح الكتاب مقفول */
-  .wp-weekstart{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px;
-    margin-top:12px; font-size:.92rem; color:var(--muted)}
-  .wp-weekstart svg{width:18px; height:18px; flex:none; fill:none;
-    stroke:var(--accent-text,var(--accent)); stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
-  .wp-weekstart .ws-text{flex:1 1 240px; min-width:min(240px,100%)}
-  .wp-weekstart .ws-text strong{color:var(--ink)}
   .wp-actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
   @media (max-width:760px){
     .wp-days{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -9141,8 +9133,6 @@ function freshState(){
     morningSummaryTime: "08:00",
     eveningSummaryEnabled: true, /* الملخص المسائي: إنجاز اليوم وبكرة */
     eveningSummaryTime: "20:00",
-    weekStartEnabled: true, /* تنبيه بداية الأسبوع: كل سبت الصبح مرة واحدة */
-    weekStartTime: "08:30",
     days: makeDays(GENERIC_SKILLS),
     completions: [],   /* {date, dayIndex, skill, task, note, attachments, priority, archived, archivedAt} — never reset */
     reminders: [],     /* {id, date, text, time:"HH:MM"|""} — بوقت يرن في معاده */
@@ -9860,14 +9850,13 @@ var CAL_REMOVED_IDS={};
 ("notificationsCard notifyStatus notifyEnableBtn notifyDisableBtn "+
  "notifySettingsLink notifyTimePage notifyHelp nightStreakBox "+
  "nightStreakToggle nightStreakTime nightStreakStatus nightStreakPreview "+
- "weekStartBox weekStartToggle weekStartTime weekStartTest weekStartCopy "+
- "weekStartStatus weekStartPreview habitsBox habitForm habitTitle "+
+ "habitsBox habitForm habitTitle "+
  "habitEvery habitFrom habitTo habitPreview habitSubmit habitCancelEdit "+
  "habitList habitsStatus soundBox soundRows soundVolume soundVolumeVal "+
  "soundVibrate dndBox dndStatus dndFocusToggle dndSleepToggle dndSleepFrom "+
  "dndSleepTo dndManualToggle dndImportantToggle dndHeld dndHeldTitle "+
  "dndHeldList dndHeldShow dndHeldClear botNotifyBox botNotifyDaily "+
- "botNotifyMorning botNotifyEvening botNotifyWeekStart botNotifyNight "+
+ "botNotifyMorning botNotifyEvening botNotifyNight "+
  "botNotifyLead botNotifyHabit botNotifySend botNotifyCopy botNotifyStatus "+
  "botNotifyNext calendarCard calPrev calTitle calToday calNext calStrip "+
  "calGrid calDayTasks calAddEventBtn calShareBtn shareCard shareScopeDay "+
@@ -9886,9 +9875,9 @@ function $(id){
   if(!calRemovedEls[id]){
     var d=document.createElement("div");
     d.value=""; d.checked=false;
-    if(/^(nightStreakToggle|weekStartToggle|soundVibrate|dndFocusToggle|dndSleepToggle|shareOpt|botNotify(Daily|Morning|Evening|WeekStart|Night|Lead|Habit))/.test(id))
+    if(/^(nightStreakToggle|soundVibrate|dndFocusToggle|dndSleepToggle|shareOpt|botNotify(Daily|Morning|Evening|Night|Lead|Habit))/.test(id))
       d.checked=true;
-    var vals={nightStreakTime:"21:00",weekStartTime:"08:30",habitEvery:"120",
+    var vals={nightStreakTime:"21:00",habitEvery:"120",
       habitFrom:"08:00",habitTo:"22:00",soundVolume:"80",
       dndSleepFrom:"23:00",dndSleepTo:"07:00",evRepeat:"none",evRemind:"-1"};
     if(vals[id]) d.value=vals[id];
@@ -13335,174 +13324,6 @@ function nightStreakStatusText(info){
     base+=" فعّل التنبيهات عشان يرن. وهو مقفول هيظهر جوه التطبيق بس.";
   return base;
 }
-/* ================= تنبيه بداية الأسبوع =================
-   كل سبت (أول يوم في أسبوع الجدول) الصبح، في الوقت اللي المستخدم
-   اختاره (الأساسي 08:30، بين الملخص الصباحي ومنبه مهارة اليوم)،
-   بيرن مرة واحدة بس ويجهّزه للأسبوع كله من بياناته الحقيقية:
-   خطة كل يوم ومهارته وعدد مهامه، وهدف الأسبوع لو حطه (أو تذكير
-   يحطه، وأهداف فاتت لسه ما اتقيّمتش)، وحصاد الأسبوع اللي فات
-   (إنجازات ودقايق تركيز وأيام نشطة)، وسلسلة الالتزام، وأحداث
-   الأسبوع، وأول خطوة يوم السبت. لو الصفحة اتفتحت يوم السبت بعد
-   وقته بيلحقه في نفس اليوم، ولو فات السبت خالص بيستنى للسبت
-   اللي بعده. آخر سبت رن فيه محفوظ، فمش بيرن مرتين في نفس الأسبوع
-   لو قفلت وفتحت. */
-var WEEK_START_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1"/><path d="M7 17a5 5 0 0 1 10 0"/><path d="M3 17h18M5 21h14"/></svg>';
-var lastWeekStartDate="";
-function weekStartTimeStr(){
-  return /^\d{2}:\d{2}$/.test(state.weekStartTime||"")
-    ? state.weekStartTime : "08:30";
-}
-function weekStartEnabled(){ return state.weekStartEnabled!==false; }
-function weekStartAt(sat){
-  var t=weekStartTimeStr();
-  return new Date(sat.getFullYear(),sat.getMonth(),sat.getDate(),
-    +t.slice(0,2),+t.slice(3,5));
-}
-/* السبت الجاي اللي التنبيه هيرن فيه: النهاردة لو سبت ولسه ما رنش
-   ووقته ما فاتش من زمان (لحد آخر السبت)، وإلا السبت اللي بعده */
-function weekStartInfo(now){
-  now=now||new Date();
-  var day0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  var sat=weekStart(day0), isSat=dayIndexOf(day0)===0;
-  var at=weekStartAt(sat);
-  var fired=isSat&&lastWeekStartDate===iso(sat);
-  var nextSat=(isSat&&!fired)?sat:addDays(sat,7);
-  return {
-    now:now, isSat:isSat, sat:sat, satIso:iso(sat), time:weekStartTimeStr(),
-    at:at, due:isSat&&now>=at, fired:fired,
-    nextSat:nextSat, nextAt:weekStartAt(nextSat),
-    nextIsToday:iso(nextSat)===iso(day0)
-  };
-}
-function weekStartData(sat){
-  var satIso=iso(sat), friIso=iso(addDays(sat,6));
-  var goals=(typeof weekGoals==="function"?weekGoals():(state.weekGoals||[]));
-  var curGoals=goals.filter(function(g){ return g.week===satIso; });
-  var waitingGoals=goals.filter(function(g){
-    return g.week<satIso&&!g.outcome; });
-  var prevFrom=iso(addDays(sat,-7)), prevTo=iso(addDays(sat,-1));
-  var prevDone=(state.completions||[]).filter(function(c){
-    return c.date>=prevFrom&&c.date<=prevTo; });
-  var prevFocus=(state.focusSessions||[]).filter(function(f){
-    return f.date>=prevFrom&&f.date<=prevTo; });
-  var active={};
-  prevDone.forEach(function(c){ active[c.date]=true; });
-  prevFocus.forEach(function(f){ active[f.date]=true; });
-  var days=state.days.map(function(day,i){
-    var date=addDays(sat,i);
-    return {i:i,date:date,skill:day.skill,rest:isRestDay(i),
-      total:day.tasks.length,
-      remaining:day.tasks.filter(function(t){
-        return !isDone(iso(date),t.text); })};
-  });
-  var evs=[];
-  days.forEach(function(d){
-    eventsOn(iso(d.date)).forEach(function(ev){
-      evs.push({date:d.date,ev:ev}); });
-  });
-  return {
-    sat:sat, satIso:satIso, fri:addDays(sat,6), days:days,
-    totalTasks:days.reduce(function(a,d){ return a+d.total; },0),
-    curGoals:curGoals, waitingGoals:waitingGoals,
-    prev:{done:prevDone.length,
-      focusMin:prevFocus.reduce(function(a,f){ return a+(+f.minutes||0); },0),
-      activeDays:Object.keys(active).length},
-    streak:streakInfo(), evs:evs,
-    firstStep:days[0].remaining.length?days[0].remaining[0]:null
-  };
-}
-function weekStartMessage(sat){
-  var a=weekStartData(sat);
-  var who=state.name&&state.name.trim()?" يا "+state.name.trim():"";
-  var lines=[];
-  lines.push("صباح الخير"+who+" 🌅 أسبوع جديد بدأ — السبت "+
-    fmtDay(a.sat)+" لحد الجمعة "+fmtDay(a.fri)+".");
-  if(a.prev.done||a.prev.focusMin)
-    lines.push("الأسبوع اللي فات: "+a.prev.done+" إنجاز"+
-      (a.prev.focusMin?" و"+a.prev.focusMin+" دقيقة تركيز":"")+
-      " في "+dayWord(a.prev.activeDays)+" نشطة.");
-  else
-    lines.push("أسبوع جديد — أول إنجاز النهاردة يبدأه.");
-  lines.push(a.streak.current>0
-    ? "سلسلتك: "+dayWord(a.streak.current)+
-      " ورا بعض — حافظ عليها الأسبوع ده كمان."
-    : "أول مهمة تخلصها النهاردة تبدأ سلسلتك.");
-  lines.push("خطة الأسبوع ("+a.totalTasks+" مهمة):");
-  a.days.forEach(function(d){
-    lines.push("• "+DAY_NAMES[d.i]+" "+fmtDay(d.date)+" — "+d.skill+
-      (d.rest?" (راحة)"
-        : d.total?" — "+d.total+" مهمة"
-        : " — مفيش مهام لسه"));
-  });
-  if(a.curGoals.length){
-    lines.push("هدف الأسبوع:");
-    a.curGoals.forEach(function(g){
-      lines.push("◎ "+g.text+(g.target?" (هدف رقمي: "+g.target+" إنجاز)":""));
-    });
-  }else{
-    lines.push("حط هدف واضح للأسبوع ده من خانة «هدف الأسبوع».");
-  }
-  if(a.waitingGoals.length)
-    lines.push("وفيه "+a.waitingGoals.length+
-      (a.waitingGoals.length===1?" هدف":" أهداف")+
-      " من أسابيع فاتت مستني تقييمك في خانة «هدف الأسبوع».");
-  if(a.evs.length){
-    lines.push("أحداث الأسبوع:");
-    a.evs.slice(0,6).forEach(function(x){
-      lines.push("◆ "+DAY_NAMES[dayIndexOf(x.date)]+" "+fmtDay(x.date)+
-        (x.ev.time?" الساعة "+x.ev.time:"")+" — "+x.ev.title+
-        (x.ev.pinned?" ★":""));
-    });
-    if(a.evs.length>6)
-      lines.push("أحداث تانية: "+(a.evs.length-6));
-  }
-  if(a.firstStep)
-    lines.push("أول خطوة النهاردة: «"+a.firstStep.text+"»"+
-      taskScheduleSuffix(a.firstStep)+" — ابدأ بيها.");
-  else if(!a.days[0].rest)
-    lines.push("مفيش مهام للسبت لسه. ضيف أول مهمة وابدأ.");
-  return {
-    title:"تنبيه بداية الأسبوع 🌅 من السبت "+fmtDay(a.sat),
-    body:lines.join("\n"), data:a
-  };
-}
-function weekStartStatusText(info,en){
-  info=info||weekStartInfo();
-  if(!weekStartEnabled())
-    return en
-      ? "The Saturday week-start alert is off — turn it on to get your week plan and goal every Saturday morning."
-      : "تنبيه بداية الأسبوع مقفول. فعّله عشان يفكّرك كل سبت.";
-  var base;
-  if(info.fired)
-    base=en
-      ? "The week-start alert arrived today ✓ — next one Saturday "+
-        fmtDay(info.nextSat)+" at "+info.time+"."
-      : "تنبيه بداية الأسبوع وصل النهاردة ✓ — والجاي السبت "+
-        fmtDay(info.nextSat)+" الساعة "+info.time+".";
-  else if(info.nextIsToday&&info.due)
-    base=en
-      ? "Today is Saturday and the week-start alert time ("+info.time+
-        ") has passed — it will alert you right away with your week plan and goal."
-      : "النهاردة السبت ووقت التنبيه ("+info.time+
-        ") عدّى — هينبهك دلوقتي.";
-  else if(info.nextIsToday)
-    base=en
-      ? "Today is Saturday — the week-start alert rings today at "+
-        info.time+" with your week plan, goal, and last week's harvest."
-      : "النهاردة السبت — التنبيه هيرن الساعة "+
-        info.time+" بخطة الأسبوع وهدفه.";
-  else
-    base=en
-      ? "Next week-start alert: Saturday "+fmtDay(info.nextSat)+
-        " at "+info.time+" — your week plan, goal, and last week's harvest in one alert."
-      : "التنبيه الجاي: السبت "+fmtDay(info.nextSat)+
-        " الساعة "+info.time+" — خطة الأسبوع وهدفه.";
-  if(typeof notifyEnabled==="function"&&!notifyEnabled())
-    base+=en
-      ? " Turn notifications on so it rings like an alarm; while they are off, it only shows inside the schedule."
-      : " فعّل التنبيهات عشان يرن. وهو مقفول هيظهر جوه التطبيق بس.";
-  return base;
-}
 /* ================= ملخص اليوم =================
    الصباحي بيجهّزك لليوم: مهارة النهاردة ومهامها وأحداثها وتنبيهاتها
    وسلسلتك وأول مهمة تبدأ بيها. والمسائي بيقفل اليوم: اللي خلص
@@ -14730,13 +14551,7 @@ function renderWeekProgress(){
     (!d.total
       ? '<div class="wp-actions"><button class="btn primary" type="button" data-wp-add>'+
         (en?"Add this week's tasks":"ضيف مهام الأسبوع")+"</button></div>"
-      : "")+
-    '<div class="wp-weekstart">'+WEEK_START_ICON+
-      '<span class="ws-text"><strong>'+
-        (en?"Saturday week-start alert":"تنبيه بداية الأسبوع")+
-        ":</strong> "+esc(weekStartStatusText(null,en))+"</span>"+
-      '<button class="btn small" type="button" data-wp-weekstart>'+
-        (en?"Alert settings":"إعدادات التنبيه")+"</button></div>";
+      : "");
   hosts.forEach(function(host){
     host.classList.toggle("wp-card-complete",d.complete);
     host.innerHTML=html;
@@ -14758,14 +14573,6 @@ function renderWeekProgress(){
     });
     var add=host.querySelector("[data-wp-add]");
     if(add) add.addEventListener("click",function(){ switchTab("week"); });
-    var wsBtn=host.querySelector("[data-wp-weekstart]");
-    if(wsBtn) wsBtn.addEventListener("click",function(){
-      goToNotifications();
-      setTimeout(function(){
-        var box=$("weekStartBox");
-        if(box) box.scrollIntoView({behavior:"smooth",block:"center"});
-      },350);
-    });
   });
   /* معاينة مشاركة الأسبوع بتتحدث مع نفس أرقام إنجاز الأسبوع */
   if(typeof renderWeekShare==="function") renderWeekShare();
@@ -22596,9 +22403,6 @@ var MORNING_SUMMARY_LAST_KEY="rafeeqi_morning_summary_last";
 var EVENING_SUMMARY_ENABLED_KEY="rafeeqi_evening_summary_enabled";
 var EVENING_SUMMARY_TIME_KEY="rafeeqi_evening_summary_time";
 var EVENING_SUMMARY_LAST_KEY="rafeeqi_evening_summary_last";
-var WEEK_START_ENABLED_KEY="rafeeqi_week_start_enabled";
-var WEEK_START_TIME_KEY="rafeeqi_week_start_time";
-var WEEK_START_LAST_KEY="rafeeqi_week_start_last";
 var BOT_NOTIFY_KEY="rafeeqi_bot_notify";
 var BOT_NOTIFY_SENT_KEY="rafeeqi_bot_notify_sent";
 var ALERT_SOUNDS_KEY="rafeeqi_alert_sounds";
@@ -22609,7 +22413,6 @@ var NOTIFY_PREF_KEYS=[NOTIFY_PREF_KEY,NOTIFY_TIME_KEY,
   NIGHT_STREAK_ENABLED_KEY,NIGHT_STREAK_TIME_KEY,NIGHT_STREAK_LAST_KEY,
   MORNING_SUMMARY_ENABLED_KEY,MORNING_SUMMARY_TIME_KEY,MORNING_SUMMARY_LAST_KEY,
   EVENING_SUMMARY_ENABLED_KEY,EVENING_SUMMARY_TIME_KEY,EVENING_SUMMARY_LAST_KEY,
-  WEEK_START_ENABLED_KEY,WEEK_START_TIME_KEY,WEEK_START_LAST_KEY,
   BOT_NOTIFY_KEY,BOT_NOTIFY_SENT_KEY,ALERT_SOUNDS_KEY,DND_KEY,DND_HELD_KEY,
   HABITS_KEY];
 var notifyPrefTouched=false;
@@ -22645,9 +22448,6 @@ function saveNotifyPref(){
     values[EVENING_SUMMARY_ENABLED_KEY]=summaryEnabled("evening")?"1":"0";
     values[EVENING_SUMMARY_TIME_KEY]=summaryTimeStr("evening");
     values[EVENING_SUMMARY_LAST_KEY]=lastSummaryDate.evening||"";
-    values[WEEK_START_ENABLED_KEY]=weekStartEnabled()?"1":"0";
-    values[WEEK_START_TIME_KEY]=weekStartTimeStr();
-    values[WEEK_START_LAST_KEY]=lastWeekStartDate||"";
   }
   if(typeof botPrefReady!=="undefined"&&botPrefReady){
     values[BOT_NOTIFY_KEY]=JSON.stringify(botNotifyPrefs);
@@ -22715,17 +22515,6 @@ function applyNotifyPref(enabled,time,nightEnabled,nightTime,nightLast,sum,bot,b
     }
     if(sum.eLast && /^\d{4}-\d{2}-\d{2}$/.test(sum.eLast))
       lastSummaryDate.evening=sum.eLast;
-    if(sum.wEn==="1"||sum.wEn==="0"){
-      var we=sum.wEn==="1";
-      if(we!==weekStartEnabled()){
-        state.weekStartEnabled=we; changed=true; }
-    }
-    if(sum.wTime && /^\d{2}:\d{2}$/.test(sum.wTime) &&
-       sum.wTime!==state.weekStartTime){
-      state.weekStartTime=sum.wTime; changed=true;
-    }
-    if(sum.wLast && /^\d{4}-\d{2}-\d{2}$/.test(sum.wLast))
-      lastWeekStartDate=sum.wLast;
     nightPrefReady=true;
   }
   if(typeof botPrefReady!=="undefined"&&!botPrefReady){
@@ -22733,7 +22522,7 @@ function applyNotifyPref(enabled,time,nightEnabled,nightTime,nightLast,sum,bot,b
       if(bot){
         try{
           var bp=JSON.parse(bot);
-          ["daily","morning","evening","weekstart","night","lead","habit"].forEach(function(k){
+          ["daily","morning","evening","night","lead","habit"].forEach(function(k){
             if(typeof bp[k]==="boolean") botNotifyPrefs[k]=bp[k];
           });
         }catch(e){}
@@ -22767,10 +22556,7 @@ function loadNotifyPref(){
                        mLast:localStorage.getItem(MORNING_SUMMARY_LAST_KEY),
                        eEn:localStorage.getItem(EVENING_SUMMARY_ENABLED_KEY),
                        eTime:localStorage.getItem(EVENING_SUMMARY_TIME_KEY),
-                       eLast:localStorage.getItem(EVENING_SUMMARY_LAST_KEY),
-                       wEn:localStorage.getItem(WEEK_START_ENABLED_KEY),
-                       wTime:localStorage.getItem(WEEK_START_TIME_KEY),
-                       wLast:localStorage.getItem(WEEK_START_LAST_KEY)},
+                       eLast:localStorage.getItem(EVENING_SUMMARY_LAST_KEY)},
                       localStorage.getItem(BOT_NOTIFY_KEY),
                       localStorage.getItem(BOT_NOTIFY_SENT_KEY),
                       {sounds:localStorage.getItem(ALERT_SOUNDS_KEY),
@@ -22799,10 +22585,7 @@ function loadNotifyPref(){
            mLast:found[MORNING_SUMMARY_LAST_KEY],
            eEn:found[EVENING_SUMMARY_ENABLED_KEY],
            eTime:found[EVENING_SUMMARY_TIME_KEY],
-           eLast:found[EVENING_SUMMARY_LAST_KEY],
-           wEn:found[WEEK_START_ENABLED_KEY],
-           wTime:found[WEEK_START_TIME_KEY],
-           wLast:found[WEEK_START_LAST_KEY]},
+           eLast:found[EVENING_SUMMARY_LAST_KEY]},
           found[BOT_NOTIFY_KEY],found[BOT_NOTIFY_SENT_KEY],
           {sounds:found[ALERT_SOUNDS_KEY],dnd:found[DND_KEY],
            held:found[DND_HELD_KEY]},found[HABITS_KEY]);
@@ -22864,13 +22647,12 @@ var ALERT_KINDS=[
   ["daily","مهارة اليوم ومهامها","bell"],
   ["lead","قبل مهمة أو حدث","chime"],
   ["summary","الملخص الصباحي والمسائي","morning"],
-  ["weekstart","تنبيه بداية الأسبوع","morning"],
   ["night","تنبيه الليل الذكي","gentle"],
   ["habit","تنبيه العادات المتكرر","marimba"],
   ["focus","نهاية جلسة التركيز","marimba"],
   ["quick","المنبه السريع","digital"]
 ];
-var soundPrefs={daily:"bell",lead:"chime",summary:"morning",weekstart:"morning",
+var soundPrefs={daily:"bell",lead:"chime",summary:"morning",
   night:"gentle",
   habit:"marimba",focus:"marimba",quick:"digital",volume:80,vibrate:true};
 var dndPrefs={focus:true,sleep:true,sleepFrom:"23:00",sleepTo:"07:00",
@@ -23081,7 +22863,7 @@ function applySoundDndPref(sounds,dnd,held){
   try{
     var hp=held?JSON.parse(held):null;
     if(Array.isArray(hp))
-      dndHeld=hp.filter(function(h){ return h&&h.title; }).slice(-20);
+      dndHeld=hp.filter(function(h){ return h&&h.title&&h.kind!=="weekstart"; }).slice(-20);
   }catch(e){}
   soundDndReady=true;
   renderSoundDnd();
@@ -23144,8 +22926,8 @@ var snoozeTimers={}, deliveredSnoozeIds={}, snoozedCloudReady=false;
 function cleanSnoozed(list){
   var now=Date.now();
   return (Array.isArray(list)?list:[]).filter(function(s){
-    return s&&typeof s.title==="string"&&s.title&&isFinite(+s.due)&&
-      +s.due>now-24*60*60000&&!deliveredSnoozeIds[s.id];
+    return s&&typeof s.title==="string"&&s.title&&s.kind!=="weekstart"&&
+      isFinite(+s.due)&&+s.due>now-24*60*60000&&!deliveredSnoozeIds[s.id];
   }).map(function(s){
     return {id:String(s.id||nid()),title:s.title,body:String(s.body||""),
       kind:String(s.kind||"daily"),due:+s.due,
@@ -24088,7 +23870,6 @@ function renderNotifyStatus(){
       help=$("notifyHelp"), settings=$("notifySettingsLink"), time=$("notifyTimePage");
   if(time && document.activeElement!==time) time.value=state.notifyTime;
   renderNightStreakSettings();
-  renderWeekStartSettings();
   if(typeof renderHabits==="function") renderHabits();
   renderSoundDnd();
   if(typeof renderBotNotify==="function") renderBotNotify();
@@ -24297,60 +24078,6 @@ $("nightStreakToggle").addEventListener("change",function(e){
 $("nightStreakTime").addEventListener("change",function(e){
   state.nightStreakTime=e.target.value||"21:00";
   nightStreakChanged("وقت تنبيه الليل بقى "+nightStreakTimeStr());
-});
-/* إعدادات تنبيه بداية الأسبوع: الحالة الحقيقية (السبت الجاي ووقته،
-   أو وصل النهاردة) ومعاينة الرسالة اللي هتوصله، عشان يبقى عارف
-   هيحصل إيه قبل ما ييجي السبت */
-function renderWeekStartSettings(){
-  var toggle=$("weekStartToggle"), time=$("weekStartTime"),
-      status=$("weekStartStatus"), preview=$("weekStartPreview");
-  if(!toggle||!time||!status||!preview) return;
-  toggle.checked=weekStartEnabled();
-  if(document.activeElement!==time) time.value=weekStartTimeStr();
-  var info=weekStartInfo();
-  status.textContent=weekStartStatusText(info,state.lang==="en");
-  if(weekStartEnabled()){
-    var msg=weekStartMessage(info.nextSat);
-    preview.textContent=(info.nextIsToday
-        ? "رسالة النهاردة (السبت "+fmtDay(info.nextSat)+"):"
-        : "رسالة السبت الجاي ("+fmtDay(info.nextSat)+") لو فضلت خطتك كده:")+
-      "\n"+msg.title+"\n"+msg.body;
-  }else preview.textContent="";
-  if(state.lang==="en"&&typeof translateNode==="function")
-    translateNode($("weekStartBox"));
-}
-function weekStartChanged(msg){
-  nightPrefReady=true; /* اختيار المستخدم نفسه يتحفظ على طول */
-  saveNotifyPref();
-  renderWeekStartSettings(); renderWeekProgress();
-  if(typeof renderBotNotify==="function") renderBotNotify();
-  var info=weekStartInfo();
-  var dueNow=weekStartEnabled()&&info.isSat&&info.due&&!info.fired;
-  toast(msg+(dueNow?" — والنهاردة السبت ووقته عدّى، هينبهك دلوقتي":""));
-  if(dueNow) setTimeout(checkWeekStartAlert,700);
-}
-$("weekStartToggle").addEventListener("change",function(e){
-  state.weekStartEnabled=e.target.checked;
-  weekStartChanged(e.target.checked
-    ? "اتفعّل تنبيه بداية الأسبوع — كل سبت الساعة "+weekStartTimeStr()
-    : "اتقفل تنبيه بداية الأسبوع");
-});
-$("weekStartTime").addEventListener("change",function(e){
-  state.weekStartTime=e.target.value||"08:30";
-  weekStartChanged("وقت تنبيه بداية الأسبوع بقى السبت الساعة "+
-    weekStartTimeStr());
-});
-$("weekStartTest").addEventListener("click",function(){
-  var msg=weekStartMessage(weekStartInfo().nextSat);
-  if(notifyEnabled()) startAlarm(msg.title,msg.body,"weekstart",
-    {force:true,link:linkNextUndoneCtx("")||
-      linkGeneric("أسبوعك","week",iso(new Date()))});
-  else toast(msg.title);
-});
-$("weekStartCopy").addEventListener("click",function(){
-  var msg=weekStartMessage(weekStartInfo().nextSat);
-  copyTextToClipboard(msg.title+"\n"+msg.body,
-    "اتنسخت رسالة تنبيه بداية الأسبوع — الصقها في أي مكان");
 });
 /* ================= تنبيه متكرر للعادات كل كام ساعة =================
    كل عادة ليها اسم وكل كام دقيقة (نص ساعة لحد 12 ساعة) ووقت بداية
@@ -24714,8 +24441,8 @@ document.addEventListener("visibilitychange",function(){
    بروتوكول البوت (لبرنامج البوت): رسالة نصية أول سطر فيها
    /notifications وتاني سطر JSON مضغوط:
      {"v":1,"tz":"Africa/Cairo","name":"...","nt":"09:00",
-      "on":{"daily":1,"morning":1,"evening":1,"weekstart":1,"night":1,"lead":1,"habit":1},
-      "mt":"08:00","et":"20:00","wt":"08:30","gt":"21:00",
+      "on":{"daily":1,"morning":1,"evening":1,"weekstart":0,"night":1,"lead":1,"habit":1},
+      "mt":"08:00","et":"20:00","gt":"21:00",
       "days":[[مهارة السبت,[[نص المهمة,"HH:MM"|"",دقايق قبلها|-1,مدة المهمة بالدقايق|0],...]], ... لحد الجمعة],
       "ev":[[العنوان,"YYYY-MM-DD","HH:MM"|"","none|weekly|monthly",
              "YYYY-MM-DD"|"",دقايق قبلها|-1,[تواريخ مستثناة]],...],
@@ -24725,11 +24452,7 @@ document.addEventListener("visibilitychange",function(){
    وجدوله يبعت في المنطقة الزمنية tz:
    - daily: كل يوم الساعة nt مهارة اليوم ومهامها وأحداثه وتنبيهاته.
    - morning/et evening: الملخص الصباحي mt والمسائي et.
-   - weekstart: كل سبت الساعة wt تنبيه بداية الأسبوع: خطة أيام
-     الأسبوع السبعة من days (مهارة كل يوم وعدد مهامه)، وهدف الأسبوع
-     لو البوت يعرفه من رسايل المستخدم، وحصاد الأسبوع اللي فات لو
-     عنده سجله، وأول مهمة يوم السبت. (البوت القديم اللي ما يعرفش
-     weekstart/wt يتجاهلهم.)
+   - weekstart: دايمًا 0 — التنبيه ده اتحذف نهائيًا وما يتبعتش لأي مستخدم.
    - night: الساعة gt تنبيه سلسلة (مش في أيام الراحة الخميس والجمعة)،
      بصياغة شرطية «لو لسه ما سجلتش إنجاز النهاردة…» لأنه ما يعرفش
      إنجاز اليوم لحظتها.
@@ -24748,7 +24471,7 @@ document.addEventListener("visibilitychange",function(){
    إزعاج النوم: أي تنبيه معاده جوه الوقت ده (من from لحد to، وبيعدي
    نص الليل) ما يتبعتش في معاده، يستنى ويتبعت مجمع مع غيره أول ما
    الوقت يخلص — إلا تنبيه حدث مهم مثبت لو important=1. */
-var botNotifyPrefs={daily:true,morning:true,evening:true,weekstart:true,
+var botNotifyPrefs={daily:true,morning:true,evening:true,
   night:true,lead:true,habit:true};
 var botNotifySentAt="";
 var botPrefReady=false, botPrefTouched=false;
@@ -24776,9 +24499,6 @@ function botNotifyUpcoming(limit){
     if(botNotifyPrefs.evening&&summaryEnabled("evening"))
       out.push({at:botNotifyAt(d,summaryTimeStr("evening")),
         what:"الملخص المسائي — إنجاز يوم "+DAY_NAMES[idx]});
-    if(botNotifyPrefs.weekstart&&weekStartEnabled()&&idx===0)
-      out.push({at:botNotifyAt(d,weekStartTimeStr()),
-        what:"تنبيه بداية الأسبوع — خطة أسبوع السبت "+fmtDay(d)});
     if(botNotifyPrefs.night&&state.nightStreakEnabled&&!isRestDay(idx))
       out.push({at:botNotifyAt(d,nightStreakTimeStr()),
         what:"تنبيه الليل"});
@@ -24829,7 +24549,7 @@ function botNotifyWhenText(at){
 function renderBotNotify(){
   var box=$("botNotifyBox"); if(!box) return;
   var map={botNotifyDaily:"daily",botNotifyMorning:"morning",
-    botNotifyEvening:"evening",botNotifyWeekStart:"weekstart",
+    botNotifyEvening:"evening",
     botNotifyNight:"night",botNotifyLead:"lead",botNotifyHabit:"habit"};
   Object.keys(map).forEach(function(id){
     var el=$(id); if(el) el.checked=!!botNotifyPrefs[map[id]];
@@ -24865,12 +24585,11 @@ function botNotifyMessage(){
     on:{daily:botNotifyPrefs.daily?1:0,
         morning:(botNotifyPrefs.morning&&summaryEnabled("morning"))?1:0,
         evening:(botNotifyPrefs.evening&&summaryEnabled("evening"))?1:0,
-        weekstart:(botNotifyPrefs.weekstart&&weekStartEnabled())?1:0,
+        weekstart:0, /* محذوف نهائيًا: صفر صريح يقفل أي جدول قديم عند البوت */
         night:(botNotifyPrefs.night&&state.nightStreakEnabled)?1:0,
         lead:botNotifyPrefs.lead?1:0,
         habit:botNotifyPrefs.habit?1:0},
     mt:summaryTimeStr("morning"), et:summaryTimeStr("evening"),
-    wt:weekStartTimeStr(),
     gt:nightStreakTimeStr(),
     dnd:{sleep:dndPrefs.sleep?1:0,from:dndPrefs.sleepFrom,
          to:dndPrefs.sleepTo,important:dndPrefs.important?1:0},
@@ -24955,7 +24674,6 @@ $("botNotifyCopy").addEventListener("click",function(){
 [["botNotifyDaily","daily","مهارة اليوم ومهامها"],
  ["botNotifyMorning","morning","الملخص الصباحي"],
  ["botNotifyEvening","evening","الملخص المسائي"],
- ["botNotifyWeekStart","weekstart","تنبيه بداية الأسبوع"],
  ["botNotifyNight","night","تنبيه الليل الذكي"],
  ["botNotifyLead","lead","التنبيه قبل المهام والأحداث"],
  ["botNotifyHabit","habit","تنبيه العادات المتكرر"]].forEach(function(row){
@@ -25001,39 +24719,6 @@ function checkNightStreakAlert(){
 setTimeout(checkNightStreakAlert,5000);
 document.addEventListener("visibilitychange",function(){
   if(!document.hidden) checkNightStreakAlert();
-});
-/* محرك تنبيه بداية الأسبوع: بيتفحص كل 30 ثانية مع باقي التنبيهات،
-   وأول ما تفتح الجدول، ولما ترجع له من بره. بيرن مرة واحدة بس كل
-   سبت (آخر سبت رن فيه محفوظ)، ولو فتحت يوم السبت بعد وقته بيلحقك
-   في نفس اليوم، ولو منبه تاني شغال بيستنى لما يخلص بدل ما يرن
-   فوقه أو يضيع. */
-function checkWeekStartAlert(){
-  if(!weekStartEnabled()) return;
-  if(!nightPrefReady){
-    if(Date.now()<nightPrefDeadline) return; /* استنى الإعدادات المحفوظة */
-    nightPrefReady=true;
-  }
-  var info=weekStartInfo();
-  if(!info.isSat||!info.due||info.fired) return;
-  if(alarm.active) return;
-  lastWeekStartDate=info.satIso;
-  saveNotifyPref();
-  var msg=weekStartMessage(info.sat);
-  if(notifyEnabled()){
-    startAlarm(msg.title,msg.body,"weekstart",
-      {link:linkNextUndoneCtx("")||
-        linkGeneric("أسبوعك","week",iso(new Date()))});
-  }else{
-    toast(msg.title+" — "+
-      (msg.data.firstStep
-        ? "أول خطوة النهاردة: "+msg.data.firstStep.text
-        : "خطة أسبوعك جاهزة في الجدول"));
-  }
-  renderWeekStartSettings(); renderWeekProgress();
-}
-setTimeout(checkWeekStartAlert,5500);
-document.addEventListener("visibilitychange",function(){
-  if(!document.hidden) checkWeekStartAlert();
 });
 /* محرك التنبيه قبل المهمة / الحدث: بيدوّر على التنبيهات اللي معادها
    جه ولسه وقت المهمة أو الحدث ما عدّاش، وبيرنها زي المنبه مرة واحدة
@@ -25157,7 +24842,6 @@ setInterval(function(){
   checkHabitAlerts();
   checkNightStreakAlert();
   checkDaySummaries();
-  checkWeekStartAlert();
   checkDndRelease();
   var now=new Date();
   var hhmm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
@@ -30629,8 +30313,6 @@ function applyBackup(data){
     morningSummaryTime:/^\d{2}:\d{2}$/.test(data.morningSummaryTime||"")?data.morningSummaryTime:"08:00",
     eveningSummaryEnabled:data.eveningSummaryEnabled!==false,
     eveningSummaryTime:/^\d{2}:\d{2}$/.test(data.eveningSummaryTime||"")?data.eveningSummaryTime:"20:00",
-    weekStartEnabled:data.weekStartEnabled!==false,
-    weekStartTime:/^\d{2}:\d{2}$/.test(data.weekStartTime||"")?data.weekStartTime:"08:30",
     days:data.days.map(function(d,di){return {
       skill:String(d.skill||"مهارة"),
       color:/^#[0-9a-fA-F]{6}$/.test(d.color||"")?d.color:DAY_COLORS[di],
@@ -37482,7 +37164,6 @@ var I18N=[
 ["لو أنجزت أو النهاردة راحة، مش هيرن.","If you did, or today is a rest day, it stays silent."],
 ["منبهك وجلسة التركيز بيرنوا عادي.","Your alarm and focus session still ring."],
 ["تنبيه قبل المهمة أو الحدث:","Reminder before a task or event:"],
-["هيفكّرك بخطة الأسبوع وهدفه","it reminds you of the week plan and its goal"],
 ["الصق كود البوت","Paste the bot code"],
 ["اختار صوت لكل تنبيه، ودوس","Pick a sound for each reminder, and tap"],
 ["ومن الساعة كام لحد كام.","and from what time to what time."],
@@ -37594,11 +37275,9 @@ var I18N=[
 ["— خدتها ✓"," — earned ✓"],
 ["مفيش مهام للنهاردة لسه. ضيف أول مهمة من المهام.","No tasks for today yet. Add the first one from Tasks."],
 ["النهاردة السبت — التنبيه هيرن الساعة","Today is Saturday — the reminder rings at "],
-["— خطة الأسبوع وهدفه."," — the week plan and goal."],
 ["— والنهاردة اتسجلت ✓"," — and today is counted ✓"],
 ["على آخر اليوم. مهمة واحدة تكفي."," left today. One task is enough."],
 [") عدّى — هينبهك دلوقتي.",") has passed — it will remind you now."],
-["بخطة الأسبوع وهدفه."," with the week plan and goal."],
 ["كل مهام النهاردة خلصت — برافو!","All today's tasks are done — well done!"],
 ["النهاردة السبت ووقت التنبيه (","Today is Saturday and the reminder time ("],
 ["التنبيه الجاي: السبت","Next reminder: Saturday "],
@@ -37730,7 +37409,6 @@ var I18N=[
 ["هتغيّر إيه الأسبوع الجاي. تقييمك بيتحفظ مع هدفك، وهدفك بييجي مع","what you will change next week. Your review is saved in history, and your goal travels with"],
 ["علّم مهمة بالنجمة أو خلّيها مهمة أو عاجلة،","Star a task or mark it important or urgent,"],
 ["وانت بتضيف مهمة، أو فعّلها من تفاصيل مهمة موجودة —","when adding a task, or turn it on in an existing task's details —"],
-["تنبيه بداية الأسبوع مقفول. فعّله عشان يفكّرك كل سبت.","Week-start reminder is off. Turn it on to be reminded every Saturday."],
 ["من أسابيع فاتت مستني تقييمك في خانة «هدف الأسبوع».","from past weeks is waiting for your review in the “Week goal” box."],
 ["في يومه مش هيتكرر. شوف المعاينة الأول.","on its day will not be duplicated. Check the preview first."],
 ["فعّل التنبيهات عشان يرن. وهو مقفول هيظهر جوه التطبيق بس.","Turn notifications on so it rings. While off, it only shows inside the app."],
@@ -37756,7 +37434,6 @@ var I18N=[
 ["هيتفتح جيميل برسالة جاهزة، والملفات هتنزل على جهازك. ارفقهم ودوس «إرسال» .","Gmail opens with a ready message and the files download to your device. Attach them and tap Send."],
 ["اختار التنبيهات اللي توصلك على تيليجرام حتى والتطبيق مقفول ، وبعدين ابعتها للبوت.","Choose the reminders you want on Telegram even while the app is closed, then send them to the bot."],
 ["تنبيه قبل المهمة أو الحدث: اختار الوقت و«نبّهني قبلها بـ». هيرن زي المنبه والتطبيق مفتوح، و تنبيهات البوت توصّله والتطبيق مقفول.","Reminder before a task or event: pick the time and “Remind me before it by”. It rings like an alarm while the app is open, and bot reminders deliver it while the app is closed."],
-["كل سبت الصبح هيفكّرك بخطة الأسبوع وهدفه وأول خطوة تبدأ بيها.","Every Saturday morning it reminds you of the week plan, its goal, and your first step."],
 ["اكتب العادة واختار كل كام ساعة يفكّرك بيها، ومن الساعة كام لحد كام.","Write the habit, how often to remind you, and from what time to what time."],
 ["اختار يوم أو أسبوع وابعت الرسالة لصاحبك. ملاحظاتك ومرفقاتك مش بتتشارك.","Pick a day or a week and send the message to a friend. Your notes and attachments are not shared."],
 ["لو لسه ما أنجزتش النهاردة، هيفكّرك مرة واحدة قبل آخر اليوم. لو أنجزت أو النهاردة راحة، مش هيرن.","If you have not done anything today, it reminds you once before the day ends. If you did, or today is a rest day, it stays silent."],
@@ -38818,12 +38495,9 @@ var I18N=[
 ["وقتها جه","its time is here"],["وقتها ","its time "],
 ["الساعة ","at "],
 ["تنبيه الليل","Night reminder"],
-["تنبيه بداية الأسبوع","Week-start reminder"],
-["كل سبت الصبح","Every Saturday morning"],
 ["، أول ما الأسبوع الجديد يبدأ، هيرن","as soon as the new week begins, it rings"],
 ["في الوقت اللي تختاره ويجهّزك للأسبوع كله:","at the time you choose and gets you ready for the whole week:"],
 ["خطة كل يوم ومهارته وعدد مهامه، وهدف الأسبوع لو حطيته (أو يفكّرك تحطه)،","each day's plan, skill, and task count, your week goal if you set one (or a nudge to set it),"],
-["وحصاد الأسبوع اللي فات وسلسلتك، وأحداث الأسبوع، وأول خطوة تبدأ بيها يوم السبت.","last week's harvest and your streak, the week's events, and your first step on Saturday."],
 ["ولو فتحت الجدول يوم السبت بعد وقته هيلحقك في نفس اليوم، ولو فاتك السبت خالص","If you open the schedule on Saturday after its time it catches you the same day, and if you miss Saturday entirely"],
 ["بيستنى للسبت اللي بعده بدل ما يرن في وقت غلط.","it waits for the next Saturday instead of ringing at the wrong time."],
 ["وقت تنبيه السبت","Saturday alert time"],
@@ -38831,12 +38505,9 @@ var I18N=[
 ["رسالة النهاردة (السبت ","Today's message (Saturday "],
 ["رسالة السبت الجاي (","Next Saturday's message ("],
 [") لو فضلت خطتك كده:",") if your plan stays as it is:"],
-["تنبيه بداية الأسبوع 🌅 من السبت","Week-start reminder 🌅 from Saturday "],
-["أسبوع جديد بدأ — السبت ","A new week has begun — Saturday "],
 [" لحد الجمعة "," to Friday "],
 ["الأسبوع اللي فات:","Last week: "],
 [" دقيقة تركيز"," focus minutes"],["نشطة."," active."],
-["أسبوع جديد — أول إنجاز النهاردة يبدأه.","A new week — today's first achievement starts it."],
 [" — حافظ عليها الأسبوع ده كمان."," — keep it going this week too."],
 ["خطة الأسبوع (","Week plan ("],
 [" (راحة)"," (rest)"],["— مفيش مهام لسه"," — no tasks yet"],
@@ -38849,16 +38520,9 @@ var I18N=[
 ["أول خطوة النهاردة: «","First step today: “"],
 ["» — ابدأ بيها.","” — start with it and get the week moving."],
 ["مفيش مهام للسبت لسه. ضيف أول مهمة وابدأ.","No tasks for Saturday yet. Add the first one and start."],
-["اتفعّل تنبيه بداية الأسبوع — كل سبت الساعة ","Week-start alert turned on — every Saturday at "],
-["اتقفل تنبيه بداية الأسبوع","Week-start alert turned off"],
-["وقت تنبيه بداية الأسبوع بقى السبت الساعة ","Week-start alert time is now Saturday at "],
 [" — والنهاردة السبت ووقته عدّى، هينبهك دلوقتي"," — and today is Saturday past its time, so it will alert you now"],
-["اتنسخت رسالة تنبيه بداية الأسبوع — الصقها في أي مكان","Week-start alert message copied — paste it anywhere"],
-["تنبيه بداية الأسبوع — خطة أسبوع السبت ","Week-start alert — plan for the week of Saturday "],
 ["أول خطوة النهاردة: ","First step today: "],
 ["خطة أسبوعك جاهزة في الجدول","Your week plan is ready in the schedule"],
-["وتنبيه بداية الأسبوع السبت الصبح،","the Saturday week-start alert,"],
-["بداية الأسبوع وتنبيه الليل","week-start and night alerts"],
 ["تنبيهات البوت","Bot reminders"],
 ["مهارة اليوم ومهامها","Today's skill and its tasks"],
 ["قبل المهام والأحداث","Before tasks & events"],
