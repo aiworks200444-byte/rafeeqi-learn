@@ -39,10 +39,15 @@
    فنسخة النشر اللي بتتنسخ لجذر الموقع تبقى كاملة: إشعارات
    التلفون توصل وتظهر والتطبيق مقفول، والضغط عليها يفتح
    القسم الصح. رقم الكاش اترفع عشان الأجهزة المثبتة تنضّف
-   الكاش القديم وتاخد النسخة دي عند أول فتحة بالنت. */
+   الكاش القديم وتاخد النسخة دي عند أول فتحة بالنت.
+
+   نسخة v7: طلبات Firebase Analytics (مكتبات gstatic وgtag
+   وأحداث القياس) بتعدي مباشرة من غير ما الـSW يعترضها ولا
+   يحفظها في الكاش، فالأحداث توصل زي ما هي، ولو أوفلاين
+   المكتبة ما تحملش والتطبيق يكمل عادي من النسخة المحفوظة. */
 "use strict";
 
-var CACHE = "rafeeqi-offline-v6";
+var CACHE = "rafeeqi-offline-v7";
 var QURAN_CACHE = "rafeeqi-quran-audio-v1";
 var GUIDE_CACHE = "rafeeqi-guide-video-v1";
 var SCOPE = self.registration.scope;
@@ -105,7 +110,11 @@ function shouldBypass(req, url) {
   return hostIs(host, "mp3quran.net") ||
     hostIs(host, "archive.org") ||
     hostIs(host, "islamic.network") ||
-    hostIs(host, "supabase.co");
+    hostIs(host, "supabase.co") ||
+    host === "www.gstatic.com" ||
+    hostIs(host, "googletagmanager.com") ||
+    hostIs(host, "google-analytics.com") ||
+    hostIs(host, "analytics.google.com");
 }
 
 /* بصمة النسخة من هيدرز السيرفر، عشان نعرف إن اللي وصل في الخلفية
