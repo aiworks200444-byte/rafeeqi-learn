@@ -6230,6 +6230,14 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   .account-notify-device{width:100%; margin-top:9px; padding:12px 14px;
     font-size:1rem; min-height:50px}
   .account-notify-device[hidden]{display:none}
+  /* المزامنة التلقائية: كود المزامنة وحالتها في الحساب */
+  .sync-code{display:block; margin-top:6px; padding:10px 12px;
+    background:var(--card); border:1px dashed var(--line);
+    border-radius:12px; font-weight:800; font-size:1.05rem;
+    letter-spacing:.06em; text-align:center; user-select:all;
+    overflow-wrap:anywhere}
+  .sync-status{display:block; color:var(--muted); font-weight:600;
+    font-size:.88rem; line-height:1.55; margin-top:8px}
   .account-logout{width:100%; margin-top:16px; min-height:54px;
     border:1px solid color-mix(in srgb,var(--danger) 45%,transparent);
     background:color-mix(in srgb,var(--danger) 10%,var(--card));
@@ -6421,6 +6429,25 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
           <span>تسجيل الدخول عبر البوت</span>
         </a>
         <button class="btn install-btn" type="button" data-install-btn hidden>ثبّت التطبيق</button>
+      </div>
+    </div>
+
+    <!-- مجموعة المزامنة التلقائية: مهامك وأداؤك بيتبعتوا للبوت لوحدهم،
+         والكود ده بيتبعت للبوت مرة واحدة عشان يربط بياناتك بيك -->
+    <div class="account-group">
+      <h3>المزامنة التلقائية</h3>
+      <div class="account-row">
+        <span class="account-row-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></svg></span>
+        <div class="account-row-main">
+          <span class="account-row-title">كود المزامنة</span>
+          <span class="account-row-detail">ابعت الكود ده للبوت مرة واحدة، وبعدها مهامك وأداؤك هيوصلوه تلقائيًا كل ما تغيّر حاجة.</span>
+          <span class="sync-code" id="syncCode" dir="ltr">…</span>
+          <span class="sync-status" id="syncStatus"></span>
+        </div>
+      </div>
+      <div class="account-actions">
+        <button class="btn" type="button" id="syncCopyBtn">انسخ كود المزامنة</button>
+        <button class="btn" type="button" id="syncNowBtn">زامن دلوقتي</button>
       </div>
     </div>
 
@@ -8666,6 +8693,7 @@ function saveStateNow(){
     localStorage.setItem(key,JSON.stringify(state));
     stateSavedAt=state._savedAt;
     lastSavedContent=content;
+    if(typeof scheduleMcSync==="function") scheduleMcSync();
     return true;
   }catch(e){ /* المساحة مليانة غالبًا من مرفقات كبيرة */ }
   /* احفظ الجدول من غير نسخ المرفقات المحلية الكبيرة — المهام
@@ -8687,6 +8715,7 @@ function saveStateNow(){
     localStorage.setItem(key,JSON.stringify(copy));
     stateSavedAt=state._savedAt;
     lastSavedContent=content;
+    if(typeof scheduleMcSync==="function") scheduleMcSync();
     return true;
   }catch(e){ return false; }
 }
@@ -8740,6 +8769,451 @@ function fmtFull(d){ return d.toLocaleDateString(state.lang==="en"?"en-GB":"ar-E
 var today = new Date(); today.setHours(0,0,0,0);
 var todayIdx = dayIndexOf(today);
 var thisWeekStart = weekStart(today);
+
+/* ================= المزامنة التلقائية رايح جاي =================
+   التطبيق بيبعت نسخة ملخصة من مهامه وأدائه وسجله لوحده بعد كل
+   تغيير وعند الفتح وعند رجوع النت، وبيسحب أي مهام أو تعديلات
+   جت من بره (البوت أو MCP يربط التطبيق بـClaude وغيره) عند
+   الفتح وكل فترة قصيرة وهو مفتوح ويدمجها من غير ما يمسح بيانات
+   محلية. الربط بكود مزامنة ثابت لكل مستخدم بيظهر في الحساب
+   وبيتبعت للبوت/MCP مرة واحدة.
+
+   الشكل المتفق عليه مع البوت وخادم MCP (جدول mc_sync):
+   - البيانات بتتشفر قبل ما تطلع من الجهاز بمفتاح مشتق من كود
+     المزامنة، فاللي يقدر يوصل للجدول بالمفتاح القابل للنشر
+     يشوف نص مشفر بس، ما يقراش بيانات حد ولا يزوّرها.
+   - صف البيانات الرئيسي: user_key = "mc1:" + sha256hex(code)
+     وdata = {enc:1, iv:base64, ct:base64} والنص بعد فك التشفير
+     JSON فيه {v,name,lang,tz,updatedAt,today,weekStart,days,
+     history,performance,reminders,events,habits,weekGoals,notify}.
+     الصف ده التطبيق بس اللي بيكتبه؛ بره بيقراه بس.
+   - كل مهمة جاية من بره لها صف لوحدها:
+     user_key = "mc1in:" + sha256hex(code) + ":" + itemId
+     وdata مشفرة بنفس الطريقة، ونصها {v:1, item:{id, action,
+     text, date, dayIndex, time, note, priority, starred,
+     durationMin, createdAt, source}} حيث action واحدة من
+     add (الافتراضية) أو complete أو delete، وdate بصيغة
+     YYYY-MM-DD أو dayIndex من 0 (السبت) لـ6 (الجمعة).
+     التطبيق بيقرا الصفوف دي، ينفذها مرة واحدة بس (بيفتكر
+     الـid اللي اتنفذ)، وبعدين يمسح صفها. صف لكل مهمة عشان
+     مفيش كتابة فوق كتابة ولا مهمة تضيع في النص.
+   - التشفير: AES-256-GCM، والمفتاح PBKDF2-SHA256 من الكود
+     بملح "mc-sync-v1" و100000 دورة. المرفقات والصور ما بتتبعتش.
+   المزامنة للدخول الكامل بالبوت ووضع الإدارة، مش للضيف، ولو
+   الإرسال أو السحب فشل التطبيق بيكمل عادي وبيحاول تاني لوحده. */
+var MC_SYNC_URL="https://ajztolzravwdrsfcsmdz.supabase.co/rest/v1/mc_sync";
+var MC_SYNC_KEY="sb_publishable_q2xjTXjG79_j6j9hEpshDw_l8H6WQ0_";
+var MC_SYNC_CODE_KEY="rafeeqi_sync_key_v1";
+var MC_SYNC_LAST_KEY="rafeeqi_sync_last_v1";
+var MC_INBOX_DONE_KEY="rafeeqi_sync_inbox_done_v1";
+var mcSyncTimer=null, mcSyncInFlight=false, mcSyncPending=false;
+var mcPullInFlight=false;
+var mcSyncLastContent="", mcSyncState="idle"; /* idle|sending|ok|error|offline */
+function mcSyncCode(){
+  try{
+    var code=localStorage.getItem(MC_SYNC_CODE_KEY)||"";
+    if(/^MC-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code)) return code;
+    var alphabet="ABCDEFGHJKMNPQRSTUVWXYZ23456789", part=function(){
+      var out="", buf=new Uint8Array(4);
+      if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(buf);
+      else for(var i=0;i<4;i++) buf[i]=Math.floor(Math.random()*256);
+      for(var j=0;j<4;j++) out+=alphabet[buf[j]%alphabet.length];
+      return out;
+    };
+    code="MC-"+part()+"-"+part()+"-"+part();
+    localStorage.setItem(MC_SYNC_CODE_KEY,code);
+    return code;
+  }catch(e){ return ""; }
+}
+function mcSyncEnabled(){
+  return state.access==="bot"||state.access==="admin";
+}
+function mcTrim(s,n){ return String(s==null?"":s).trim().slice(0,n); }
+function mcB64(buf){
+  var bytes=new Uint8Array(buf), bin="";
+  for(var i=0;i<bytes.length;i+=8192)
+    bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+  return btoa(bin);
+}
+function mcUnb64(s){
+  var bin=atob(s), bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return bytes;
+}
+var mcKeyPromise=null, mcHashPromise=null;
+function mcCryptoReady(){
+  return !!(window.crypto&&crypto.subtle&&crypto.getRandomValues);
+}
+function mcCodeHash(){
+  if(!mcHashPromise){
+    mcHashPromise=crypto.subtle.digest("SHA-256",
+      new TextEncoder().encode(mcSyncCode())).then(function(buf){
+        return Array.prototype.map.call(new Uint8Array(buf),function(b){
+          return b.toString(16).padStart(2,"0");
+        }).join("");
+      });
+  }
+  return mcHashPromise;
+}
+function mcEncKey(){
+  if(!mcKeyPromise){
+    mcKeyPromise=crypto.subtle.importKey("raw",
+      new TextEncoder().encode(mcSyncCode()),"PBKDF2",false,["deriveKey"])
+      .then(function(base){
+        return crypto.subtle.deriveKey(
+          {name:"PBKDF2",salt:new TextEncoder().encode("mc-sync-v1"),
+           iterations:100000,hash:"SHA-256"},
+          base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+      });
+  }
+  return mcKeyPromise;
+}
+function mcEncrypt(obj){
+  return mcEncKey().then(function(key){
+    var iv=crypto.getRandomValues(new Uint8Array(12));
+    return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,
+      new TextEncoder().encode(JSON.stringify(obj)))
+      .then(function(ct){ return {enc:1,iv:mcB64(iv),ct:mcB64(ct)}; });
+  });
+}
+function mcDecrypt(data){
+  if(!data||data.enc!==1||!data.iv||!data.ct)
+    return Promise.reject(new Error("not encrypted"));
+  return mcEncKey().then(function(key){
+    return crypto.subtle.decrypt({name:"AES-GCM",iv:mcUnb64(data.iv)},
+      key,mcUnb64(data.ct));
+  }).then(function(buf){
+    return JSON.parse(new TextDecoder().decode(buf));
+  });
+}
+function mcSyncPayload(){
+  var now=new Date(), todayIso=iso(now);
+  var ws=weekStart(now), wsIso=iso(ws), weIso=iso(addDays(ws,6));
+  var completions=Array.isArray(state.completions)?state.completions:[];
+  var days=(state.days||[]).map(function(day,i){
+    var dateIso=iso(addDays(ws,i));
+    return {
+      day:DAY_NAMES[i], date:dateIso, skill:mcTrim(day.skill,80),
+      tasks:(day.tasks||[]).map(function(t){
+        return {
+          text:mcTrim(t.text,160), note:mcTrim(t.note,300),
+          time:/^\d{2}:\d{2}$/.test(t.time||"")?t.time:"",
+          durationMin:t.durationMin||null,
+          priority:t.priority||0, starred:!!t.starred,
+          done:isDone(dateIso,t.text),
+          attachments:(t.attachments||[]).length
+        };
+      })
+    };
+  });
+  var tasksTotal=0, tasksDone=0;
+  days.forEach(function(d){ d.tasks.forEach(function(t){
+    tasksTotal++; if(t.done) tasksDone++;
+  }); });
+  var doneDates={};
+  completions.forEach(function(c){ if(c&&c.date) doneDates[c.date]=1; });
+  var streak=0, cursor=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(!doneDates[iso(cursor)]) cursor=addDays(cursor,-1);
+  while(doneDates[iso(cursor)]){ streak++; cursor=addDays(cursor,-1); }
+  var focus=Array.isArray(state.focusSessions)?state.focusSessions:[];
+  var focusMin=function(list){ return list.reduce(function(a,f){
+    return a+(+f.minutes||0); },0); };
+  var notify=null;
+  try{
+    if(typeof botNotifyMessage==="function"&&typeof botNotifyPrefs!=="undefined")
+      notify=JSON.parse(botNotifyMessage().text.split("\n").slice(1).join("\n"));
+  }catch(e){ notify=null; }
+  var data={
+    v:1,
+    name:mcTrim(state.name,40),
+    lang:state.lang||"ar",
+    tz:(window.Intl&&Intl.DateTimeFormat().resolvedOptions().timeZone)||"Africa/Cairo",
+    updatedAt:now.toISOString(),
+    today:todayIso, weekStart:wsIso,
+    days:days,
+    history:completions.slice(-300).map(function(c){
+      return { date:c.date||"", dayIndex:c.dayIndex, skill:mcTrim(c.skill,80),
+        task:mcTrim(c.task,160), note:mcTrim(c.note,300),
+        priority:c.priority||0 };
+    }),
+    performance:{
+      totalDone:completions.length,
+      doneToday:completions.filter(function(c){ return c.date===todayIso; }).length,
+      doneThisWeek:completions.filter(function(c){
+        return c.date>=wsIso&&c.date<=weIso; }).length,
+      tasksThisWeek:tasksTotal, tasksDoneThisWeek:tasksDone,
+      weekPercent:tasksTotal?Math.round(tasksDone/tasksTotal*100):0,
+      streakDays:streak,
+      focusMinutesTotal:focusMin(focus),
+      focusMinutesThisWeek:focusMin(focus.filter(function(f){
+        return f.date>=wsIso&&f.date<=weIso; })),
+      focusSessions:focus.length
+    },
+    reminders:(state.reminders||[]).filter(function(r){
+        return r&&r.date>=todayIso&&r.text;
+      }).slice(0,40).map(function(r){
+        return { date:r.date, text:mcTrim(r.text,200),
+          time:/^\d{2}:\d{2}$/.test(r.time||"")?r.time:"" };
+      }),
+    events:(state.events||[]).filter(function(ev){
+        return ev&&ev.title&&(!ev.until||ev.until>=todayIso);
+      }).slice(0,40).map(function(ev){
+        return { title:mcTrim(ev.title,160), date:ev.date||"",
+          time:/^\d{2}:\d{2}$/.test(ev.time||"")?ev.time:"",
+          repeat:ev.repeat||"none", until:ev.until||"" };
+      }),
+    habits:(state.habits||[]).filter(function(h){
+        return h&&h.enabled&&h.title;
+      }).slice(0,20).map(function(h){
+        return { title:mcTrim(h.title,80), everyMin:h.everyMin,
+          from:h.from||"", to:h.to||"" };
+      }),
+    weekGoals:(state.weekGoals||[]).slice(-20).map(function(g){
+        return { week:g.week||"", text:mcTrim(g.text,200),
+          outcome:g.outcome||"", target:g.target||null };
+      }),
+    notify:notify
+  };
+  /* سقف حجم: لو السجل كبر أوي نقلله بدل ما الإرسال يفشل كله */
+  while(JSON.stringify(data).length>400000&&data.history.length>20)
+    data.history=data.history.slice(Math.ceil(data.history.length/2));
+  return data;
+}
+function mcSyncLastAt(){
+  try{ return localStorage.getItem(MC_SYNC_LAST_KEY)||""; }
+  catch(e){ return ""; }
+}
+function renderMcSync(){
+  var codeEl=document.getElementById("syncCode");
+  var stEl=document.getElementById("syncStatus");
+  if(!codeEl||!stEl) return;
+  var en=state.lang==="en";
+  codeEl.textContent=mcSyncCode()||"—";
+  var last=mcSyncLastAt(), lastDate=last?new Date(last):null;
+  if(!mcSyncEnabled())
+    stEl.textContent=en
+      ?"Sign in via the bot and sync turns on by itself."
+      :"سجّل دخولك عبر البوت والمزامنة هتشتغل لوحدها.";
+  else if(mcSyncState==="sending")
+    stEl.textContent=en?"Syncing now…":"جاري المزامنة دلوقتي…";
+  else if(mcSyncState==="offline"||navigator.onLine===false)
+    stEl.textContent=en
+      ?"No connection — your changes will sync as soon as it is back."
+      :"النت مقطوع — تغييراتك هتتزامن أول ما يرجع.";
+  else if(mcSyncState==="error")
+    stEl.textContent=en
+      ?"The last sync did not go through — it will retry by itself."
+      :"آخر مزامنة ما وصلتش — هتتحاول تاني لوحدها.";
+  else if(lastDate&&!isNaN(lastDate))
+    stEl.textContent=(en?"Last synced: ":"آخر مزامنة: ")+
+      lastDate.toLocaleString(en?"en-GB":"ar-EG",
+        {day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})+" ✓";
+  else
+    stEl.textContent=en
+      ?"Not synced yet — it happens by itself after any change."
+      :"لسه ما اتزامنتش — هتحصل لوحدها بعد أي تغيير.";
+}
+function mcHeaders(extra){
+  var h={"apikey":MC_SYNC_KEY,"Authorization":"Bearer "+MC_SYNC_KEY};
+  if(extra) Object.keys(extra).forEach(function(k){ h[k]=extra[k]; });
+  return h;
+}
+function mcSyncNow(manual){
+  if(!mcSyncEnabled()){
+    if(manual&&typeof toast==="function")
+      toast(state.lang==="en"
+        ?"Sign in via the bot first, then sync works by itself"
+        :"سجّل دخولك عبر البوت الأول، وبعدها المزامنة هتشتغل لوحدها");
+    renderMcSync();
+    return;
+  }
+  if(!mcCryptoReady()||!mcSyncCode()) return;
+  if(mcSyncInFlight){ mcSyncPending=true; return; }
+  if(navigator.onLine===false){
+    mcSyncState="offline"; mcSyncPending=true; renderMcSync(); return;
+  }
+  var content="";
+  try{ content=stateContent(); }catch(e){}
+  mcSyncInFlight=true; mcSyncState="sending"; renderMcSync();
+  var ctrl=(window.AbortController)?new AbortController():null;
+  var killer=ctrl?setTimeout(function(){ ctrl.abort(); },15000):null;
+  Promise.all([mcCodeHash(),mcEncrypt(mcSyncPayload())])
+  .then(function(parts){
+    var body=JSON.stringify({ user_key:"mc1:"+parts[0], data:parts[1],
+      updated_at:new Date().toISOString() });
+    return fetch(MC_SYNC_URL,{
+      method:"POST",
+      headers:mcHeaders({"Content-Type":"application/json",
+        "Prefer":"resolution=merge-duplicates,return=minimal"}),
+      body:body,
+      /* keepalive له سقف حجم صغير في المتصفحات: للحمولات الصغيرة
+         بس، عشان سجل طويل ما يخليش المزامنة تفشل دايمًا */
+      keepalive:body.length<60000,
+      signal:ctrl?ctrl.signal:undefined
+    });
+  }).then(function(res){
+    if(killer) clearTimeout(killer);
+    mcSyncInFlight=false;
+    if(res.ok){
+      mcSyncState="ok"; mcSyncLastContent=content;
+      try{ localStorage.setItem(MC_SYNC_LAST_KEY,new Date().toISOString()); }
+      catch(e){}
+      if(manual&&typeof toast==="function")
+        toast(state.lang==="en"?"Synced ✓":"اتزامنت ✓");
+    }else{
+      mcSyncState="error"; mcSyncPending=true;
+      if(manual&&typeof toast==="function")
+        toast(state.lang==="en"
+          ?"Sync did not go through — it will retry by itself"
+          :"المزامنة ما وصلتش — هتتحاول تاني لوحدها");
+    }
+    renderMcSync();
+    if(mcSyncPending){ mcSyncPending=false; scheduleMcSync(4000); }
+  }).catch(function(){
+    if(killer) clearTimeout(killer);
+    mcSyncInFlight=false; mcSyncState="error"; mcSyncPending=true;
+    renderMcSync();
+    scheduleMcSync(8000);
+  });
+}
+function scheduleMcSync(delay){
+  if(!mcSyncEnabled()) return;
+  clearTimeout(mcSyncTimer);
+  mcSyncTimer=setTimeout(function(){ mcSyncNow(false); },
+    typeof delay==="number"?delay:2500);
+}
+/* ---- السحب: مهام وتعديلات جاية من البوت أو MCP ---- */
+function mcInboxDoneIds(){
+  try{
+    var list=JSON.parse(localStorage.getItem(MC_INBOX_DONE_KEY)||"[]");
+    return Array.isArray(list)?list:[];
+  }catch(e){ return []; }
+}
+function mcInboxMarkDone(id){
+  try{
+    var list=mcInboxDoneIds();
+    if(list.indexOf(id)<0) list.push(id);
+    localStorage.setItem(MC_INBOX_DONE_KEY,JSON.stringify(list.slice(-300)));
+  }catch(e){}
+}
+function mcApplyInboxItem(item){
+  if(!item||typeof item!=="object") return false;
+  var text=mcTrim(item.text,160);
+  if(!text) return false;
+  var now=new Date(), dateIso=iso(now), idx=dayIndexOf(now);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(item.date||"")){
+    dateIso=item.date;
+    idx=dayIndexOf(parseIso(item.date));
+  }else if(typeof item.dayIndex==="number"&&item.dayIndex>=0&&item.dayIndex<=6){
+    idx=item.dayIndex;
+    dateIso=iso(addDays(weekStart(now),idx));
+  }
+  var day=state.days[idx];
+  if(!day) return false;
+  var action=item.action||"add";
+  if(action==="delete"){
+    var before=day.tasks.length;
+    day.tasks=day.tasks.filter(function(t){ return t.text!==text; });
+    return day.tasks.length!==before;
+  }
+  if(action==="complete"){
+    if(isDone(dateIso,text)) return false;
+    if(!day.tasks.some(function(t){ return t.text===text; }))
+      day.tasks.push({ id:nid(), text:text, note:mcTrim(item.note,300),
+        attachments:[], time:"", durationMin:null, priority:0,
+        starred:false, remindBefore:null });
+    state.completions.push({ date:dateIso, dayIndex:idx, skill:day.skill,
+      task:text, note:mcTrim(item.note,300), attachments:[],
+      priority:item.priority||0 });
+    return true;
+  }
+  /* add: ما نكررش مهمة بنفس الاسم في نفس اليوم */
+  if(day.tasks.some(function(t){ return t.text===text; })) return false;
+  day.tasks.push({
+    id:nid(), text:text, note:mcTrim(item.note,300), attachments:[],
+    time:/^\d{2}:\d{2}$/.test(item.time||"")?item.time:"",
+    durationMin:(typeof item.durationMin==="number"&&item.durationMin>0)
+      ?item.durationMin:null,
+    priority:[0,1,2].indexOf(item.priority)>=0?item.priority:0,
+    starred:!!item.starred, remindBefore:null
+  });
+  return true;
+}
+function mcPullInbox(){
+  if(!mcSyncEnabled()||!mcCryptoReady()||!mcSyncCode()) return;
+  if(mcPullInFlight||navigator.onLine===false) return;
+  mcPullInFlight=true;
+  mcCodeHash().then(function(hash){
+    var prefix="mc1in:"+hash+":";
+    return fetch(MC_SYNC_URL+"?user_key=like."+
+      encodeURIComponent(prefix+"*")+"&select=user_key,data",
+      { headers:mcHeaders() })
+    .then(function(res){ return res.ok?res.json():[]; })
+    .then(function(rows){
+      if(!Array.isArray(rows)||!rows.length) return 0;
+      var done=mcInboxDoneIds(), applied=0, chain=Promise.resolve();
+      rows.forEach(function(row){
+        chain=chain.then(function(){
+          var understood=false;
+          return mcDecrypt(row.data).then(function(plain){
+            understood=true;
+            var item=plain&&plain.item;
+            var id=item&&item.id?String(item.id):row.user_key;
+            if(done.indexOf(id)<0){
+              if(mcApplyInboxItem(item)) applied++;
+              mcInboxMarkDone(id);
+              done.push(id);
+            }
+          }).catch(function(){ /* صف مش مفهوم: سيبه مكانه */ })
+          .then(function(){
+            if(!understood) return;
+            /* امسح الصف بعد الاستلام؛ لو المسح فشل، الـid المحفوظ
+               بيمنع تنفيذه تاني والمحاولة الجاية هتمسحه */
+            return fetch(MC_SYNC_URL+"?user_key=eq."+
+              encodeURIComponent(row.user_key),
+              { method:"DELETE", headers:mcHeaders() })
+              .catch(function(){});
+          });
+        });
+      });
+      return chain.then(function(){ return applied; });
+    });
+  }).then(function(applied){
+    mcPullInFlight=false;
+    if(applied>0){
+      if(typeof renderAll==="function") renderAll();
+      if(typeof saveStateNow==="function") saveStateNow();
+      scheduleMcSync(800);
+      if(typeof toast==="function")
+        toast(state.lang==="en"
+          ?"New task arrived and was added ✓"
+          :"وصلتك مهمة جديدة واتضافت في جدولك ✓");
+    }
+  }).catch(function(){ mcPullInFlight=false; });
+}
+/* عند الفتح إرسال وسحب، وعند رجوع النت، وسحب دوري قصير وهو
+   مفتوح، وفحص دوري خفيف يلقط أي تغيير اتحفظ من غير ما يعدي
+   على الحفظ المعتاد */
+setTimeout(function(){ mcSyncNow(false); mcPullInbox(); },1800);
+window.addEventListener("online",function(){
+  mcSyncNow(false); mcPullInbox();
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden) return;
+  mcPullInbox();
+  try{
+    if(mcSyncPending||(stateContent()&&stateContent()!==mcSyncLastContent))
+      scheduleMcSync(800);
+  }catch(e){}
+});
+setInterval(function(){
+  if(document.hidden) return;
+  mcPullInbox();
+  if(!mcSyncEnabled()||mcSyncInFlight) return;
+  try{
+    if(stateContent()&&stateContent()!==mcSyncLastContent) scheduleMcSync(600);
+  }catch(e){}
+},45000);
 
 /* ================= Helpers ================= */
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -36277,6 +36751,7 @@ function renderAccountSheet(){
   });
   applyExplain(explainOn(),false);
   renderAccountNotify();
+  if(typeof renderMcSync==="function") renderMcSync();
   if(typeof refreshInstallBtns==="function") refreshInstallBtns();
 }
 /* مفتاح الإشعارات في الحساب: دوسة واحدة تفعّل كل إشعارات التطبيق
@@ -36402,6 +36877,16 @@ if($("accountPhotoFile")) $("accountPhotoFile").addEventListener("change",functi
       :"الصورة دي مش نافعة — جرّب صورة تانية");
   };
   img.src=url;
+});
+if($("syncCopyBtn")) $("syncCopyBtn").addEventListener("click",function(){
+  var code=(typeof mcSyncCode==="function")?mcSyncCode():"";
+  if(!code) return;
+  copyTextToClipboard(code,state.lang==="en"
+    ?"Sync code copied — send it to the bot once"
+    :"اتنسخ كود المزامنة — ابعته للبوت مرة واحدة");
+});
+if($("syncNowBtn")) $("syncNowBtn").addEventListener("click",function(){
+  if(typeof mcSyncNow==="function") mcSyncNow(true);
 });
 if($("accountLogout")) $("accountLogout").addEventListener("click",function(){
   closeAccountSheet();
