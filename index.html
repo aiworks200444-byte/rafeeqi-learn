@@ -27313,6 +27313,17 @@ function handleChat(raw,voice){
   if(handleChatLocal(text,aiEligible)) return;
   chatAiTry(text,history,function(){ handleChatLocal(text,false); });
 }
+/* تحية لوحدها (مرحبا/الو/سلام/اهلا...): رد محلي فوري،
+   ما تستناش ربط Gemini ولا تقع في «ما فهمتش دي».
+   الرسالة كلها تحية بس، عشان «مرحبا، ضيف مهمة...» تفضل أمر */
+function chatIsGreeting(norm){
+  var s=String(norm||"").replace(/[؟?!،,.؛:…]+/g," ")
+    .replace(/\s+/g," ").trim()
+    .replace(/^[^a-z\u0600-\u06ff]+/,"")
+    .replace(/[^a-z\u0600-\u06ff]+$/,"");
+  return /^(يا )?(السلام عليكم( ورحمه الله( وبركاته)?)?|سلام عليكم|عليكم السلام|سلامات|سلام+|مرحبا+( بيك| بكم| بك)?|مرحب|اهلا+( وسهلا+)?( بيك| بكم| بك)?|اهلين|هلا+( والله)?|الو+|هاي+|ازيك|عامل ايه|اخبارك( ايه)?|ازي الحال|hi+|hello+|hey+|salam|marhaba|ahlan)(\s+(يا )?(رفيقي|بيبو|صاحبي))?(\s+(ازيك|عامل ايه|اخبارك ايه))?(\s+(مرحبا+|سلام+|اهلا+|هلا+|الو+))*$/
+    .test(s);
+}
 /* الردود المحلية: بترجع true لو نفذت/ردت، وfalse لو allowDefer
    والحالة كلام حر أو سؤال توضيحي/رد عام فتتسيب للذكاء الأول */
 function handleChatLocal(text,allowDefer){
@@ -27343,6 +27354,7 @@ function handleChatLocal(text,allowDefer){
     ||/(عندي ايه|ايه عندي|what do i have)/.test(norm)
     ||(/مهام/.test(norm)&&/(ايه|\?|؟)/.test(norm)&&!chatIsAddTask(norm)));
   var isAdd=chatIsAddTask(norm);
+  var isGreeting=chatIsGreeting(norm);
   var isDayRecap=!isAdd&&!isChangeSkill&&chatIsDayRecapAsk(norm);
   var focusCmd=isAdd?null:chatFocusParse(text,norm);
   var isProgress=!isAdd&&!isChangeSkill&&!focusCmd&&chatIsProgressQ(norm);
@@ -27359,7 +27371,7 @@ function handleChatLocal(text,allowDefer){
       ||isProgress||focusCmd||isDayRecap
       ||/^(فكرني|نبهني|صحيني|شيل|امسح|احذف|خلصت|عملت|انجزت|أنجزت)/.test(norm)
       ||/^(ملخص|اعمل ملخص|عايز ملخص|عاوز ملخص|هات ملخص|اديني ملخص)/.test(norm)
-      ||chatIsCheerAsk(norm)
+      ||chatIsCheerAsk(norm)||isGreeting
       ||/^(مساء الخير|مساء النور|good evening)/.test(norm);
     if(!newIntent){
       chatPending=null;
@@ -27407,9 +27419,9 @@ function handleChatLocal(text,allowDefer){
     chatSendEveningSummary();
     return true;
   }
-  if(/^(اهلا|هلا|سلام|السلام عليكم|ازيك|عامل ايه|hi|hello|hey)(\s|$|[!،.])/.test(norm)
-     &&!isAdd&&!isSkillQ&&!isProgress){
-    chatMsg("bebo","أهلاً بيك"+(state.name?" يا "+state.name:"")+"! أنا رفيقي الذكي، "
+  if(isGreeting&&!isAdd&&!isSkillQ&&!isProgress){
+    chatMsg("bebo","أهلاً بيك"+(state.name?" يا "+state.name:"")
+      +"! أقدر أساعدك في إيه؟ "
       +"اسألني «مهارة بكره ايه؟» أو قولّي "
       +"«ضيف مهمة أراجع الدرس بكره الساعة 5» وهضيفها فورًا، "
       +"أو اتكلم بحرية زي «بكره عندي مذاكرة الساعة 5» "
@@ -35151,6 +35163,8 @@ var I18N=[
 ["مفضلة ★","Favorite ★"],
 ["وبعدها هسألك تحفظه على أنهي مهمة.","then I will ask which task to save it on."],
 ["ما فهمتش دي. جرّب «مهارة بكره ايه؟»","I did not understand that. Try “What is tomorrow's skill?”"],
+["أهلاً، أقدر أساعدك في إيه؟","Hello, how can I help you?"],
+["أقدر أساعدك في إيه؟","How can I help you?"],
 ["لسه فيه مهام النهاردة. دوس «علّم مهمة خلصت» لو خلصت واحدة كمان.","Tasks remain today. Tap “Mark a task done” if you finished another."],
 ["أو اتكلم بحرية زي «بكره عندي مذاكرة الساعة 5»","or speak freely, like “Tomorrow I study at 5”"],
 ["وأزرار «أوامر سريعة» تحت بتنفذ بدوسة واحدة،","And the “Quick commands” buttons below act in one tap,"],
