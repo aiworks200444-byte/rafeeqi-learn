@@ -3918,7 +3918,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   }
 
   .toast{position:fixed; inset-inline:0; bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    display:flex; justify-content:center; pointer-events:none; z-index:20; padding:0 16px}
+    display:flex; justify-content:center; pointer-events:none; z-index:96; padding:0 16px}
   .toast span{background:var(--ink); color:var(--bg); border-radius:999px; padding:10px 22px;
     font-weight:600; box-shadow:var(--shadow); opacity:0; transform:translateY(8px); transition:.25s}
   .toast.show span{opacity:1; transform:none}
@@ -6843,7 +6843,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
           <a class="btn" href="https://t.me/rafeeqi_learn_bot?start=attach" target="_blank" rel="noopener noreferrer">ابعت صورة أو فيديو للبوت</a>
           <button class="btn" id="botHubNotify" type="button">ابعت تنبيهاتي ومهامي للبوت</button>
         </div>
-        <p class="tool-note">الصورة أو الفيديو الكبير ابعته للبوت، وهيرد عليك بكود MC-ATT تلصقه في تفاصيل المهمة فيتربط بيها. والتنبيهات: الصق الرسالة المنسوخة للبوت واستنى تأكيده.</p>
+        <p class="tool-note">أي حاجة ابعتها للبوت — صورة، فيديو، صوت، ملف، رابط — واكتب في الكابشن «حطها في مهمة كذا»، وبعدين دوس زراره هيفتح التطبيق ويربطها بالمهمة على طول. ولو بعتها من غير اسم مهمة، هيرد عليك بكود MC-ATT تلصقه في تفاصيل أي مهمة. والتنبيهات: الصق الرسالة المنسوخة للبوت واستنى تأكيده.</p>
 
         <h3 class="sc-h">أزرار البوت والاختصارات</h3>
         <div class="sc-preview" aria-label="شكل رسالة البوت بأزرار اختصاراتك">
@@ -6874,11 +6874,12 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
         </form>
 
         <h3 class="sc-h">اطلب من البوت</h3>
-        <p class="sc-intro">اكتب طلبك للبوت بكلامك العادي، وهو هيبعته هنا تراجعه وتدوس «نفّذ الطلب». أمثلة جاهزة:</p>
+        <p class="sc-intro">اكتب طلبك للبوت بكلامك العادي — مهمة، رابط، صورة أو أي مرفق، تنبيه، إنجاز — ودوس زراره هيفتح التطبيق وينفّذه على طول ويوريك مكانه. أمثلة جاهزة:</p>
         <ul class="sc-cmds" id="scCmdExamples">
           <li><span class="sc-cmd-txt">ضيف مهمة أذاكر درس جديد يوم الاثنين الساعة 5 ونبهني قبلها بربع ساعة</span><button class="btn small" type="button" data-copy-cmd="ضيف مهمة أذاكر درس جديد يوم الاثنين الساعة 5 ونبهني قبلها بربع ساعة">انسخ</button></li>
           <li><span class="sc-cmd-txt">ضيف مهمة مراجعة تتكرر كل أسبوع يوم السبت وعلّمها بالنجمة</span><button class="btn small" type="button" data-copy-cmd="ضيف مهمة مراجعة تتكرر كل أسبوع يوم السبت وعلّمها بالنجمة">انسخ</button></li>
           <li><span class="sc-cmd-txt">ضيف رابط فيديو الدرس youtube.com لمهمة أذاكر درس جديد</span><button class="btn small" type="button" data-copy-cmd="ضيف رابط فيديو الدرس youtube.com لمهمة أذاكر درس جديد">انسخ</button></li>
+          <li><span class="sc-cmd-txt">ابعت صورة أو فيديو أو ملف للبوت واكتب في الكابشن: حطها في مهمة أذاكر درس جديد</span><button class="btn small" type="button" data-copy-cmd="حطها في مهمة أذاكر درس جديد">انسخ الكابشن</button></li>
           <li><span class="sc-cmd-txt">علّم مهمة أذاكر درس جديد إنها خلصت</span><button class="btn small" type="button" data-copy-cmd="علّم مهمة أذاكر درس جديد إنها خلصت">انسخ</button></li>
           <li><span class="sc-cmd-txt">فكرني أراجع دروسي بكره</span><button class="btn small" type="button" data-copy-cmd="فكرني أراجع دروسي بكره">انسخ</button></li>
           <li><span class="sc-cmd-txt">إيه مهام النهاردة؟</span><button class="btn small" type="button" data-copy-cmd="إيه مهام النهاردة؟">انسخ</button></li>
@@ -8686,9 +8687,10 @@ function $(id){
   return calRemovedEls[id];
 }
 var toastTimer = null;
-function toast(msg){
+function toast(msg,ms){
   var t=$("toast"); t.querySelector("span").textContent=msg; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},2600);
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove("show");},ms||2600);
 }
 function isDone(dateIso, taskText){
   return state.completions.some(function(c){ return c.date===dateIso && c.task===taskText; });
@@ -29937,6 +29939,16 @@ trGoogleLink();
                "attCode":"MC-ATT-XXXXXX","attKind":"image|video|audio|file"
             {"a":"attachLink","day":0,"taskText":"...","url":"https://...","name":"..."}
                day اختياري — الرابط بيتربط بالمهمة نفسها مش باليوم
+            {"a":"attach","taskText":"...","attCode":"MC-ATT-XXXXXX",
+               "attKind":"image|video|audio|file","attName":"...","day":0}
+               أي مرفق بعتّه للبوت (صورة/فيديو/صوت/ملف) وكتب في
+               الكابشن «حطها في مهمة كذا»: البوت يخزّنه MC-ATT ويبعت
+               الأمر ده، فيتربط بالمهمة بالاسم (day اختياري، والبحث
+               في كل الأيام)، ولو المهمة مش موجودة بتتخلق والمرفق
+               جواها وبتتفتح تفاصيلها على طول. اختياري كمان:
+               "attData":"data:image/jpeg;base64,..." نسخة معاينة
+               صغيرة (لحد ~300KB) تظهر الصورة نفسها جوه المهمة،
+               والكود يفضل لفتح الأصل من البوت.
             {"a":"doneTask","day":0,"text":"..."}       day اختياري
             {"a":"addReminder","date":"2026-12-22","text":"..."}
                أو {"a":"addReminder","inDays":1,"text":"..."}
@@ -29946,7 +29958,14 @@ trGoogleLink();
             {"a":"addNote","text":"..."}
             {"a":"addShortcut","label":"...","target":"tool:focus"}
             {"a":"open","target":"tool:focus"}
-      التطبيق بينفذ وبيعرض تأكيد، وبيشيل الأمر من اللينك عشان ميتنفذش تاني.
+      الربط الفعلي: لو التطبيق مفتوح جوه تيليجرام كـ WebApp من زرار
+      البوت (فيه initData ومستخدم تيليجرام)، أي أمر — مهمة، رابط،
+      صورة أو أي مرفق MC-ATT، ملاحظة، تنبيه، إنجاز، فلاش كارد،
+      اختصار — بيتنفذ تلقائيًا فورًا من غير شاشة تأكيد، وبيظهر
+      Toast بالنتيجة وبيفتح مكانه الصح (المهمة/التقويم/الأداة).
+      أما اللينك العادي بره تيليجرام فبيفضل بشاشة التأكيد للأمان،
+      عشان محدش يبعت لينك يغيّر جدول غيره. والأمر بيتمسح من
+      اللينك وبيتنفذ مرة واحدة بس في الفتحة الواحدة.
    3) تنبيهات البوت والتطبيق مقفول: رسالة /notifications وبعدها JSON
       بجدول تنبيهات المستخدم — البروتوكول كامل عند كود botNotifyMessage. */
 var SC_MAX = 12;
@@ -30209,7 +30228,7 @@ function renderBotHub(){
     '<div class="bot-status-main"><b>'+
     (linked?"البوت مربوط بحسابك ✓":"لسه ما ربطتش البوت")+"</b><span>"+
     (linked
-      ? "تنبيهاتك ومهامك تقدر توصلك على تيليجرام، وطلباتك من البوت بتتنفذ هنا بعد ما تراجعها."
+      ? "تنبيهاتك ومهامك تقدر توصلك على تيليجرام، وأي طلب تبعته للبوت — مهمة، رابط، صورة أو أي مرفق — بيتنفذ هنا على طول أول ما تفتح من زراره."
       : "دوس «تسجيل الدخول عبر البوت» وكمّل من تيليجرام، وبعدها ابعت تنبيهاتك واختصاراتك للبوت من هنا.")+
     "</span></div>";
   if(state.lang==="en"&&typeof translateNode==="function") translateNode(box);
@@ -30464,16 +30483,117 @@ function queueBotPayload(payload){
   if(payload.open) pendingBotOpen=payload.open;
   if(state.access) flushBotCommands();
 }
+/* الربط الفعلي بين البوت والتطبيق: التطبيق مفتوح جوه تيليجرام
+   كـ WebApp من زرار البوت (initData موجودة ومستخدم تيليجرام
+   معروف) يبقى الطلب جاي من محادثة المستخدم نفسه مع البوت،
+   فبيتنفذ على طول من غير ما يقف على شاشة تأكيد — أي حاجة:
+   مهمة، رابط، صورة/فيديو/صوت/ملف MC-ATT، ملاحظة، تنبيه،
+   إنجاز، فلاش كارد، اختصار. اللينك العادي بره تيليجرام
+   بيحتفظ بشاشة التأكيد للأمان. الاستثناء الوحيد جوه تيليجرام:
+   أمر يفتح لينك خارجي أو البوت نفسه، ده بيتراجع الأول. */
+function inTelegramWebApp(){
+  try{
+    var tg=window.Telegram&&window.Telegram.WebApp;
+    return !!(tg&&tg.initData&&String(tg.initData).length&&
+      tg.initDataUnsafe&&tg.initDataUnsafe.user);
+  }catch(e){ return false; }
+}
+function botCmdNeedsConfirm(cmd){
+  return !!(cmd&&cmd.a==="open"&&typeof cmd.target==="string"&&
+    (cmd.target==="bot"||cmd.target.indexOf("url:")===0));
+}
+/* نفس الطلب ممكن يوصل مرتين في الفتحة الواحدة (startapp و#cmd
+   مع بعض، أو flush بعد تسجيل الدخول): بيتنفذ مرة واحدة بس */
+var handledBotPayloads={};
+function botPayloadKey(cmds){
+  var s="";
+  try{ s=JSON.stringify(cmds); }catch(e){ s=String(cmds&&cmds.length); }
+  var h=5381;
+  for(var i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0;
+  return s.length+":"+(h>>>0).toString(36);
+}
 function flushBotCommands(){
   if(!state.access) return;
   var cmds=pendingBotCommands, open=pendingBotOpen;
   pendingBotCommands=null; pendingBotOpen="";
-  if(cmds && cmds.length) askBotConfirm(cmds);
+  if(cmds && cmds.length){
+    var key=botPayloadKey(cmds);
+    if(handledBotPayloads[key]) return;
+    handledBotPayloads[key]=true;
+    if(inTelegramWebApp()){
+      var auto=cmds.filter(function(c){return !botCmdNeedsConfirm(c);});
+      var review=cmds.filter(botCmdNeedsConfirm);
+      if(auto.length) executeBotCommands(auto);
+      if(review.length) askBotConfirm(review);
+      if(!auto.length&&!review.length)
+        toast("طلب البوت مش مفهوم، ومفيش حاجة اتغيرت");
+    }else{
+      askBotConfirm(cmds);
+    }
+  }
   else if(open) openShortcut(open);
 }
-/* أي أمر جاي من لينك أو من البوت لازم المستخدم يراجعه ويوافق عليه
-   بنفسه قبل ما يتنفذ، عشان محدش يبعت لينك يغيّر جدول غيره. */
 var confirmBotCmds=null;
+/* مرفق جاي من البوت (صورة/فيديو/صوت/ملف اتبعت للبوت واتخزن
+   MC-ATT) يتحط في مهمة بالاسم: {"a":"attach","taskText":"...",
+   "attCode":"MC-ATT-XXXXXX","attKind":"image","attName":"..."}
+   وبيقبل أسماء بديلة للأمر والحقول عشان أي نسخة بوت تشتغل */
+function botAttachCode(cmd){
+  var raw=String((cmd&&(cmd.attCode||cmd.code||cmd.tgCode))||"").trim();
+  if(!raw||typeof parseTgAttInput!=="function") return "";
+  var tg=parseTgAttInput(raw);
+  return tg?(tg.code?"MC-ATT-"+tg.code:"ملف على تيليجرام"):"";
+}
+function isBotAttachCmd(cmd){
+  if(!cmd||typeof cmd!=="object") return false;
+  if(cmd.a==="attach"||cmd.a==="attachFile"||
+     cmd.a==="attachAttachment"||cmd.a==="addAttachment") return true;
+  return cmd.a==="attachLink"&&!cmd.url&&!!botAttachCode(cmd);
+}
+function botAttachKind(cmd){
+  var k=String((cmd&&(cmd.attKind||cmd.kind))||"").trim().toLowerCase();
+  return /^(image|video|audio|file)$/.test(k)?k:"image";
+}
+function botAttachName(cmd){
+  var name=String((cmd&&(cmd.attName||cmd.name))||"").trim().slice(0,120);
+  if(name) return name;
+  var k=botAttachKind(cmd);
+  return k==="image"?"صورة من البوت":k==="video"?"فيديو من البوت":
+    k==="audio"?"مقطع صوتي من البوت":"ملف من البوت";
+}
+function botAttachData(cmd){
+  /* نسخة معاينة صغيرة اختيارية من البوت عشان الصورة نفسها تبان
+     جوه المهمة؛ الأصل يفضل على تيليجرام بكوده */
+  if(botAttachKind(cmd)!=="image") return "";
+  var data=String((cmd&&(cmd.attData||cmd.thumb||cmd.preview))||"");
+  if(data.length>400000) return "";
+  return /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i
+    .test(data)?data:"";
+}
+function makeBotAttachment(cmd){
+  var tg=typeof parseTgAttInput==="function"
+    ? parseTgAttInput(String(cmd.attCode||cmd.code||cmd.tgCode||"")) : null;
+  if(!tg) return null;
+  return {id:nid(),kind:botAttachKind(cmd),name:botAttachName(cmd),
+    mime:"",size:Math.max(0,+cmd.attSize||+cmd.size||0),
+    data:botAttachData(cmd),tg:tg,marks:[],ab:null,loop:false,speed:1};
+}
+function findBotTask(taskText,dayHint){
+  var want=botDay(dayHint,-1), found=null;
+  var order=want>=0?[want,0,1,2,3,4,5,6]:[todayIdx,0,1,2,3,4,5,6];
+  order.forEach(function(di){
+    if(found) return;
+    var t=state.days[di].tasks.find(function(x){return x.text===taskText;});
+    if(t) found={day:di,task:t};
+  });
+  if(!found) order.forEach(function(di){
+    if(found) return;
+    var t=state.days[di].tasks.find(function(x){
+      return taskText&&x.text.indexOf(taskText)!==-1; });
+    if(t) found={day:di,task:t};
+  });
+  return found;
+}
 function describeBotCommand(cmd){
   if(!cmd || typeof cmd!=="object") return "";
   var text=String(cmd.text||"").trim();
@@ -30490,6 +30610,15 @@ function describeBotCommand(cmd){
     if(cmd.attCode) extras.push("معاها مرفق من البوت");
     return "يضيف مهمة «"+text+"» ليوم "+DAY_NAMES[d]+
       (extras.length?" ("+extras.join(" · ")+")":"");
+  }
+  if(isBotAttachCmd(cmd) && botAttachCode(cmd)){
+    var attTask=String(cmd.taskText||cmd.task||text).trim();
+    var attKind=botAttachKind(cmd);
+    var attWhat=attKind==="image"?"صورة":attKind==="video"?"فيديو":
+      attKind==="audio"?"مقطع صوتي":"ملف";
+    return "يحط "+attWhat+" من البوت ("+botAttachCode(cmd)+
+      ") في مهمة «"+attTask+"»"+
+      (cmd.day!==undefined&&cmd.day!==null?" يوم "+DAY_NAMES[d]:"");
   }
   if(cmd.a==="attachLink" && cmd.url)
     return "يضيف رابط «"+(String(cmd.name||"").trim()||cmd.url)+"» ("+
@@ -30539,7 +30668,7 @@ function botDay(v,fallback){
   return (d>=0 && d<=6) ? d : fallback;
 }
 function executeBotCommands(cmds){
-  var lines=[], nav="";
+  var lines=[], nav="", detail=null;
   cmds.slice(0,20).forEach(function(cmd){
     if(!cmd || typeof cmd!=="object") return;
     var text=String(cmd.text||"").trim();
@@ -30559,24 +30688,34 @@ function executeBotCommands(cmds){
             mime:"",size:0,data:"",marks:[],ab:null,loop:false,speed:1});
         }
       }
-      if(cmd.attCode&&typeof parseTgAttInput==="function"){
-        var botTg=parseTgAttInput(String(cmd.attCode));
-        if(botTg) botAtts.push({id:nid(),
-          kind:/^(image|video|audio|file)$/.test(cmd.attKind||"")
-            ? cmd.attKind : "video",
-          name:String(cmd.attName||"مرفق من البوت"),mime:"",size:0,data:"",
-          tg:botTg,marks:[],ab:null,loop:false,speed:1});
+      if(botAttachCode(cmd)){
+        var botAtt=makeBotAttachment(cmd);
+        if(botAtt){
+          /* توافق مع البوت القديم: من غير نوع كان الافتراضي فيديو */
+          if(!cmd.attKind&&!cmd.kind) botAtt.kind="video";
+          botAtts.push(botAtt);
+        }
       }
       var existingTask=day.tasks.find(function(t){return t.text===text;});
       if(existingTask){
-        if(botAtts.length){
+        var freshAtts=botAtts.filter(function(na){
+          return !(existingTask.attachments||[]).some(function(a){
+            return (na.kind==="link"&&a.kind==="link"&&a.url===na.url)||
+              (na.tg&&a.tg&&((na.tg.code&&a.tg.code===na.tg.code)||
+               (na.tg.fileId&&a.tg.fileId===na.tg.fileId)));
+          });
+        });
+        if(freshAtts.length){
           existingTask.attachments=cloneAttachments(
-            (existingTask.attachments||[]).concat(botAtts));
+            (existingTask.attachments||[]).concat(freshAtts));
           lines.push("المهمة «"+text+"» موجودة أصلاً في يوم "+DAY_NAMES[d]+
             " — وضفت المرفق عليها");
         }else{
-          lines.push("المهمة «"+text+"» موجودة أصلاً في يوم "+DAY_NAMES[d]);
+          lines.push("المهمة «"+text+"» موجودة أصلاً في يوم "+DAY_NAMES[d]+
+            (botAtts.length?" والمرفق عليها أصلاً":""));
         }
+        if(botAtts.some(function(a){return a.kind!=="link";}))
+          detail={day:d,id:existingTask.id};
       }else{
         var botTask={id:nid(),text:text,
           priority:cleanTaskPriority(cmd.priority),starred:!!cmd.starred};
@@ -30589,6 +30728,8 @@ function executeBotCommands(cmds){
         else if(linkTargetForText(text)) botTask.remindBefore=0;
         if(botAtts.length) botTask.attachments=cloneAttachments(botAtts);
         day.tasks.push(botTask);
+        if(botAtts.some(function(a){return a.kind!=="link";}))
+          detail={day:d,id:botTask.id};
         if(cmd.repeat==="weekly"||cmd.repeat===true)
           syncRuleFromTask(d,botTask,
             /^\d{4}-\d{2}-\d{2}$/.test(cmd.repeatUntil||"")
@@ -30598,7 +30739,47 @@ function executeBotCommands(cmds){
           (botTask.repeatId?" · وبتتكرر كل أسبوع":"")+
           (botAtts.length?" · معاها مرفق":""));
       }
+      linkMarkCalendar(iso(addDays(thisWeekStart,d)));
       nav="day:"+d;
+    }else if(isBotAttachCmd(cmd)){
+      /* صورة/فيديو/صوت/ملف اتبعت للبوت مع كابشن «حطها في مهمة كذا»:
+         يتربط بالمهمة بالاسم في أي يوم، ولو مش موجودة بتتخلق
+         والمرفق جواها، وبتتفتح تفاصيلها عشان يشوفه على طول */
+      var attText=String(cmd.taskText||cmd.task||text).trim();
+      var att=makeBotAttachment(cmd);
+      if(!att){ lines.push("كود المرفق اللي بعته البوت مش مفهوم"); return; }
+      if(!attText){
+        lines.push("المرفق وصل بس من غير اسم مهمة يتحط فيها"); return;
+      }
+      var attNoun=att.kind==="image"?"الصورة":att.kind==="video"?"الفيديو":
+        att.kind==="audio"?"المقطع الصوتي":"الملف";
+      var attFound=findBotTask(attText,cmd.day), attCreated=false;
+      if(!attFound){
+        var attDay=botDay(cmd.day,todayIdx);
+        var attTask={id:nid(),text:attText,priority:0,starred:false,
+          attachments:[]};
+        state.days[attDay].tasks.push(attTask);
+        attFound={day:attDay,task:attTask};
+        attCreated=true;
+        linkMarkCalendar(iso(addDays(thisWeekStart,attDay)));
+      }
+      var attList=attFound.task.attachments||[];
+      var attDup=attList.some(function(a){
+        return a.tg&&att.tg&&((att.tg.code&&a.tg.code===att.tg.code)||
+          (att.tg.fileId&&a.tg.fileId===att.tg.fileId));
+      });
+      if(attDup){
+        lines.push("المرفق ده موجود أصلاً في مهمة «"+attFound.task.text+"»");
+      }else{
+        attFound.task.attachments=cloneAttachments(attList.concat([att]));
+        lines.push(attCreated
+          ? "عملت مهمة «"+attFound.task.text+"» يوم "+
+            DAY_NAMES[attFound.day]+" وحطيت "+attNoun+" جواها"
+          : "حطيت "+attNoun+" في مهمة «"+attFound.task.text+"» يوم "+
+            DAY_NAMES[attFound.day]);
+      }
+      nav="day:"+attFound.day;
+      detail={day:attFound.day,id:attFound.task.id};
     }else if(cmd.a==="attachLink" && cmd.url){
       var aText=String(cmd.taskText||text).trim();
       var aHref=normalizeUrl(String(cmd.url));
@@ -30612,8 +30793,17 @@ function executeBotCommands(cmds){
             return aText&&x.text.indexOf(aText)!==-1; });
         if(t) aFound={day:di,task:t};
       });
+      if(!aFound&&aText){
+        /* المهمة مش موجودة: بتتخلق والرابط يتحط جواها على طول */
+        var aDay=botDay(cmd.day,todayIdx);
+        var aTask={id:nid(),text:aText,priority:0,starred:false,
+          attachments:[]};
+        state.days[aDay].tasks.push(aTask);
+        aFound={day:aDay,task:aTask,created:true};
+        linkMarkCalendar(iso(addDays(thisWeekStart,aDay)));
+      }
       if(!aFound){
-        lines.push("ملقيتش مهمة باسم «"+aText+"» عشان أربط الرابط بيها");
+        lines.push("الرابط وصل بس من غير اسم مهمة يتحط فيها");
       }else{
         var aName=String(cmd.name||"").trim();
         if(!aName){
@@ -30627,7 +30817,10 @@ function executeBotCommands(cmds){
           aFound.task.attachments=cloneAttachments(aAtts.concat([
             {id:nid(),kind:"link",name:aName,url:aHref,mime:"",size:0,
              data:"",marks:[],ab:null,loop:false,speed:1}]));
-          lines.push("ضفت رابط «"+aName+"» لمهمة «"+aFound.task.text+"»");
+          lines.push(aFound.created
+            ? "عملت مهمة «"+aFound.task.text+"» يوم "+
+              DAY_NAMES[aFound.day]+" وحطيت رابط «"+aName+"» جواها"
+            : "ضفت رابط «"+aName+"» لمهمة «"+aFound.task.text+"»");
         }
         nav="day:"+aFound.day;
       }
@@ -30644,6 +30837,7 @@ function executeBotCommands(cmds){
         var dateIso=iso(addDays(thisWeekStart,found.day));
         var botBadge=recordCompletion(dateIso,found.day,
           state.days[found.day].skill,found.task.text);
+        linkMarkCalendar(dateIso);
         lines.push("علّمت «"+found.task.text+"» إنها خلصت — برافو!");
         if(botBadge) lines.push(badgeMsg(botBadge));
         nav="day:"+found.day;
@@ -30660,6 +30854,7 @@ function executeBotCommands(cmds){
         if(when<today) when=addDays(when,7);
       }
       var wIso=iso(when);
+      linkMarkCalendar(wIso);
       if(state.reminders.some(function(r){return r.date===wIso&&r.text===text;})){
         lines.push("التنبيه «"+text+"» موجود أصلاً يوم "+fmtDay(when));
       }else{
@@ -30714,10 +30909,17 @@ function executeBotCommands(cmds){
   });
   renderAll();
   if(nav) openShortcut(nav);
+  /* مرفق اتحط في مهمة: افتح تفاصيلها عشان الصورة/المرفق يبان
+     جواها على طول، مش بس علامة مشبك في القائمة */
+  if(detail&&typeof openTaskDetail==="function")
+    openTaskDetail(detail.day,detail.id);
   if(lines.length){
     if(!chatStarted) startChat();
     chatMsg("bebo","نفذت طلبك اللي بعته من البوت:\n• "+lines.join("\n• "));
-    toast(lines.length===1 ? lines[0] : "نفذت "+lines.length+" طلبات من البوت ✓");
+    toast(lines.length===1 ? "✓ "+lines[0]
+      : "✓ نفذت "+lines.length+" طلبات من البوت: "+lines.join(" · "),6000);
+  }else if(!nav){
+    toast("طلب البوت مش مفهوم، ومفيش حاجة اتغيرت");
   }
 }
 function initBotCommands(){
@@ -33145,7 +33347,7 @@ var I18N=[
 ["اسم الزرار","Button name"],
 ["ضيف زرار","Add button"],
 ["اطلب من البوت","Ask the bot"],
-["اكتب طلبك للبوت بكلامك العادي، وراجعه هنا ودوس «نفّذ الطلب». أمثلة جاهزة:","Write your request to the bot in your own words, review it here, and tap “Do it”. Ready examples:"],
+["اكتب طلبك للبوت بكلامك العادي — مهمة، رابط، صورة أو أي مرفق، تنبيه، إنجاز — ودوس زراره هيفتح التطبيق وينفّذه على طول ويوريك مكانه. أمثلة جاهزة:","Write your request to the bot in your own words — a task, link, photo or any attachment, reminder, or done — then tap its button: the app opens, does it right away, and shows you where it landed. Ready examples:"],
 ["ضيف مهمة أذاكر درس جديد يوم الاثنين","Add a task: study a new lesson on Monday"],
 ["فكرني أراجع دروسي بكره","Remind me to review my lessons tomorrow"],
 ["علّم مهمة أذاكر درس جديد إنها خلصت","Mark the task “study a new lesson” as done"],
