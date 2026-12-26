@@ -185,11 +185,11 @@ try {
       if (analytics || loading) return;
       loading = true;
       loadScript(
-        "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
+        "https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js",
         function (ok) {
           if (!ok) { loading = false; return; }
           loadScript(
-            "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js",
+            "https://www.gstatic.com/firebasejs/12.19.0/firebase-analytics-compat.js",
             function (ok2) {
               if (!ok2) { loading = false; return; }
               init();
@@ -28518,6 +28518,65 @@ var CHAT_FIREBASE_SYSTEM=
   "open{target(home|tasks|calendar|worship|tools|account|history|mushaf|adhkar|focus|notes|flashcards|translate)}، "+
   "set_theme{mode(light|dark)}، set_color{color}، toggle_explain{on}، "+
   "add_note{text}، add_flash{front,back}، attach_link{text,url}.";
+/* تقرير فشل صريح لـSentry بقيم معدودة آمنة بس: مرحلة الفشل
+   وتصنيفه ورقم HTTP وحالة جوجل والموديل وعدد المحاولات — من غير
+   نص رسالة المستخدم ولا رده ولا أي بيانات حساب أو مزامنة، ونص
+   خطأ جوجل الخام ما بيتبعتش (بيتصنّف بس). مرة واحدة لكل نوع في
+   الجلسة عشان ما يزحمش. beforeSend بيمسح tags/extra فالمعلومة
+   كلها في نص الرسالة، ولو Sentry ما حمّلش دي no-op */
+var chatFirebaseReported={}, chatFirebaseReportPending=[];
+function chatFirebaseSafeCode(v){
+  return String(v||"").replace(/[^A-Za-z0-9_.\/-]/g,"").slice(0,60)
+    ||"unknown";
+}
+function chatFirebaseClassify(msg){
+  var t=String(msg||"").toLowerCase();
+  if(/app ?check/.test(t)) return "appcheck-invalid";
+  if(/api key/.test(t)) return "api-key";
+  if(/not found|no longer available|model.*(not|unsupported)|unsupported.*model/.test(t))
+    return "model-unavailable";
+  if(/quota|rate limit|resource_exhausted|too many/.test(t))
+    return "quota";
+  if(/permission|denied|forbidden|deactivated|not enabled|has not been used/.test(t))
+    return "permission";
+  if(/invalid argument|invalid_argument|bad request/.test(t))
+    return "invalid-argument";
+  if(/blocked|safety/.test(t)) return "blocked";
+  return "other";
+}
+function chatFirebaseReport(stage,code,extra,modelName){
+  try{
+    var key=stage+":"+code+":"+(extra||"");
+    if(chatFirebaseReported[key]) return;
+    var message="firebase-ai failure stage="+
+      chatFirebaseSafeCode(stage)+
+      " code="+chatFirebaseSafeCode(code)+
+      " model="+chatFirebaseSafeCode(modelName||CHAT_FIREBASE_MODEL)+
+      (extra?" "+extra:"");
+    /* لو Sentry لسه ما حمّلش التقرير بيستنى في طابور وبيتبعت
+       أول ما يجهز، وما بيتميّزش كمُرسل غير بعد الإرسال فعلًا */
+    chatFirebaseReportPending.push({key:key,message:message});
+    chatFirebaseReportFlush(0);
+  }catch(e){ /* التقرير لو وقع ما يوقفش الشات */ }
+}
+function chatFirebaseReportFlush(tries){
+  try{
+    if(!chatFirebaseReportPending.length) return;
+    if(!window.Sentry||
+       typeof window.Sentry.captureMessage!=="function"){
+      if(tries<20)
+        setTimeout(function(){ chatFirebaseReportFlush(tries+1); },3000);
+      return;
+    }
+    var pending=chatFirebaseReportPending;
+    chatFirebaseReportPending=[];
+    pending.forEach(function(item){
+      if(chatFirebaseReported[item.key]) return;
+      chatFirebaseReported[item.key]=true;
+      window.Sentry.captureMessage(item.message,"warning");
+    });
+  }catch(e){ /* زي فوق */ }
+}
 function chatFirebaseAiOn(){
   try{ return localStorage.getItem(CHAT_FIREBASE_AI_KEY)!=="0"; }
   catch(e){ return true; }
@@ -28582,7 +28641,7 @@ function chatFirebaseScript(src,check){
 function chatFirebaseLoad(){
   if(chatFirebaseAppCheck) return Promise.resolve(chatFirebaseAppCheck);
   if(chatFirebaseLoadPromise) return chatFirebaseLoadPromise;
-  var base="https://www.gstatic.com/firebasejs/10.14.1/";
+  var base="https://www.gstatic.com/firebasejs/12.19.0/";
   chatFirebaseLoadPromise=chatFirebaseScript(
     base+"firebase-app-compat.js",
     function(){ return !!(window.firebase&&firebase.initializeApp); }
@@ -28595,9 +28654,15 @@ function chatFirebaseLoad(){
     if(!(firebase.apps&&firebase.apps.length))
       firebase.initializeApp(CHAT_FIREBASE_CONFIG);
     var appCheck=firebase.appCheck();
-    appCheck.activate(
-      new firebase.appCheck.ReCaptchaEnterpriseProvider(
-        CHAT_FIREBASE_SITE_KEY),true);
+    try{
+      appCheck.activate(
+        new firebase.appCheck.ReCaptchaEnterpriseProvider(
+          CHAT_FIREBASE_SITE_KEY),true);
+    }catch(e){
+      /* مفعّل قبل كده على نفس التطبيق: نكمل بنفس النسخة */
+      if(!/already/.test(String((e&&e.code)||(e&&e.message)||"")))
+        throw e;
+    }
     chatFirebaseAppCheck=appCheck;
     return appCheck;
   }).catch(function(err){
@@ -28613,18 +28678,29 @@ function chatFirebaseWarm(){
 function chatFirebaseToken(appCheck){
   function tokenOf(res){
     if(res&&res.token&&!res.error) return res.token;
-    throw new Error("app-check-token");
+    var e=new Error("app-check-token");
+    e.code=(res&&res.error&&(res.error.code||res.error.message))
+      ||"empty-token";
+    throw e;
   }
   /* توكن محدود الاستخدام لكل طلب (المفضل لـAI Logic ولازم لو
-     حماية إعادة التشغيل مفعّلة)، ولو وقع نجرب التوكن العادي */
-  var limited=(typeof appCheck.getLimitedUseToken==="function")
-    ? appCheck.getLimitedUseToken().then(tokenOf)
-    : Promise.reject(new Error("no-limited-use"));
-  return limited.catch(function(){
-    return appCheck.getToken(false).then(tokenOf);
-  });
+     حماية إعادة التشغيل مفعّلة)؛ لو وقع نجرب التوكن العادي،
+     ولو وقع نجبر تحديثه — توكن قديم أو اترفض مرة ما يوقعش الرد */
+  var steps=[];
+  if(typeof appCheck.getLimitedUseToken==="function")
+    steps.push(function(){ return appCheck.getLimitedUseToken(); });
+  steps.push(function(){ return appCheck.getToken(false); });
+  steps.push(function(){ return appCheck.getToken(true); });
+  var lastErr=null;
+  function run(i){
+    if(i>=steps.length)
+      throw lastErr||new Error("app-check-token");
+    return Promise.resolve().then(steps[i]).then(tokenOf)
+      .catch(function(err){ lastErr=err; return run(i+1); });
+  }
+  return run(0);
 }
-function chatFirebaseAiPayload(text,history){
+function chatFirebaseAiPayload(text,history,simple){
   var contents=[];
   (history||[]).slice(-6).forEach(function(item){
     var role=item&&item.who==="me"?"user":"model";
@@ -28645,11 +28721,14 @@ function chatFirebaseAiPayload(text,history){
   return {
     systemInstruction:{parts:[{text:CHAT_FIREBASE_SYSTEM}]},
     contents:contents,
-    generationConfig:{
-      responseMimeType:"application/json",
-      maxOutputTokens:2048,
-      thinkingConfig:{thinkingLevel:"LOW"}
-    }
+    /* thinkingLevel بصيغته الرسمية الصغيرة، وميزانية الإخراج
+       أكبر لأن توكنات التفكير بتتحسب منها وJSON مقصوص كان
+       بيوقع الرد. simple: من غير thinkingConfig خالص، محاولة
+       تانية لو الطلب اترفض 400 */
+    generationConfig:simple
+      ? {responseMimeType:"application/json",maxOutputTokens:4096}
+      : {responseMimeType:"application/json",maxOutputTokens:4096,
+         thinkingConfig:{thinkingLevel:"low"}}
   };
 }
 function chatFirebaseAiParse(data){
@@ -28694,9 +28773,17 @@ function chatAiTypingEl(){
    غير ما يختفي ويظهر، وonDone بيتنادى مرة واحدة بس في الآخر */
 function chatFirebaseAiTry(text,history,fallback,onDone){
   var typing=chatAiTypingEl(), settled=false;
+  var controller=(typeof AbortController!=="undefined")
+    ? new AbortController() : null;
+  var timer=setTimeout(function(){
+    chatFirebaseReport("timeout","deadline","attempts="+attemptNo,model);
+    if(controller) controller.abort();
+    fail();
+  },35000);
   function fail(){
     if(settled) return;
     settled=true;
+    clearTimeout(timer);
     if(fallback) fallback(typing);
     else{
       typing.remove();
@@ -28706,50 +28793,89 @@ function chatFirebaseAiTry(text,history,fallback,onDone){
   function succeed(res){
     if(settled) return;
     settled=true;
+    clearTimeout(timer);
     typing.remove();
     if(res.reply) chatMsg("bebo",res.reply.slice(0,4000));
     chatAiApplyActions(res.actions);
     if(onDone) onDone(true);
   }
-  var controller=(typeof AbortController!=="undefined")
-    ? new AbortController() : null;
-  var timer=setTimeout(function(){
-    if(controller) controller.abort();
-    fail();
-  },35000);
-  chatFirebaseLoad().then(function(appCheck){
-    return chatFirebaseToken(appCheck);
-  }).then(function(token){
-    var url="https://firebasevertexai.googleapis.com/v1beta/projects/"+
-      CHAT_FIREBASE_CONFIG.projectId+"/models/"+
-      CHAT_FIREBASE_MODEL+":generateContent";
-    return fetch(url,{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "x-goog-api-key":CHAT_FIREBASE_CONFIG.apiKey,
-        "X-Firebase-AppCheck":token,
-        "X-Firebase-Appid":CHAT_FIREBASE_CONFIG.appId
-      },
-      body:JSON.stringify(chatFirebaseAiPayload(text,history)),
-      signal:controller?controller.signal:undefined
+  /* كل محاولة بتوكن جديد (المحدود الاستخدام بيشتغل مرة واحدة
+     بس): توكن اترفض 401/403 نعيد بتوكن طازة، طلب اترفض 400
+     نعيد بصيغة أبسط، موديل مش متاح 404 نعيد على alias أحدث،
+     وعطل سيرفر 5xx نعيد مرة. الفشل الأخير بيتصنّف ويتبعت
+     Sentry قبل الرجوع للبوت، فالسبب يبقى معروف مش صامت */
+  var attemptNo=0, model=CHAT_FIREBASE_MODEL, simple=false;
+  var retried={token:false,simple:false,model:false,server:false};
+  function attempt(){
+    attemptNo++;
+    return chatFirebaseLoad().then(function(appCheck){
+      return chatFirebaseToken(appCheck);
+    }).then(function(token){
+      var url="https://firebasevertexai.googleapis.com/v1beta/projects/"+
+        CHAT_FIREBASE_CONFIG.projectId+"/models/"+
+        model+":generateContent";
+      return fetch(url,{
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "x-goog-api-key":CHAT_FIREBASE_CONFIG.apiKey,
+          "X-Firebase-AppCheck":token,
+          "X-Firebase-Appid":CHAT_FIREBASE_CONFIG.appId
+        },
+        body:JSON.stringify(chatFirebaseAiPayload(text,history,simple)),
+        signal:controller?controller.signal:undefined
+      });
+    }).then(function(r){
+      if(r.ok) return r.json();
+      return r.text().then(function(raw){
+        var err=new Error("firebase-ai-http-"+r.status);
+        err.http=r.status; err.kind="other"; err.status="";
+        try{
+          var ge=(JSON.parse(raw)||{}).error||{};
+          err.status=chatFirebaseSafeCode(ge.status||"");
+          err.kind=chatFirebaseClassify(
+            (ge.message||"")+" "+(ge.status||""));
+        }catch(e){ /* جسم مش JSON: التصنيف other */ }
+        throw err;
+      });
+    }).then(function(data){
+      succeed(chatFirebaseAiParse(data));
+    }).catch(function(err){
+      if(settled) return;
+      var http=err&&err.http, kind=err&&err.kind;
+      if((http===401||http===403)&&kind==="appcheck-invalid"&&
+         !retried.token){ retried.token=true; return attempt(); }
+      if(http===400&&!retried.simple){
+        retried.simple=true; simple=true; return attempt();
+      }
+      if(http===404&&!retried.model){
+        retried.model=true; model="gemini-flash-latest";
+        simple=true; return attempt();
+      }
+      if(http>=500&&http<=504&&!retried.server){
+        retried.server=true;
+        return new Promise(function(res){ setTimeout(res,1500); })
+          .then(attempt);
+      }
+      var msg=String((err&&err.message)||"");
+      var stage=http?"http"
+        :/app-check-token/.test(msg)?"token"
+        :/firebase-load/.test(msg)?"load":"parse";
+      chatFirebaseReport(stage,
+        kind||chatFirebaseSafeCode((err&&err.code)||msg),
+        (http?"http="+http:"")+
+        (err&&err.status?" status="+err.status:"")+
+        " attempts="+attemptNo,model);
+      fail();
     });
-  }).then(function(r){
-    if(!r.ok) throw new Error("firebase-ai-http-"+r.status);
-    return r.json();
-  }).then(function(data){
-    clearTimeout(timer);
-    succeed(chatFirebaseAiParse(data));
-  }).catch(function(){
-    clearTimeout(timer);
-    fail();
-  });
+  }
+  attempt();
 }
 /* توزيع الرد الذكي حسب مفتاح الـAI اللي جنب عنوان الشات:
    مفعّل: الموديل يرد وينفّذ (Gemini عبر Firebase، ولو وقع
    البوت كوسيط لو الحساب مربوط). مقفول: أوامر محلية بس،
    من غير أي طلب لأي موديل. */
-function chatAiDispatch(text,history,fallback,onDone){
+function chatAiDispatch(text,history,fallback,onDone,notifyFail){
   if(!chatFirebaseAiOn()){
     if(fallback) fallback();
     if(onDone) onDone(false);
@@ -28757,9 +28883,16 @@ function chatAiDispatch(text,history,fallback,onDone){
   }
   chatFirebaseAiTry(text,history,function(typing){
     if(chatAiAccountEligible())
-      chatAiTry(text,history,fallback,onDone,typing);
+      chatAiTry(text,history,fallback,onDone,typing,notifyFail);
     else{
+      /* البوت مش بديل متاح هنا (حساب مش مربوط بمزامنة): نسجّل
+         السبب ونقول للمستخدم بوضوح إن الذكاء مش واصل بدل ما
+         الرد المحلي يبان كأنه مش فاهم السؤال */
+      chatFirebaseReport("bot-fallback","not-eligible","");
       if(typing) typing.remove();
+      if(notifyFail)
+        chatMsg("bebo","الذكاء الاصطناعي مش واصل دلوقتي، "+
+          "فهرد عليك محليًا على قد ما أقدر. جرّب تاني بعد شوية.");
       if(fallback) fallback();
       if(onDone) onDone(false);
     }
@@ -28771,7 +28904,7 @@ if($("chatFirebaseAiToggle"))
   });
 renderChatFirebaseAiToggle();
 /* ===== نهاية Firebase AI Logic ===== */
-function chatAiTry(text,history,fallback,onDone,typingEl){
+function chatAiTry(text,history,fallback,onDone,typingEl,notifyFail){
   var log=$("chatLog");
   var typing=typingEl||chatAiTypingEl();
   if(log&&typing.parentNode!==log){
@@ -28791,6 +28924,9 @@ function chatAiTry(text,history,fallback,onDone,typingEl){
     settled=true;
     typing.remove();
     if(!ok){
+      if(notifyFail)
+        chatMsg("bebo","الذكاء الاصطناعي مش واصل دلوقتي، "+
+          "فهرد عليك محليًا على قد ما أقدر. جرّب تاني بعد شوية.");
       if(fallback) fallback();
       if(onDone) onDone(false);
       return;
@@ -28847,7 +28983,12 @@ function chatAiTry(text,history,fallback,onDone,typingEl){
     var hasActions=Array.isArray(res.actions)&&res.actions.length>0;
     if(!hasReply&&!hasActions) throw new Error("empty");
     finish(true,res);
-  }).catch(function(){
+  }).catch(function(err){
+    /* سبب فشل البوت (مهلة/نشر/استطلاع/رد فاضي) بيتصنّف في
+       Sentry بقيم آمنة بس، من غير نص الرسالة ولا الرد */
+    if(typeof chatFirebaseReport==="function")
+      chatFirebaseReport("bot",
+        chatFirebaseSafeCode(err&&err.message),"");
     deleteRow("mc1ai:"+hash+":"+requestId);
     finish(false);
   });
@@ -28876,7 +29017,7 @@ function handleChat(raw,voice){
   }
   if(navigator.onLine!==false){
     chatAiDispatch(text,history,
-      function(){ handleChatLocal(text,false); });
+      function(){ handleChatLocal(text,false); },null,true);
   }else{
     chatAiQueueAdd(text,history);
     chatMsg("bebo","إنت أوف لاين، فحفظت رسالتك على الجهاز "+
