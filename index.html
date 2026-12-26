@@ -6951,7 +6951,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
         <span class="account-row-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></svg></span>
         <div class="account-row-main">
           <span class="account-row-title">كود المزامنة</span>
-          <span class="account-row-detail">ابعت الكود ده للبوت مرة واحدة، وبعدها مهامك وأداؤك هيوصلوه تلقائيًا كل ما تغيّر حاجة.</span>
+          <span class="account-row-detail">الربط بيتم تلقائيًا أول ما تسجّل دخولك عبر البوت، وبعدها مهامك وأداؤك هيوصلوه لوحدهم كل ما تغيّر حاجة. الكود ده للربط اليدوي بس لو احتجته، وما تشاركهوش مع حد.</span>
           <span class="sync-code" id="syncCode" dir="ltr">…</span>
           <span class="sync-status" id="syncStatus"></span>
         </div>
@@ -9952,6 +9952,127 @@ setInterval(function(){
       scheduleMcSync(600);
   }catch(e){}
 },15000);
+
+/* ================= ربط كود المزامنة بالبوت تلقائيًا =================
+   المستخدم ما ينسخش كود المزامنة ولا يبعته بنفسه: أول ما يدوس
+   «تسجيل الدخول عبر البوت» الرابط نفسه شايل توكن ربط لمرة واحدة،
+   والبوت بيبدّله بكود المزامنة من صف مشفر في mc_sync ويربط
+   حسابه بيه على طول. الكود نفسه ما بيظهرش في الرابط ولا في
+   الشات، والتوكن قصير العمر وبيتمسح صفه بعد أول استخدام.
+
+   الشكل المتفق عليه مع البوت:
+   - رابط الدخول: https://t.me/rafeeqi_learn_bot?start=login_<token>
+     والتوكن 32 حرف hex عشوائي (16 بايت)، فالباراميتر كله 38 حرف
+     في حدود تيليجرام (64) وحروفه مسموحة.
+   - قبل ما الرابط يظهر، التطبيق بيكتب صف ربط في mc_sync:
+     user_key = "mc1link:" + sha256hex(token)
+     وdata = {enc:1, iv:base64, ct:base64} مشفرة AES-256-GCM
+     بمفتاح PBKDF2-SHA256 من التوكن نفسه، ملح "mc-link-v1"
+     و100000 دورة (نفس أسلوب تشفير المزامنة). النص بعد فك
+     التشفير JSON: {v:1, code:"MC-XXXX-XXXX-XXXX", iat, exp}
+     وexp بعد 30 دقيقة من الكتابة.
+   - البوت لما يوصله /start بباراميتر login_<token>: يحسب
+     sha256hex(token)، يقرا الصف، يفك تشفيره بالتوكن، يتأكد إن
+     exp لسه ما عدّاش وإن code شكله MC-XXXX-XXXX-XXXX، يربط
+     chat_id بالكود، ويمسح الصف فورًا (استخدام واحد بس).
+   - لو الباراميتر "login" بس، أو الصف مش موجود/منتهي/ما اتفكش:
+     البوت يكمل زي قبل كده ويطلب الكود يدويًا — النسخ اليدوي من
+     الحساب لسه موجود كحل احتياطي.
+   التطبيق بيجهّز توكن جديد عند الفتح وبيجدّده كل 10 دقايق وهو
+   مفتوح وعند رجوعه للواجهة، وبيمسح صف التوكن القديم، فأي دوسة
+   على رابط دخول تلاقي توكن صالح جاهز من غير انتظار. لو الكتابة
+   فشلت (نت مقطوع مثلًا) الروابط تفضل ?start=login والدخول
+   والنسخ اليدوي شغالين زي ما هما. */
+var MC_LINK_TTL_MS=30*60*1000, MC_LINK_REFRESH_MS=10*60*1000;
+var mcLinkHref="", mcLinkKey="", mcLinkAt=0, mcLinkBusy=false;
+function mcSha256Hex(text){
+  return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text))
+    .then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf),function(b){
+        return b.toString(16).padStart(2,"0");
+      }).join("");
+    });
+}
+function mcEncryptWith(pass,salt,obj){
+  return crypto.subtle.importKey("raw",new TextEncoder().encode(pass),
+    "PBKDF2",false,["deriveKey"]).then(function(base){
+    return crypto.subtle.deriveKey(
+      {name:"PBKDF2",salt:new TextEncoder().encode(salt),
+       iterations:100000,hash:"SHA-256"},
+      base,{name:"AES-GCM",length:256},false,["encrypt"]);
+  }).then(function(key){
+    var iv=crypto.getRandomValues(new Uint8Array(12));
+    return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,
+      new TextEncoder().encode(JSON.stringify(obj)))
+      .then(function(ct){ return {enc:1,iv:mcB64(iv),ct:mcB64(ct)}; });
+  });
+}
+function mcApplyLinkHref(){
+  if(!mcLinkHref) return;
+  document.querySelectorAll('a[href*="rafeeqi_learn_bot?start=login"]')
+    .forEach(function(a){ a.href=mcLinkHref; });
+}
+function mcDeleteLinkRow(key){
+  if(!key) return;
+  try{
+    fetch(MC_SYNC_URL+"?user_key=eq."+encodeURIComponent(key),{
+      method:"DELETE",headers:mcHeaders({"Prefer":"return=minimal"}),
+      keepalive:true
+    }).catch(function(){});
+  }catch(e){}
+}
+function mcLinkRefresh(){
+  if(mcLinkBusy||!mcCryptoReady()||navigator.onLine===false) return;
+  var code=mcSyncCode();
+  if(!code) return;
+  mcLinkBusy=true;
+  var buf=crypto.getRandomValues(new Uint8Array(16));
+  var token=Array.prototype.map.call(buf,function(b){
+    return b.toString(16).padStart(2,"0");
+  }).join("");
+  var now=Date.now();
+  Promise.all([mcSha256Hex(token),
+    mcEncryptWith(token,"mc-link-v1",
+      {v:1,code:code,iat:now,exp:now+MC_LINK_TTL_MS})])
+  .then(function(parts){
+    var key="mc1link:"+parts[0];
+    return fetch(MC_SYNC_URL,{
+      method:"POST",
+      headers:mcHeaders({"Content-Type":"application/json",
+        "Prefer":"resolution=merge-duplicates,return=minimal"}),
+      body:JSON.stringify({user_key:key,data:parts[1],
+        updated_at:new Date().toISOString()})
+    }).then(function(res){
+      if(!res.ok) throw new Error("link row "+res.status);
+      var oldKey=mcLinkKey;
+      mcLinkKey=key; mcLinkAt=Date.now();
+      mcLinkHref="https://t.me/rafeeqi_learn_bot?start=login_"+token;
+      mcApplyLinkHref();
+      if(oldKey&&oldKey!==key) mcDeleteLinkRow(oldKey);
+    });
+  }).catch(function(){
+    /* فشل الكتابة: الروابط تفضل ?start=login والنسخ اليدوي شغال */
+  }).then(function(){ mcLinkBusy=false; });
+}
+function mcLinkMaybeRefresh(){
+  if(!mcLinkAt||Date.now()-mcLinkAt>MC_LINK_REFRESH_MS) mcLinkRefresh();
+}
+/* أي رابط دخول يظهر بعدين (شارة التنبيهات مثلًا) ياخد التوكن الحالي
+   لحظة الدوس، قبل ما المتصفح يتنقل للبوت */
+document.addEventListener("click",function(e){
+  var a=e.target.closest&&
+    e.target.closest('a[href*="rafeeqi_learn_bot?start=login"]');
+  if(!a) return;
+  if(mcLinkHref) a.href=mcLinkHref;
+  mcLinkMaybeRefresh();
+},true);
+setTimeout(mcLinkRefresh,600);
+setInterval(function(){ if(!document.hidden) mcLinkMaybeRefresh(); },60000);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden) mcLinkMaybeRefresh();
+});
+window.addEventListener("online",mcLinkMaybeRefresh);
+window.mcLinkRefresh=mcLinkRefresh;
 
 /* ================= Helpers ================= */
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -38243,6 +38364,7 @@ var I18N=[
 ["رابط الربط","Connect link"],["انسخ رابط الربط","Copy connect link"],
 ["كود المزامنة بتاعك (خاص بيك إنت بس)","Your sync code (yours only)"],
 ["كود المزامنة بتاعك","Your sync code"],
+["الربط بيتم تلقائيًا أول ما تسجّل دخولك عبر البوت، وبعدها مهامك وأداؤك هيوصلوه لوحدهم كل ما تغيّر حاجة. الكود ده للربط اليدوي بس لو احتجته، وما تشاركهوش مع حد.","Linking happens automatically when you sign in via the bot, and then your tasks and progress reach it by themselves whenever you change anything. This code is only for manual linking if you ever need it — do not share it with anyone."],
 ["انسخ كود المزامنة بتاعي","Copy my sync code"],
 ["سجّل دخولك عبر البوت الأول، وبعدها المزامنة هتشتغل لوحدها والمهام اللي تيجي من الربط هتظهر عندك.","Sign in via the bot first, then sync turns on by itself and tasks coming from the connection will show up for you."],
 ["أول رسالة بعد الربط","First message after connecting"],
@@ -40168,6 +40290,9 @@ function completeBotLogin(welcomeMsg){
   unlockSchedule("Linked to the My companion♥️ bot @rafeeqi_learn_bot","bot",
     welcomeMsg||"تم ربط جدولك ببوت My companion♥️، أهلاً بك في الدخول الكامل");
   renderAll();
+  /* التوكن اللي راح بيه للبوت اتستهلك غالبًا: جهّز واحد جديد
+     عشان أي ربط جاي يلاقي توكن صالح على طول */
+  if(typeof window.mcLinkRefresh==="function") window.mcLinkRefresh();
 }
 function enterLinked(){
   if(state.access || IS_ADMIN_LINK) return;
@@ -41317,8 +41442,8 @@ if($("syncCopyBtn")) $("syncCopyBtn").addEventListener("click",function(){
   var code=(typeof mcSyncCode==="function")?mcSyncCode():"";
   if(!code) return;
   copyTextToClipboard(code,state.lang==="en"
-    ?"Sync code copied — send it to the bot once"
-    :"اتنسخ كود المزامنة — ابعته للبوت مرة واحدة");
+    ?"Sync code copied — linking happens automatically via bot sign-in; this is only for manual linking"
+    :"اتنسخ كود المزامنة — الربط بيتم تلقائيًا من تسجيل الدخول عبر البوت، وده للربط اليدوي بس");
 });
 if($("accountLogout")) $("accountLogout").addEventListener("click",function(){
   closeAccountSheet();
