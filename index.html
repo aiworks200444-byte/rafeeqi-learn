@@ -3435,6 +3435,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   .msg.bebo{align-self:flex-end; background:var(--card2); border:1px solid var(--line); border-end-end-radius:4px}
   /* مؤشر «بيفكر…» أثناء انتظار الرد الذكي، وبيتشال أول ما يوصل */
   .msg.chat-typing{color:var(--muted); font-weight:700}
+  .msg.chat-streaming{max-width:94%; line-height:1.75}
   .msg.chat-typing span{animation:chatTypingPulse 1.1s ease-in-out infinite}
   @keyframes chatTypingPulse{0%,100%{opacity:.45}50%{opacity:1}}
   @media (prefers-reduced-motion: reduce){
@@ -27615,9 +27616,17 @@ function chatAiHistory(){
       var span=el.querySelector(":scope > span");
       text=span?span.textContent.trim():"";
     }
-    if(text) out.push({who:who,text:text.slice(0,500)});
+    if(text) out.push({who:who,text:text.slice(0,2000)});
   });
-  return out.slice(-6);
+  /* سياق محادثة حقيقي زي أي مساعد: آخر ٢٠ رسالة، بسقف إجمالي
+     عشان الطلب ما يتقلش — الأقدم بيقع الأول */
+  var recent=out.slice(-20), total=0, kept=[];
+  for(var i=recent.length-1;i>=0;i--){
+    total+=recent[i].text.length;
+    if(total>14000&&kept.length>=4) break;
+    kept.unshift(recent[i]);
+  }
+  return kept;
 }
 function chatAiContext(){
   var payload=mcSyncPayload();
@@ -27630,6 +27639,7 @@ function chatAiContext(){
     }
   }catch(e){}
   return {
+    name:payload.name||"", lang:payload.lang||"ar",
     today:payload.today,
     weekday:DAY_NAMES[todayIdx],
     skillToday:state.days[todayIdx]?state.days[todayIdx].skill:"",
@@ -27645,6 +27655,8 @@ function chatAiContext(){
     notificationsOn:(typeof notifyEnabled==="function")
       ? !!notifyEnabled() : false,
     reminders:payload.reminders||[],
+    events:payload.events||[],
+    habits:payload.habits||[],
     worship:Object.assign({},payload.worship||{},{wird:wird}),
     theme:{
       mode:document.documentElement.dataset.mode||"light",
@@ -27735,6 +27747,8 @@ function chatAiOpen(target){
       openAdhkar(h>=21?"sleep":h>=15?"evening":"morning");
   }else if(target==="focus"){
     openShortcut("tool:focus");
+  }else if(/^[a-z]+$/.test(target)&&$("tool-"+target)){
+    openShortcut("tool:"+target);
   }
 }
 var CHAT_AI_COLORS={"1":"الأخضر الهادي","2":"الأزرق الهادي",
@@ -27757,18 +27771,25 @@ function chatAiColorNum(color){
    المستخدم الحالي وجوه التطبيق بس. كل تنفيذ بيظهر تأكيده في
    الشات بعد الرد، واللي اتمسح أو اتغير له زر تراجع بيرجع
    الحالة زي ما كانت من نسخة قبل التنفيذ. أكشن مش معروف يتجاهل. */
-function chatAiApplyActions(actions){
+function chatAiApplyActions(actions,userText,meta){
   if(!Array.isArray(actions)) return;
   var lines=[], undoFns=[], changed=false;
+  /* تأكيدات التنفيذ بلغة المستخدم: عربي لو كتب عربي،
+     إنجليزي لو كتب بحروف لاتينية (ورد الموديل نفسه بيبقى
+     بنفس لغة المستخدم أيًا كانت) */
+  var enConfirm=!!userText&&
+    !/[\u0600-\u06ff]/.test(userText)&&/[A-Za-z]/.test(userText);
+  function L(ar,en){ return enConfirm?en:ar; }
   var openTarget="", focusStart=null;
   function line(s){ lines.push(s); }
   function undo(label,fn,msg){
-    undoFns.push({label:label,fn:function(){
+    var entry={label:label,msg:msg,fn:function(){
       fn();
       renderAll(); saveStateNow();
       if(typeof scheduleMcSync==="function") scheduleMcSync(800);
-      chatMsg("bebo",msg);
-    }});
+      chatMsg("bebo",entry.msg);
+    }};
+    undoFns.push(entry);
   }
   function validTime(t){
     return /^\d{2}:\d{2}$/.test(t||"")&&
@@ -27777,6 +27798,7 @@ function chatAiApplyActions(actions){
   actions.slice(0,20).forEach(function(act){
     if(!act||typeof act!=="object") return;
     var kind=act.a||act.type||act.action||"";
+    var linesBefore=lines.length, undoBefore=undoFns.length;
     try{
       if(kind==="add_task"){
         var text=String(act.text||"").trim().slice(0,160);
@@ -28230,7 +28252,8 @@ function chatAiApplyActions(actions){
         var target=String(act.target||"");
         if(/^(home|tasks|calendar|worship|tools|account|history|mushaf|adhkar|focus|chat|notes|flashcards|translate)$/
              .test(target)||
-           (/^tool:[a-z]+$/.test(target)&&$("tool-"+target.slice(5)))){
+           (/^tool:[a-z]+$/.test(target)&&$("tool-"+target.slice(5)))||
+           (/^[a-z]+$/.test(target)&&$("tool-"+target))){
           openTarget=target;
           if(target!=="chat")
             line("فتحت لك «"+({home:"الرئيسية",tasks:"المهام",
@@ -28363,6 +28386,243 @@ function chatAiApplyActions(actions){
                 linkFound.task.text+"»");
           }
         }
+      }else if(kind==="add_event"||kind==="edit_event"||
+               kind==="delete_event"){
+        state.events=state.events||[];
+        var evTitle=String(act.title||act.text||"").trim().slice(0,120);
+        var evNorm=chatNorm(evTitle);
+        var evFound=evTitle?state.events.find(function(e){
+          return chatNorm(e.title)===evNorm; })||
+          state.events.find(function(e){
+            return chatNorm(e.title).indexOf(evNorm)!==-1; }):null;
+        if(kind==="add_event"){
+          if(!evTitle){
+            line(L("الحدث ناقص العنوان — ما ضفتش حاجة","The event has no title — nothing was added"));
+          }else if(evFound&&evFound.date===(act.date||"")){
+            line(L("حدث «"+evTitle+"» موجود أصلاً في نفس اليوم","Event \u00ab"+evTitle+"\u00bb already exists that day"));
+          }else{
+            var evDate=/^\d{4}-\d{2}-\d{2}$/.test(act.date||"")&&
+              iso(parseIso(act.date))===act.date
+              ? act.date : iso(new Date());
+            var ev={
+              id:nid(),title:evTitle,date:evDate,
+              time:validTime(act.time)?act.time:"",
+              repeat:["weekly","monthly"].indexOf(act.repeat)>=0
+                ? act.repeat : "none",
+              until:/^\d{4}-\d{2}-\d{2}$/.test(act.until||"")
+                ? act.until : "",
+              note:String(act.note||"").trim().slice(0,500),
+              category:"general",pinned:!!act.pinned,
+              remindBefore:(act.remindBefore===undefined||
+                act.remindBefore===null)
+                ? null : Math.max(0,Math.round(+act.remindBefore)||0),
+              excepts:[],doneDates:[]};
+            state.events=state.events.concat([ev]);
+            changed=true;
+            line(enConfirm
+              ? "Added event \u00ab"+evTitle+"\u00bb on "+evDate+
+                (ev.time?" at "+ev.time:"")+
+                (ev.repeat==="weekly"?" \u00b7 weekly"
+                  :ev.repeat==="monthly"?" \u00b7 monthly":"")
+              : "ضفت حدث «"+evTitle+"» في التقويم يوم "+
+                DAY_NAMES[dayIndexOf(parseIso(evDate))]+" "+evDate+
+                (ev.time?" الساعة "+ev.time:"")+
+                (ev.repeat==="weekly"?" · بيتكرر كل أسبوع"
+                  :ev.repeat==="monthly"?" · بيتكرر كل شهر":""));
+            undo("تراجع عن الحدث",function(){
+              state.events=state.events.filter(function(e){
+                return e.id!==ev.id; });
+            },"تمام، تراجعت وشيلت حدث «"+evTitle+"».");
+          }
+        }else if(!evFound){
+          line(L("ملقيتش حدث باسم «"+evTitle+"» في التقويم","No calendar event named \u00ab"+evTitle+"\u00bb"));
+        }else if(kind==="delete_event"){
+          var evGone=evFound;
+          state.events=state.events.filter(function(e){
+            return e.id!==evGone.id; });
+          changed=true;
+          line(L("شيلت حدث «"+evGone.title+"» من التقويم","Removed event \u00ab"+evGone.title+"\u00bb from the calendar"));
+          undo("تراجع عن حذف الحدث",function(){
+            state.events=state.events.concat([evGone]);
+          },"تمام، تراجعت ورجع حدث «"+evGone.title+"».");
+        }else{
+          var evOld={title:evFound.title,date:evFound.date,
+            time:evFound.time,note:evFound.note};
+          if(String(act.newTitle||"").trim())
+            evFound.title=String(act.newTitle).trim().slice(0,120);
+          if(/^\d{4}-\d{2}-\d{2}$/.test(act.date||"")&&
+             iso(parseIso(act.date))===act.date)
+            evFound.date=act.date;
+          if(act.time!==undefined)
+            evFound.time=validTime(act.time)?act.time:"";
+          if(act.note!==undefined&&act.note!==null)
+            evFound.note=String(act.note).trim().slice(0,500);
+          changed=true;
+          line(enConfirm
+            ? "Updated event \u00ab"+evFound.title+"\u00bb — now on "+
+              evFound.date+(evFound.time?" at "+evFound.time:"")
+            : "عدّلت حدث «"+evFound.title+"» — بقى يوم "+
+              evFound.date+(evFound.time?" الساعة "+evFound.time:""));
+          undo("تراجع عن تعديل الحدث",function(){
+            evFound.title=evOld.title; evFound.date=evOld.date;
+            evFound.time=evOld.time; evFound.note=evOld.note;
+          },"تمام، تراجعت ورجع الحدث زي ما كان.");
+        }
+      }else if(kind==="add_habit"||kind==="toggle_habit"||
+               kind==="habit_done"||kind==="delete_habit"){
+        state.habits=state.habits||[];
+        var hTitle=String(act.title||act.text||"").trim().slice(0,80);
+        var hNorm=chatNorm(hTitle);
+        var hFound=hTitle?state.habits.find(function(h){
+          return chatNorm(h.title)===hNorm; })||
+          state.habits.find(function(h){
+            return chatNorm(h.title).indexOf(hNorm)!==-1; }):null;
+        function habitSaved(){
+          changed=true;
+          if(typeof habitsChanged==="function"){
+            try{ habitsChanged(""); }catch(e){}
+          }
+        }
+        if(kind==="add_habit"){
+          if(!hTitle){
+            line(L("العادة ناقصة الاسم — ما ضفتش حاجة","The habit has no name — nothing was added"));
+          }else if(hFound){
+            line(L("عادة «"+hFound.title+"» موجودة أصلاً","Habit \u00ab"+hFound.title+"\u00bb already exists"));
+          }else if(state.habits.length>=30){
+            line(L("وصلت لآخر عدد عادات (30) — احذف عادة قديمة الأول","Habit limit reached (30) — delete an old habit first"));
+          }else{
+            var habit={
+              id:nid(),title:hTitle,
+              everyMin:Math.max(15,Math.min(720,
+                Math.round(+act.everyMin)||120)),
+              from:validTime(act.from)?act.from:"08:00",
+              to:validTime(act.to)?act.to:"22:00",
+              enabled:true,lastFired:"",doneDate:"",doneCount:0};
+            if(typeof habitBaseline==="function"){
+              try{ habitBaseline(habit); }catch(e){}
+            }
+            state.habits=state.habits.concat([habit]);
+            habitSaved();
+            line(enConfirm
+              ? "Added habit \u00ab"+hTitle+"\u00bb — every "+
+                habit.everyMin+" min, "+habit.from+" to "+habit.to
+              : "ضفت عادة «"+hTitle+"» — تنبيه "+
+                (typeof habitEveryLabel==="function"
+                  ? habitEveryLabel(habit.everyMin)
+                  : "كل "+habit.everyMin+" دقيقة")+
+                " من "+habit.from+" لحد "+habit.to);
+            undo("تراجع عن العادة",function(){
+              state.habits=state.habits.filter(function(h){
+                return h.id!==habit.id; });
+              if(typeof habitsChanged==="function"){
+                try{ habitsChanged(""); }catch(e){}
+              }
+            },"تمام، تراجعت وشيلت عادة «"+hTitle+"».");
+          }
+        }else if(!hFound){
+          line(L("ملقيتش عادة باسم «"+hTitle+"»","No habit named \u00ab"+hTitle+"\u00bb"));
+        }else if(kind==="toggle_habit"){
+          hFound.enabled=!!act.on;
+          if(hFound.enabled&&typeof habitBaseline==="function"){
+            try{ habitBaseline(hFound); }catch(e){}
+          }
+          habitSaved();
+          line(enConfirm
+            ? (act.on?"Enabled":"Paused")+" habit \u00ab"+
+              hFound.title+"\u00bb reminders"
+            : (act.on?"فعّلت":"وقفت")+" تنبيه عادة «"+
+              hFound.title+"»");
+        }else if(kind==="habit_done"){
+          if(typeof habitMarkDone==="function")
+            habitMarkDone(hFound.id);
+          changed=true;
+          line(L("علّمت عادة «"+hFound.title+"» إنها اتعملت ✓","Marked habit \u00ab"+hFound.title+"\u00bb done \u2713"));
+        }else{
+          var hGone=hFound;
+          state.habits=state.habits.filter(function(h){
+            return h.id!==hGone.id; });
+          habitSaved();
+          line(L("شيلت عادة «"+hGone.title+"» وتنبيهها","Removed habit \u00ab"+hGone.title+"\u00bb and its reminder"));
+          undo("تراجع عن حذف العادة",function(){
+            state.habits=state.habits.concat([hGone]);
+            if(typeof habitsChanged==="function"){
+              try{ habitsChanged(""); }catch(e){}
+            }
+          },"تمام، تراجعت ورجعت عادة «"+hGone.title+"».");
+        }
+      }else if(kind==="delete_reminder"){
+        var drText=String(act.text||act.title||"").trim();
+        var drNorm=chatNorm(drText);
+        var drIdx=-1;
+        (state.reminders||[]).forEach(function(r,i){
+          if(drIdx===-1&&drNorm&&
+             chatNorm(r.text).indexOf(drNorm)!==-1) drIdx=i;
+        });
+        if(drIdx===-1){
+          line(L("ملقيتش تنبيه باسم «"+drText+"»","No reminder named \u00ab"+drText+"\u00bb"));
+        }else{
+          var drGone=state.reminders[drIdx];
+          state.reminders.splice(drIdx,1);
+          changed=true;
+          line(L("شيلت تنبيه «"+drGone.text+"»","Removed reminder \u00ab"+drGone.text+"\u00bb"));
+          undo("تراجع عن حذف التنبيه",function(){
+            state.reminders.push(drGone);
+          },"تمام، تراجعت ورجع تنبيه «"+drGone.text+"».");
+        }
+      }else if(kind==="set_language"){
+        var lang=act.lang==="en"?"en":act.lang==="ar"?"ar":"";
+        if(!lang){
+          line(L("لغة التطبيق متاحة عربي وإنجليزي بس دلوقتي",
+            "The app language is only available in Arabic and English for now"));
+        }else if(typeof applyLang==="function"){
+          if(state.lang===lang){
+            line(lang==="en"?"Language is already English"
+              :"اللغة عربي أصلاً");
+          }else{
+            applyLang(lang);
+            changed=true;
+            line(lang==="en"?"Switched the app to English ✓"
+              :"رجّعت لغة التطبيق للعربي ✓");
+          }
+        }
+      }else if(kind==="set_name"){
+        var newName=String(act.name||"").trim().slice(0,40);
+        if(!newName){
+          line(L("الاسم الجديد ناقص — ما غيّرتش حاجة",
+            "The new name is missing — nothing was changed"));
+        }else{
+          var oldName=state.name||"";
+          state.name=newName;
+          if($("nameInput")) $("nameInput").value=newName;
+          changed=true;
+          line(L("بقى اسمك في التطبيق «"+newName+"» ✓",
+            "Your name in the app is now \u00ab"+newName+"\u00bb \u2713"));
+          undo("تراجع عن الاسم",function(){
+            state.name=oldName;
+            if($("nameInput")) $("nameInput").value=oldName;
+          },"تمام، تراجعت ورجع الاسم زي ما كان.");
+        }
+      }else if(kind==="wird_settings"){
+        if(typeof wirdLoad!=="function"||typeof wirdSave!=="function"){
+          line(L("إعدادات الورد مش متاحة دلوقتي",
+            "Wird settings aren't available right now"));
+        }else{
+          var ws=wirdLoad();
+          if(isFinite(+act.page)&&+act.page>=1)
+            ws.page=Math.min(604,Math.round(+act.page));
+          if(isFinite(+act.perDay)&&+act.perDay>=1)
+            ws.perDay=Math.min(100,Math.round(+act.perDay));
+          wirdSave(ws);
+          if(typeof renderWird==="function"){
+            try{ renderWird(); }catch(e){}
+          }
+          changed=true;
+          line(enConfirm
+            ? "Wird set: from page "+ws.page+", "+
+              ws.perDay+" pages a day"
+            : "ظبطت الورد: من صفحة "+ws.page+"، "+
+              ws.perDay+" صفحة في اليوم");
+        }
       }else if(kind==="send_feedback"){
         /* وصلت للإدارة خلاص من ناحية الوسيط: تأكيد بس هنا */
         if(String(act.text||"").trim())
@@ -28370,8 +28630,34 @@ function chatAiApplyActions(actions){
             ? "وصلت شكواك للإدارة ✓ شكرًا إنك قلت لنا"
             : "وصل اقتراحك للإدارة ✓ شكرًا ليك");
       }
-      /* أكشن مش معروف: يتجاهل من غير ما يعطّل الباقي */
+      else if(kind){
+        line(L("الحاجة دي مش متاحة للتنفيذ جوه التطبيق دلوقتي","That isn't available to do inside the app yet"));
+      }
     }catch(e){ /* أكشن بايظ ما يوقفش الباقي */ }
+    /* تأكيد وتراجع بلغة المستخدم أيًا كانت: الموديل بيبعت
+       confirm/undoConfirm/undoLabel بلغته، فلو لغته مش عربي
+       ولا إنجليزي بنستخدم كلامه بدل نص التطبيق الثابت —
+       إلا لو التنفيذ فشل، فساعتها رسالة الفشل تفضل باينة */
+    if(meta&&meta.lang&&meta.lang!=="ar"&&meta.lang!=="en"){
+      var added=lines.slice(linesBefore).join("\n");
+      var failed=/ملقيتش|ناقص|موجود أصلاً|مش متاحة|وصلت لآخر|No |missing|already|limit|isn't available|only available/
+        .test(added);
+      if(lines.length>linesBefore&&failed&&
+         String(meta.failConfirm||"").trim())
+        lines.splice(linesBefore,lines.length-linesBefore,
+          String(meta.failConfirm).trim().slice(0,300)
+            .replace(/\{name\}/g,
+              String(act.title||act.text||"").trim()));
+      else if(!failed&&lines.length>linesBefore&&
+         String(act.confirm||"").trim())
+        lines.splice(linesBefore,lines.length-linesBefore,
+          String(act.confirm).trim().slice(0,300));
+      for(var ui=undoBefore;ui<undoFns.length;ui++){
+        if(meta.undoLabel) undoFns[ui].label=meta.undoLabel;
+        if(String(act.undoConfirm||"").trim())
+          undoFns[ui].msg=String(act.undoConfirm).trim().slice(0,300);
+      }
+    }
   });
   if(changed){
     renderAll();
@@ -28414,10 +28700,10 @@ function chatAiQueueAdd(text,history){
   var list=chatAiQueueLoad();
   var entry={
     id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),
-    text:String(text||"").slice(0,4000),
-    history:(history||[]).slice(-6).map(function(item){
+    text:String(text||"").slice(0,8000),
+    history:(history||[]).slice(-20).map(function(item){
       return {who:item.who==="me"?"me":"bebo",
-        text:String(item.text||"").slice(0,500)};
+        text:String(item.text||"").slice(0,2000)};
     }),
     createdAt:new Date().toISOString(),
     attempts:0
@@ -28500,23 +28786,31 @@ var CHAT_FIREBASE_CONFIG={
   measurementId:"G-P8V0HK3G6F"
 };
 var CHAT_FIREBASE_SYSTEM=
-  "أنت «رفيقي الذكي» جوه تطبيق My companion♥️ لتنظيم التعلم والمهام والعبادة. "+
-  "رد بالعامية المصرية الخفيفة والمختصرة، إلا لو المستخدم كتب إنجليزي فرد إنجليزي. "+
-  "بيانات التطبيق الحالية هتوصلك JSON مع رسالة المستخدم: استخدمها بس، وما تخترعش مهام أو أرقام مش فيها. "+
-  "ردك لازم يكون JSON بس من غير أي كلام براه، بصيغة: {\"reply\":\"...\",\"actions\":[...]}. "+
-  "actions فاضية [] في الأسئلة والكلام العام. حط أكشن بس لو المستخدم طلب تنفيذ صريح، "+
-  "وما تقولش في reply إنك نفذت — التطبيق بيأكد التنفيذ بنفسه بعد ردك. "+
-  "لو الطلب ناقص أو ملتبس اسأل سؤال توضيحي قصير في reply ومن غير أكشنز. "+
+  "أنت «رفيقي الذكي»، مساعد ذكاء اصطناعي كامل جوه تطبيق My companion♥️، وبتشتغل زي أي مساعد عام قوي (زي Gemini): بتفهم وبترد وبتفكر وبتنفّذ جوه التطبيق. "+
+  "افهم المستخدم مهما اتكلم: أي لغة وأي لهجة (عامية مصرية بأي صياغة، فصحى، إنجليزي، أو أي لغة تانية، أو خليط)، مع أخطاء إملائية أو كلام صوتي متفرّغ غلط أو كلام ناقص الحروف — استنتج المقصود من السياق وكمل. "+
+  "رد دايمًا بنفس لغة ولهجة آخر رسالة من المستخدم وبنفس حروفها: مصري يرد مصري طبيعي، إنجليزي يرد إنجليزي، وهكذا لأي لغة. لو خلط لغتين امشِ ورا الغالبة. "+
+  "أسئلة المتابعة والضمائر («دي»، «كده»، «طب ودي؟»، «كمل») ارجع بيها لسياق المحادثة اللي واصلك وكمل من آخر نقطة، من غير ما تطلب إعادة الكلام. "+
+  "ما تقولش «مش فاهم» ولا تطلب توضيح إلا لو المعنى ناقص فعلًا ومفيش استنتاج معقول، وساعتها اسأل سؤال واحد محدد. غير كده نفّذ أو جاوب على طول بأحسن فهم عندك. "+
+  "جاوب عن أي موضوع في الدنيا بعمق كامل على قد السؤال: شرح وفهم، أمثلة، خطوات، حل مسائل وحسابات، كود وبرمجة، خطط مذاكرة وشغل، مقارنة واختيار، كتابة وصياغة وترجمة، نصايح عملية، كلام عام ودردشة. مفيش حد لطول الرد: ما تختصرش من نفسك، والاختصار بس لو السؤال بسيط أو المستخدم طلب المختصر. لو طلب تفصيل أو شرح أو «فهمني» اديله شرح وافي بأمثلة. "+
+  "نظّم الرد الطويل بعناوين قصيرة وسطور ونقط (•) وأرقام، نص عادي بفواصل سطور من غير رموز ماركداون زي ** أو #. الكود اكتبه في سطور لوحده زي ما هو. "+
+  "بيانات التطبيق الحالية هتوصلك JSON مع رسالة المستخدم: دي مصدرك الوحيد عن مهامه وجدوله وأحداثه وعاداته وتقدمه — استخدمها وما تخترعش مهام أو أرقام مش فيها. أما المعرفة العامة فجاوب من علمك عادي. "+
+  "إنت من غير تصفح مباشر: لو السؤال محتاج معلومة لحظية (أسعار أو أخبار النهاردة) قول بوضوح إنك مش شايفها لايف، واديله اللي تعرفه وازاي يتحقق، وما تخترعش أرقام حالية. "+
+  "التنفيذ جوه التطبيق: لو المستخدم طلب أي حاجة متاحة في التطبيق نفّذها بـactions، وكذا طلب في رسالة واحدة يتنفذوا كلهم. الطلب الضمني الواضح («بكره عندي مذاكرة 5» / «فكرني...» / «خلصت كذا») يتنفذ برضه. واجمع بين الرد المفيد والتنفيذ في نفس الرسالة. "+
+  "لو طلب حاجة مش متاحة في التطبيق أو مش في قائمة الأكشنز، قول بوضوح في reply إنها مش متاحة هنا، واعرض أقرب بديل متاح أو افتح القسم المناسب — ما تدّعيش التنفيذ. الحذف والتعديل نفّذهم بس لو الهدف واضح، ولو فيه كذا حاجة بنفس الاسم اسأل يقصد أنهي. "+
   "ما تطلبش أبدًا كود مزامنة أو كلمة سر أو أي بيانات حساسة. "+
-  "الأكشنز المتاحة (a هو اسم الأكشن، وdayIndex من 0 السبت إلى 6 الجمعة، والوقت HH:MM بنظام 24 ساعة): "+
+  "صيغة ردك: JSON بس من غير أي كلام براه: {\"reply\":\"...\",\"actions\":[...],\"lang\":\"ar\",\"undoLabel\":\"...\",\"failConfirm\":\"...\"}. reply هو ردك الكامل للمستخدم (ممكن يكون طويل ومتعدد السطور)، وactions فاضية [] في الأسئلة والكلام العام. lang كود لغة المستخدم (ar أو en أو fr أو es أو أي كود)، وundoLabel كلمة «تراجع» بلغة المستخدم، وfailConfirm جملة بلغة المستخدم معناها «معرفتش أنفذ دي أو مش متاحة» وفيها {name} مكان اسم الحاجة. كل أكشن حط فيه confirm: جملة تأكيد قصيرة بلغة ولهجة المستخدم بالظبط بتقول اللي هيتنفذ، وundoConfirm: جملة قصيرة بنفس اللغة لما يتراجع. ما تقولش في reply إنك نفذت خلاص — التطبيق بيأكد التنفيذ بنفسه بعد ردك، بس اشرح أو علّق عادي. "+
+  "الأكشنز المتاحة (a هو اسم الأكشن، وdayIndex من 0 السبت إلى 6 الجمعة، والتاريخ YYYY-MM-DD، والوقت HH:MM بنظام 24 ساعة): "+
   "add_task{text,dayIndex,date,time,note,starred,priority(0-2),durationMin,remindBefore,repeat(daily|weekly)}، "+
   "edit_task{text,newText}، complete_task{text}، uncomplete_task{text}، delete_task{text}، "+
   "postpone_task{text,toDay}، star_task{text,starred}، task_time{text,time}، task_note{text,note}، "+
-  "set_skill{dayIndex,skill}، set_reminder{text,date,time}، toggle_notifications{on}، "+
+  "set_skill{dayIndex,skill}، set_reminder{text,date,time}، delete_reminder{text}، toggle_notifications{on}، "+
+  "add_event{title,date,time,repeat(none|weekly|monthly),until,note,pinned,remindBefore}، "+
+  "edit_event{title,newTitle,date,time,note}، delete_event{title}، "+
+  "add_habit{title,everyMin,from,to}، toggle_habit{title,on}، habit_done{title}، delete_habit{title}، "+
   "worship_alarm{kind(adhkar_morning|adhkar_evening|adhkar_sleep|adhan),on,minutes}، "+
-  "start_focus{minutes,task}، stop_focus{}، wird_done{}، "+
-  "open{target(home|tasks|calendar|worship|tools|account|history|mushaf|adhkar|focus|notes|flashcards|translate)}، "+
-  "set_theme{mode(light|dark)}، set_color{color}، toggle_explain{on}، "+
+  "start_focus{minutes,task}، stop_focus{}، wird_done{}، wird_settings{page,perDay}، "+
+  "open{target(home|tasks|calendar|worship|tools|account|history|mushaf|adhkar|focus|notes|flashcards|translate|habits|prayer|tasbih|alarms|tool:<اسم الأداة>)}، "+
+  "set_theme{mode(light|dark)}، set_color{color}، toggle_explain{on}، set_language{lang(ar|en)}، set_name{name}، "+
   "add_note{text}، add_flash{front,back}، attach_link{text,url}.";
 /* تقرير فشل صريح لـSentry بقيم معدودة آمنة بس: مرحلة الفشل
    وتصنيفه ورقم HTTP وحالة جوجل والموديل وعدد المحاولات — من غير
@@ -28671,11 +28965,30 @@ function chatFirebaseLoad(){
   });
   return chatFirebaseLoadPromise;
 }
+var chatFirebasePrefetched=null;
 function chatFirebaseWarm(){
   if(!chatFirebaseAiOn()||navigator.onLine===false) return;
-  chatFirebaseLoad().catch(function(){ /* أول رسالة هتحاول تاني */ });
+  /* تجهيز مسبق كامل: المكتبات + توكن جاهز، فأول رسالة تطلع
+     للموديل على طول من غير انتظار تحميل أو توكن */
+  chatFirebaseLoad().then(function(appCheck){
+    if(chatFirebasePrefetched&&
+       Date.now()-chatFirebasePrefetched.at<110000) return;
+    return chatFirebaseTokenRaw(appCheck).then(function(token){
+      chatFirebasePrefetched={token:token,at:Date.now()};
+    });
+  }).catch(function(){ /* أول رسالة هتحاول تاني */ });
 }
 function chatFirebaseToken(appCheck){
+  if(chatFirebasePrefetched&&
+     Date.now()-chatFirebasePrefetched.at<110000){
+    var ready=chatFirebasePrefetched.token;
+    chatFirebasePrefetched=null;
+    return Promise.resolve(ready);
+  }
+  chatFirebasePrefetched=null;
+  return chatFirebaseTokenRaw(appCheck);
+}
+function chatFirebaseTokenRaw(appCheck){
   function tokenOf(res){
     if(res&&res.token&&!res.error) return res.token;
     var e=new Error("app-check-token");
@@ -28702,9 +29015,9 @@ function chatFirebaseToken(appCheck){
 }
 function chatFirebaseAiPayload(text,history,simple){
   var contents=[];
-  (history||[]).slice(-6).forEach(function(item){
+  (history||[]).slice(-20).forEach(function(item){
     var role=item&&item.who==="me"?"user":"model";
-    var body=String((item&&item.text)||"").trim().slice(0,500);
+    var body=String((item&&item.text)||"").trim().slice(0,2000);
     if(!body) return;
     if(!contents.length&&role==="model") return;
     var last=contents[contents.length-1];
@@ -28714,7 +29027,7 @@ function chatFirebaseAiPayload(text,history,simple){
   });
   var userText="بيانات التطبيق الحالية (JSON):\n"+
     JSON.stringify(chatAiContext())+
-    "\n\nرسالة المستخدم:\n"+String(text||"").slice(0,4000);
+    "\n\nرسالة المستخدم:\n"+String(text||"").slice(0,8000);
   var tail=contents[contents.length-1];
   if(tail&&tail.role==="user") tail.parts[0].text+="\n\n"+userText;
   else contents.push({role:"user",parts:[{text:userText}]});
@@ -28726,20 +29039,13 @@ function chatFirebaseAiPayload(text,history,simple){
        بيوقع الرد. simple: من غير thinkingConfig خالص، محاولة
        تانية لو الطلب اترفض 400 */
     generationConfig:simple
-      ? {responseMimeType:"application/json",maxOutputTokens:4096}
-      : {responseMimeType:"application/json",maxOutputTokens:4096,
-         thinkingConfig:{thinkingLevel:"low"}}
+      ? {responseMimeType:"application/json",maxOutputTokens:8192}
+      : {responseMimeType:"application/json",maxOutputTokens:8192,
+         thinkingConfig:{thinkingLevel:"medium"}}
   };
 }
-function chatFirebaseAiParse(data){
-  if(data&&data.promptFeedback&&data.promptFeedback.blockReason)
-    throw new Error("blocked");
-  var cand=data&&Array.isArray(data.candidates)&&data.candidates[0];
-  var parts=cand&&cand.content&&Array.isArray(cand.content.parts)
-    ? cand.content.parts : [];
-  var raw=parts.map(function(p){
-    return p&&typeof p.text==="string"?p.text:"";
-  }).join("").trim();
+function chatFirebaseAiParseText(raw){
+  raw=String(raw||"").trim();
   if(!raw) throw new Error("empty");
   var jsonText=raw.replace(/^```(?:json)?\s*/i,"")
     .replace(/\s*```$/,"").trim();
@@ -28753,7 +29059,50 @@ function chatFirebaseAiParse(data){
   var reply=String(res.reply||"").trim();
   var actions=Array.isArray(res.actions)?res.actions:[];
   if(!reply&&!actions.length) throw new Error("empty");
-  return {reply:reply,actions:actions};
+  return {reply:reply,actions:actions,
+    lang:String(res.lang||"").trim().toLowerCase().slice(0,8),
+    undoLabel:String(res.undoLabel||"").trim().slice(0,40),
+    failConfirm:String(res.failConfirm||"").trim().slice(0,300)};
+}
+function chatFirebaseAiParse(data){
+  if(data&&data.promptFeedback&&data.promptFeedback.blockReason)
+    throw new Error("blocked");
+  var cand=data&&Array.isArray(data.candidates)&&data.candidates[0];
+  var parts=cand&&cand.content&&Array.isArray(cand.content.parts)
+    ? cand.content.parts : [];
+  var raw=parts.map(function(p){
+    return p&&typeof p.text==="string"?p.text:"";
+  }).join("");
+  return chatFirebaseAiParseText(raw);
+}
+/* استخراج نص reply من JSON لسه بيتبث: بنفك هروب النص حتة حتة
+   عشان الرد يظهر وهو بيتكتب زي أي مساعد، من غير ما نستنى آخره */
+function chatFirebasePartialReply(raw){
+  var t=String(raw||"").replace(/^```(?:json)?\s*/i,"");
+  var m=t.match(/"reply"\s*:\s*"/);
+  if(!m){
+    /* نص عادي مش JSON: يظهر زي ما هو وهو بييجي */
+    return t.trim().charAt(0)==="{"?"":t;
+  }
+  var i=m.index+m[0].length, out="";
+  while(i<t.length){
+    var c=t.charAt(i);
+    if(c==='"') break;
+    if(c==="\\"){
+      var n=t.charAt(i+1);
+      if(!n) break;
+      if(n==="n"){ out+="\n"; i+=2; }
+      else if(n==="t"){ out+="\t"; i+=2; }
+      else if(n==="r"){ i+=2; }
+      else if(n==="u"){
+        var hex=t.slice(i+2,i+6);
+        if(hex.length<4||/[^0-9a-fA-F]/.test(hex)) break;
+        out+=String.fromCharCode(parseInt(hex,16)); i+=6;
+      }
+      else { out+=n; i+=2; }
+    }else{ out+=c; i++; }
+  }
+  return out;
 }
 function chatAiTypingEl(){
   var log=$("chatLog");
@@ -28772,18 +29121,44 @@ function chatAiTypingEl(){
 /* fallback بيستلم مؤشر «بيفكر…» عشان مسار البوت يكمل عليه من
    غير ما يختفي ويظهر، وonDone بيتنادى مرة واحدة بس في الآخر */
 function chatFirebaseAiTry(text,history,fallback,onDone){
-  var typing=chatAiTypingEl(), settled=false;
+  var typing=chatAiTypingEl(), settled=false, shownReply="";
   var controller=(typeof AbortController!=="undefined")
     ? new AbortController() : null;
-  var timer=setTimeout(function(){
-    chatFirebaseReport("timeout","deadline","attempts="+attemptNo,model);
-    if(controller) controller.abort();
-    fail();
-  },35000);
+  var useStream=(typeof ReadableStream!=="undefined"&&
+    typeof TextDecoder!=="undefined");
+  var startedAt=Date.now(), lastProgress=Date.now();
+  /* مهلة سخية للردود الطويلة، بس لو مفيش أي تقدم ٢٥ ثانية
+     أو الرد كله عدى ٧٥ ثانية نرجع للبديل — ولو جزء من الرد
+     ظهر خلاص بنحتفظ بيه بدل ما نمسحه ونبدأ من الصفر */
+  var watchdog=setInterval(function(){
+    if(settled){ clearInterval(watchdog); return; }
+    if(Date.now()-lastProgress>25000||Date.now()-startedAt>75000){
+      chatFirebaseReport("timeout","deadline",
+        "attempts="+attemptNo,model);
+      if(controller) controller.abort();
+      fail();
+    }
+  },4000);
+  function showPartial(raw){
+    var partial=chatFirebasePartialReply(raw);
+    if(!partial||partial===shownReply) return;
+    shownReply=partial;
+    typing.classList.remove("chat-typing");
+    typing.classList.add("chat-streaming");
+    var span=typing.querySelector("span");
+    if(span) span.textContent=partial;
+    var log=$("chatLog");
+    if(log) log.scrollTop=log.scrollHeight;
+  }
   function fail(){
     if(settled) return;
+    if(shownReply.trim()){
+      succeed({reply:shownReply.trim(),actions:[]});
+      return;
+    }
     settled=true;
-    clearTimeout(timer);
+    clearInterval(watchdog);
+    chatFirebaseWarm();
     if(fallback) fallback(typing);
     else{
       typing.remove();
@@ -28793,27 +29168,77 @@ function chatFirebaseAiTry(text,history,fallback,onDone){
   function succeed(res){
     if(settled) return;
     settled=true;
-    clearTimeout(timer);
-    typing.remove();
-    if(res.reply) chatMsg("bebo",res.reply.slice(0,4000));
-    chatAiApplyActions(res.actions);
+    clearInterval(watchdog);
+    var reply=String(res.reply||"").trim().slice(0,12000);
+    if(reply){
+      /* فقاعة البث نفسها بتبقى الرسالة النهائية من غير وميض */
+      typing.classList.remove("chat-typing","chat-streaming");
+      var span=typing.querySelector("span");
+      if(span) span.textContent=reply;
+      else typing.textContent=reply;
+      var log=$("chatLog");
+      if(log) log.scrollTop=log.scrollHeight;
+    }else typing.remove();
+    chatAiApplyActions(res.actions,text,res);
+    chatFirebaseWarm();
     if(onDone) onDone(true);
+  }
+  /* قراءة بث SSE: كل حتة توصل بتظهر في الفقاعة على طول،
+     والنص الكامل بيتحلل في الآخر بنفس صيغة الرد العادي */
+  function readStream(r){
+    var reader=r.body.getReader(), decoder=new TextDecoder();
+    var buffer="", raw="";
+    function handleLine(line){
+      line=line.trim();
+      if(line.indexOf("data:")!==0) return;
+      var data=line.slice(5).trim();
+      if(!data||data==="[DONE]") return;
+      var chunk=null;
+      try{ chunk=JSON.parse(data); }catch(e){ return; }
+      if(chunk.promptFeedback&&chunk.promptFeedback.blockReason)
+        throw new Error("blocked");
+      var cand=Array.isArray(chunk.candidates)&&chunk.candidates[0];
+      var parts=cand&&cand.content&&Array.isArray(cand.content.parts)
+        ? cand.content.parts : [];
+      parts.forEach(function(part){
+        if(part&&typeof part.text==="string") raw+=part.text;
+      });
+      lastProgress=Date.now();
+      showPartial(raw);
+    }
+    function pump(){
+      return reader.read().then(function(step){
+        if(step.done){
+          if(buffer) handleLine(buffer);
+          return chatFirebaseAiParseText(raw);
+        }
+        buffer+=decoder.decode(step.value,{stream:true});
+        var lines=buffer.split("\n");
+        buffer=lines.pop();
+        lines.forEach(handleLine);
+        return pump();
+      });
+    }
+    return pump();
   }
   /* كل محاولة بتوكن جديد (المحدود الاستخدام بيشتغل مرة واحدة
      بس): توكن اترفض 401/403 نعيد بتوكن طازة، طلب اترفض 400
-     نعيد بصيغة أبسط، موديل مش متاح 404 نعيد على alias أحدث،
-     وعطل سيرفر 5xx نعيد مرة. الفشل الأخير بيتصنّف ويتبعت
-     Sentry قبل الرجوع للبوت، فالسبب يبقى معروف مش صامت */
+     نعيد بصيغة أبسط ومن غير بث، موديل مش متاح 404 نعيد على
+     alias أحدث، وعطل سيرفر 5xx نعيد مرة. الفشل الأخير
+     بيتصنّف ويتبعت Sentry قبل الرجوع للبوت */
   var attemptNo=0, model=CHAT_FIREBASE_MODEL, simple=false;
-  var retried={token:false,simple:false,model:false,server:false};
+  var retried={token:false,simple:false,model:false,server:false,
+    stream:false};
   function attempt(){
     attemptNo++;
+    lastProgress=Date.now();
     return chatFirebaseLoad().then(function(appCheck){
       return chatFirebaseToken(appCheck);
     }).then(function(token){
       var url="https://firebasevertexai.googleapis.com/v1beta/projects/"+
         CHAT_FIREBASE_CONFIG.projectId+"/models/"+
-        model+":generateContent";
+        model+(useStream
+          ? ":streamGenerateContent?alt=sse" : ":generateContent");
       return fetch(url,{
         method:"POST",
         headers:{
@@ -28826,7 +29251,12 @@ function chatFirebaseAiTry(text,history,fallback,onDone){
         signal:controller?controller.signal:undefined
       });
     }).then(function(r){
-      if(r.ok) return r.json();
+      if(r.ok){
+        if(useStream&&r.body&&
+           typeof r.body.getReader==="function")
+          return readStream(r);
+        return r.json().then(chatFirebaseAiParse);
+      }
       return r.text().then(function(raw){
         var err=new Error("firebase-ai-http-"+r.status);
         err.http=r.status; err.kind="other"; err.status="";
@@ -28838,24 +29268,36 @@ function chatFirebaseAiTry(text,history,fallback,onDone){
         }catch(e){ /* جسم مش JSON: التصنيف other */ }
         throw err;
       });
-    }).then(function(data){
-      succeed(chatFirebaseAiParse(data));
+    }).then(function(res){
+      succeed(res);
     }).catch(function(err){
       if(settled) return;
+      /* جزء من الرد وصل وظهر: نحتفظ بيه مهما حصل بعد كده */
+      if(shownReply.trim()){
+        succeed({reply:shownReply.trim(),actions:[]});
+        return;
+      }
       var http=err&&err.http, kind=err&&err.kind;
       if((http===401||http===403)&&kind==="appcheck-invalid"&&
          !retried.token){ retried.token=true; return attempt(); }
       if(http===400&&!retried.simple){
-        retried.simple=true; simple=true; return attempt();
+        retried.simple=true; simple=true; useStream=false;
+        return attempt();
       }
       if(http===404&&!retried.model){
         retried.model=true; model="gemini-flash-latest";
-        simple=true; return attempt();
+        simple=true; useStream=false; return attempt();
       }
       if(http>=500&&http<=504&&!retried.server){
-        retried.server=true;
-        return new Promise(function(res){ setTimeout(res,1500); })
+        retried.server=true; useStream=false;
+        return new Promise(function(res){ setTimeout(res,1200); })
           .then(attempt);
+      }
+      /* البث وقع قبل أي حرف: محاولة أخيرة بالطريقة العادية */
+      if(useStream&&!http&&!retried.stream&&
+         !/blocked/.test(String((err&&err.message)||""))){
+        retried.stream=true; useStream=false; simple=true;
+        return attempt();
       }
       var msg=String((err&&err.message)||"");
       var stage=http?"http"
@@ -28932,8 +29374,8 @@ function chatAiTry(text,history,fallback,onDone,typingEl,notifyFail){
       return;
     }
     var reply=String(res.reply||"").trim();
-    if(reply) chatMsg("bebo",reply.slice(0,4000));
-    chatAiApplyActions(res.actions);
+    if(reply) chatMsg("bebo",reply.slice(0,12000));
+    chatAiApplyActions(res.actions,text,res);
     if(onDone) onDone(true);
   }
   function poll(deadline){
@@ -28973,7 +29415,7 @@ function chatAiTry(text,history,fallback,onDone,typingEl,notifyFail){
     });
   }).then(function(r){
     if(!r.ok) throw new Error("post");
-    return poll(Date.now()+25000);
+    return poll(Date.now()+18000);
   }).then(function(plain){
     if(!plain) throw new Error("timeout");
     var res=(plain&&plain.res&&typeof plain.res==="object")
