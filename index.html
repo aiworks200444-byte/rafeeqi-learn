@@ -4072,9 +4072,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     color:var(--ink); font-family:inherit; font-size:1rem; cursor:pointer}
   .guide-video-card video{display:block; width:100%; max-height:72dvh;
     background:#000; border-radius:16px}
-  .guide-video-status{margin:12px 4px 2px; color:var(--muted);
-    font-weight:700; line-height:1.7; text-align:center}
-  .guide-video-status:empty{display:none}
   @media (max-width:520px){
     .login-title-row{gap:10px}
     .login-title-row h1{font-size:1.32rem}
@@ -6737,8 +6734,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
       <h2 id="guideVideoTitle">فيديو الشرح</h2>
       <button class="guide-video-close" id="guideVideoClose" type="button" aria-label="اقفل فيديو الشرح">✕</button>
     </div>
-    <video id="guideVideo" controls playsinline preload="none"></video>
-    <p class="guide-video-status" id="guideVideoStatus" role="status" aria-live="polite"></p>
+    <video id="guideVideo" controls autoplay playsinline preload="auto"></video>
   </div>
 </div>
 
@@ -39199,10 +39195,6 @@ function guideVideoCacheKey(){
   try{ return new URL(GUIDE_VIDEO_URL,document.baseURI).href; }
   catch(e){ return GUIDE_VIDEO_URL; }
 }
-function guideVideoSetStatus(text){
-  var el=$("guideVideoStatus");
-  if(el) el.textContent=text||"";
-}
 function guideVideoEnsureCached(){
   if(!window.caches||window.isSecureContext===false)
     return Promise.resolve(false);
@@ -39250,8 +39242,32 @@ function guideVideoEnsureCached(){
     });
   return guideVideoDownloadPromise;
 }
+/* النسخة المحفوظة بتتجهّز كرابط جاهز من قبل ما المستخدم يدوس،
+   عشان التشغيل يحصل في نفس لحظة الضغطة (بصوت) من غير انتظار
+   فحص الكاش — الانتظار ده كان بيضيّع إذن التشغيل على الآيفون. */
+function guideVideoPrepareCached(){
+  if(guideVideoObjectUrl||!window.caches||
+     window.isSecureContext===false)
+    return Promise.resolve(!!guideVideoObjectUrl);
+  return caches.open(GUIDE_VIDEO_CACHE).then(function(cache){
+    return cache.match(guideVideoCacheKey());
+  }).then(function(hit){
+    if(!hit) return false;
+    return hit.blob().then(function(blob){
+      if(!guideVideoObjectUrl)
+        guideVideoObjectUrl=URL.createObjectURL(blob);
+      guideVideoCached=true;
+      return true;
+    });
+  }).catch(function(){ return false; });
+}
+function guideVideoCacheAndPrepare(){
+  return guideVideoEnsureCached().then(function(ok){
+    return ok?guideVideoPrepareCached():false;
+  });
+}
 function guideVideoScheduleDownload(){
-  var run=function(){ guideVideoEnsureCached(); };
+  var run=function(){ guideVideoCacheAndPrepare(); };
   if(window.requestIdleCallback)
     requestIdleCallback(run,{timeout:4000});
   else
@@ -39264,77 +39280,35 @@ else
     setTimeout(guideVideoScheduleDownload,1200);
   });
 window.addEventListener("online",function(){
-  setTimeout(guideVideoEnsureCached,800);
+  setTimeout(guideVideoCacheAndPrepare,800);
 });
 document.addEventListener("visibilitychange",function(){
   if(!document.hidden&&navigator.onLine!==false&&!guideVideoCached)
-    setTimeout(guideVideoEnsureCached,800);
+    setTimeout(guideVideoCacheAndPrepare,800);
 });
 function guideVideoPlay(){
   var video=$("guideVideo");
   if(!video) return;
+  video.muted=false;
+  try{ video.volume=1; }catch(e){}
   var p;
-  try{ p=video.play(); }catch(e){ p=Promise.reject(e); }
-  if(p&&p.catch) p.catch(function(){
-    guideVideoSetStatus("دوس زر التشغيل في المشغّل عشان يبدأ الفيديو.");
-  });
+  try{ p=video.play(); }catch(e){ p=null; }
+  if(p&&p.catch) p.catch(function(){});
 }
 function guideVideoOpen(){
   var dialog=$("guideVideoDialog"), video=$("guideVideo");
   if(!dialog||!video) return;
   dialog.hidden=false;
   guideVideoFallbackTried=false;
-  guideVideoSetStatus("بنجهّز فيديو الشرح…");
+  /* التشغيل في نفس لحظة الضغطة على طول وبصوت: من النسخة
+     المحفوظة لو جاهزة، وإلا من النت وهي بتتحفظ في الخلفية.
+     مفيش أي نص تحت الفيديو. */
+  guideVideoUsingCache=!!guideVideoObjectUrl;
+  video.src=guideVideoObjectUrl||GUIDE_VIDEO_URL;
+  video.load();
+  guideVideoPlay();
+  if(!guideVideoObjectUrl) guideVideoCacheAndPrepare();
   $("guideVideoClose").focus();
-  var key=guideVideoCacheKey();
-  var playDirect=function(){
-    guideVideoUsingCache=false;
-    video.src=GUIDE_VIDEO_URL;
-    video.load();
-    guideVideoSetStatus("بيشتغل بالنت دلوقتي، وبيتحفظ على جهازك عشان يشتغل بعد كده من غير نت.");
-    guideVideoPlay();
-    guideVideoEnsureCached().then(function(ok){
-      if(ok&&!dialog.hidden)
-        guideVideoSetStatus("اتحفظ فيديو الشرح على جهازك ✓ هيشتغل بعد كده من غير نت.");
-    });
-  };
-  if(window.caches&&window.isSecureContext!==false){
-    caches.open(GUIDE_VIDEO_CACHE).then(function(cache){
-      return cache.match(key);
-    }).then(function(hit){
-      if(dialog.hidden) return;
-      if(hit){
-        return hit.blob().then(function(blob){
-          if(dialog.hidden) return;
-          if(guideVideoObjectUrl) URL.revokeObjectURL(guideVideoObjectUrl);
-          guideVideoObjectUrl=URL.createObjectURL(blob);
-          guideVideoUsingCache=true;
-          guideVideoCached=true;
-          video.src=guideVideoObjectUrl;
-          video.load();
-          guideVideoSetStatus("بيشتغل من جهازك، من غير نت ✓");
-          guideVideoPlay();
-        });
-      }
-      if(navigator.onLine===false){
-        guideVideoSetStatus("فيديو الشرح لسه مش محفوظ على جهازك، ومحتاج نت أول مرة عشان يتنزّل ويشتغل بعد كده من غير نت.");
-        toast("فيديو الشرح محتاج نت أول مرة عشان يتحفظ على جهازك");
-        return;
-      }
-      playDirect();
-    }).catch(function(){
-      if(dialog.hidden) return;
-      if(navigator.onLine===false){
-        guideVideoSetStatus("فيديو الشرح لسه مش محفوظ على جهازك، ومحتاج نت أول مرة عشان يتنزّل ويشتغل بعد كده من غير نت.");
-      }else{
-        playDirect();
-      }
-    });
-  }else if(navigator.onLine===false){
-    guideVideoSetStatus("فيديو الشرح لسه مش محفوظ على جهازك، ومحتاج نت أول مرة عشان يتنزّل ويشتغل بعد كده من غير نت.");
-  }else{
-    playDirect();
-  }
 }
 function guideVideoClose(){
   var dialog=$("guideVideoDialog"), video=$("guideVideo");
@@ -39343,8 +39317,7 @@ function guideVideoClose(){
     video.removeAttribute("src");
     video.load();
   }
-  if(guideVideoObjectUrl) URL.revokeObjectURL(guideVideoObjectUrl);
-  guideVideoObjectUrl="";
+  /* رابط النسخة المحفوظة بيفضل جاهز للفتحة الجاية */
   guideVideoUsingCache=false;
   if(dialog) dialog.hidden=true;
   var btn=$("guideVideoBtn");
@@ -39366,10 +39339,18 @@ if($("guideVideo"))
   $("guideVideo").addEventListener("error",function(){
     var video=$("guideVideo"), dialog=$("guideVideoDialog");
     if(!video.src||!dialog||dialog.hidden) return;
-    if(guideVideoUsingCache&&!guideVideoFallbackTried&&
-       navigator.onLine!==false){
-      guideVideoFallbackTried=true;
+    if(guideVideoFallbackTried){
+      toast(navigator.onLine===false
+        ? "فيديو الشرح محتاج نت أول مرة عشان يتحفظ على جهازك"
+        : "معرفناش نشغّل فيديو الشرح دلوقتي — جرّب تاني");
+      return;
+    }
+    guideVideoFallbackTried=true;
+    if(guideVideoUsingCache&&navigator.onLine!==false){
+      /* النسخة المحفوظة ما اشتغلتش: شغّل بالنت واحفظ من جديد */
       guideVideoCached=false;
+      if(guideVideoObjectUrl) URL.revokeObjectURL(guideVideoObjectUrl);
+      guideVideoObjectUrl="";
       if(window.caches)
         caches.open(GUIDE_VIDEO_CACHE).then(function(cache){
           return cache.delete(guideVideoCacheKey());
@@ -39377,14 +39358,29 @@ if($("guideVideo"))
       guideVideoUsingCache=false;
       video.src=GUIDE_VIDEO_URL;
       video.load();
-      guideVideoSetStatus("النسخة المحفوظة ما اشتغلتش، فبنشغّله بالنت وبنحفظه من جديد.");
       guideVideoPlay();
-      guideVideoEnsureCached();
+      guideVideoCacheAndPrepare();
       return;
     }
-    guideVideoSetStatus(navigator.onLine===false
-      ? "فيديو الشرح لسه مش محفوظ على جهازك، ومحتاج نت أول مرة عشان يتنزّل ويشتغل بعد كده من غير نت."
-      : "معرفناش نشغّل فيديو الشرح دلوقتي — المشكلة غالبًا من النت أو الملف لسه بيتنشر. جرّب تاني.");
+    if(!guideVideoUsingCache){
+      /* التشغيل المباشر فشل (غالبًا أوفلاين قبل ما النسخة تجهز):
+         جرّب النسخة المحفوظة */
+      guideVideoPrepareCached().then(function(ok){
+        if(dialog.hidden) return;
+        if(ok&&guideVideoObjectUrl){
+          guideVideoUsingCache=true;
+          video.src=guideVideoObjectUrl;
+          video.load();
+          guideVideoPlay();
+        }else{
+          toast(navigator.onLine===false
+            ? "فيديو الشرح محتاج نت أول مرة عشان يتحفظ على جهازك"
+            : "معرفناش نشغّل فيديو الشرح دلوقتي — جرّب تاني");
+        }
+      });
+      return;
+    }
+    toast("فيديو الشرح محتاج نت أول مرة عشان يتحفظ على جهازك");
   });
 
 
