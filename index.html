@@ -6274,10 +6274,14 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     font-size:clamp(1.45rem,6.2vw,2.15rem); line-height:1.1;
     letter-spacing:0; white-space:nowrap}
   /* الشريط اللي تحت: كبسولة عائمة زجاجية، والصفحة اللي أنت فيها
-     واخدة خلفية وردية ناعمة، والزائد طالع منها بهالة */
+     واخدة خلفية وردية ناعمة، والزائد طالع منها بهالة.
+     مكانه نازل شوية لمكانه الطبيعي: على الآيفون مساحة الأمان
+     كلها (34) + 12 كانت رافعاه لـ46 من تحت ومغطية على اللي
+     وراه، فدلوقتي قاعد على 28 من تحت — نازل 18 وبعيد كفاية
+     عن خط الرجوع — وبنفس شكله وحجمه وأزراره بالظبط */
   .bottom-nav{position:fixed; z-index:60; inset-inline:14px;
-    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),
-      var(--bottom-padding,0px)));
+    bottom:max(10px, calc(env(safe-area-inset-bottom,0px) - 6px),
+      calc(var(--bottom-padding,0px) + 10px));
     max-width:600px; margin-inline:auto; height:74px;
     background:color-mix(in srgb,var(--card) 84%,transparent);
     -webkit-backdrop-filter:blur(18px) saturate(1.6);
