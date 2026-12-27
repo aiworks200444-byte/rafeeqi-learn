@@ -529,6 +529,83 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   #homePage .today-tasks .link-chip{background:var(--accent-soft);
     border-color:var(--accent); color:var(--accent-text,var(--accent))}
   #homePage .today .sub{color:var(--muted); opacity:1}
+  /* كارت مهمة النهاردة: AI فوق يمين، مايك رمادي عادي فوق شمال،
+     ودبوس إضافة تحت بيفتح رفع ملف/مستند/صورة/رابط للمهمة */
+  #homePage .today-tasks li.tt-card{display:flex; flex-direction:column;
+    align-items:stretch; gap:7px; background:var(--card);
+    border:1px solid var(--line); border-radius:16px; padding:9px 12px 10px}
+  .tt-top{display:flex; direction:ltr; align-items:center;
+    justify-content:space-between; gap:8px}
+  .tt-rec,.tt-ai{display:inline-flex; align-items:center; gap:6px;
+    min-height:38px; border-radius:999px; padding:5px 13px;
+    font-weight:800; font-size:.88rem; cursor:pointer}
+  .tt-rec{border:1px solid var(--line); background:var(--card2); color:#6b7280}
+  .tt-rec svg{width:19px; height:19px; fill:none; stroke:#6b7280;
+    stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+  :root[data-mode="dark"] .tt-rec{color:#9ca3af}
+  :root[data-mode="dark"] .tt-rec svg{stroke:#9ca3af}
+  .tt-rec:hover{border-color:#9ca3af}
+  .tt-rec:disabled{opacity:.55; cursor:default}
+  .tt-ai{border:1px solid var(--accent); background:var(--accent-soft);
+    color:var(--accent-text,var(--accent))}
+  .tt-ai svg{width:18px; height:18px; fill:none; stroke:currentColor;
+    stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+  .tt-ai:hover{background:var(--card)}
+  .tt-main{display:flex; align-items:center; gap:8px; min-width:0}
+  #homePage .today-tasks .tt-main label{flex:none; padding:4px 2px}
+  .tt-main .link-open{margin-inline-start:auto}
+  .tt-atts{display:flex; flex-direction:column; gap:7px}
+  .tt-att-row{display:flex; align-items:center; gap:6px; min-width:0}
+  .tt-att-chip{flex:1; min-width:0; display:inline-flex; align-items:center;
+    gap:8px; border:1px solid var(--line); background:var(--card2);
+    color:var(--ink); border-radius:12px; padding:7px 10px; font-weight:700;
+    font-size:.9rem; text-decoration:none; text-align:start; cursor:pointer}
+  .tt-att-chip svg,.tt-audio-name svg{width:18px; height:18px; flex:none;
+    fill:none; stroke:var(--accent-text,var(--accent)); stroke-width:1.8;
+    stroke-linecap:round; stroke-linejoin:round}
+  .tt-att-chip img{width:38px; height:38px; flex:none; object-fit:cover;
+    border-radius:8px}
+  .tt-att-name{flex:1; min-width:0; overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap}
+  .tt-att-del{flex:none; width:34px; min-height:34px; border:0;
+    background:transparent; color:var(--muted); border-radius:50%; cursor:pointer}
+  .tt-audio{flex:1; min-width:0; display:flex; flex-direction:column; gap:5px;
+    border:1px solid var(--line); background:var(--card2);
+    border-radius:12px; padding:8px 10px}
+  .tt-audio-name{display:flex; align-items:center; gap:8px; font-weight:700;
+    font-size:.9rem; min-width:0}
+  .tt-audio audio{width:100%; height:38px}
+  .tt-bottom{display:flex; align-items:center; gap:8px}
+  .tt-pin{display:inline-flex; align-items:center; gap:7px; min-height:40px;
+    border:1px dashed var(--accent); background:var(--accent-soft);
+    color:var(--accent-text,var(--accent)); border-radius:999px;
+    padding:6px 15px; font-weight:800; font-size:.9rem; cursor:pointer}
+  .tt-pin svg{width:18px; height:18px; fill:none; stroke:currentColor;
+    stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+  .tt-pin .att-count{min-width:20px; height:20px; border-radius:999px;
+    background:var(--warn); color:#fff; font-size:.75rem; font-weight:800;
+    display:inline-flex; align-items:center; justify-content:center; padding:0 5px}
+  .tt-menu{display:grid; grid-template-columns:repeat(4,1fr); gap:7px}
+  .tt-menu[hidden]{display:none}
+  .tt-opt{display:flex; flex-direction:column; align-items:center; gap:4px;
+    border:1px dashed var(--accent); background:var(--accent-soft);
+    color:var(--accent-text,var(--accent)); border-radius:14px;
+    padding:10px 4px 8px; font-weight:800; font-size:.92rem; line-height:1.35;
+    cursor:pointer}
+  .tt-opt small{color:var(--muted); font-weight:500; font-size:.75rem}
+  .tt-opt:hover{background:var(--card)}
+  .tt-opt svg{width:24px; height:24px; fill:none; stroke:currentColor;
+    stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+  @media (max-width:520px){ .tt-menu{grid-template-columns:repeat(2,1fr)} }
+  .tt-link-row{display:flex; gap:7px}
+  .tt-link-row[hidden]{display:none}
+  .tt-link-row input{flex:1; min-width:0; border:1px solid var(--line);
+    border-radius:12px; background:var(--card); color:var(--ink);
+    padding:9px 12px; font-size:1rem}
+  .tt-link-add{flex:none; border:1px solid var(--accent);
+    background:var(--accent); color:var(--accent-ink); border-radius:12px;
+    padding:0 16px; font-weight:800; min-height:44px; cursor:pointer}
+  .tt-rec-host .voice-rec{margin:0}
   /* عدّاد الحدث المهم: كارت وردي وأربع خانات زي الصورة */
   #homePage .home-countdowns{background:linear-gradient(150deg,
     var(--accent-soft),var(--card) 85%); border:1px solid var(--line);
@@ -12993,13 +13070,7 @@ function renderToday(){
   var pct=day.tasks.length?Math.round(doneCount/day.tasks.length*100):0;
   var tasksHtml = day.tasks.length
     ? '<ul class="today-tasks">'+day.tasks.map(function(t){
-        var done=isDone(iso(today),t.text);
-        return '<li data-task-row data-day="'+todayIdx+'" data-task="'+esc(t.id)+'">'+
-          '<label><input type="checkbox" data-today-task="'+esc(t.id)+'"'+(done?" checked":"")+' aria-label="'+esc(t.text)+'"></label>'+
-          '<button class="ttext'+(done?" done-text":"")+'" type="button" data-task-detail data-day="'+todayIdx+
-          '" data-task="'+esc(t.id)+'" data-date="'+iso(today)+'" title="افتح ملاحظة ومرفقات المهمة">'+esc(t.text)+
-          linkChipHtml(t.text)+"</button>"+
-          (done?"":linkTaskBtn(todayIdx,t,iso(today)))+"</li>";
+        return ttCardHtml(t,isDone(iso(today),t.text));
       }).join("")+"</ul>"
     : '<p class="sub">مفيش مهام لليوم ده لسه. ضيف أول مهمة من المهام.</p>';
   $("todayBanner").style.background="";
@@ -13014,6 +13085,7 @@ function renderToday(){
         " مهام خلصت</span></div>"
       : "")+
     tasksHtml;
+  if(typeof ttMountRec==="function") ttMountRec();
   $("todayBanner").querySelectorAll("[data-today-task]").forEach(function(box){
     box.addEventListener("change",function(){
       var task=state.days[todayIdx].tasks.find(function(t){return t.id===box.dataset.todayTask;});
@@ -35205,6 +35277,345 @@ function tdVoiceBusy(){
   return typeof tdRec!=="undefined"&&!!tdRec&&tdRec.busy();
 }
 
+/* ================= كارت مهمة النهاردة في الرئيسية =================
+   كل مهمة كارت: فوق يمين علامة AI توديك للشات يقرأ عنوان المهمة
+   ويدي اقتراحات عليها، وفوق شمال المايك الرمادي العادي يسجّل صوت
+   يتحفظ في المهمة ويتشغل منها، وتحت دبوس إضافة بيفتح رفع
+   ملف/مستند/صورة/رابط يتربطوا بالمهمة على طول من غير خطوة حفظ. */
+var ttMenuTask=null, ttLinkTask=null, ttLinkDraft="", ttRecTask=null;
+var TT_ICONS={
+  clip:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg>',
+  ai:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg>',
+  file:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+  doc:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>',
+  image:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>',
+  link:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+  video:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>',
+  audio:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
+};
+function ttTaskById(id){
+  return state.days[todayIdx].tasks.find(function(t){return t.id===id;})||null;
+}
+function ttAttName(a){
+  if(a.kind==="link"){
+    if(a.name&&a.name!=="رابط") return a.name;
+    try{ return new URL(a.url).hostname.replace(/^www\./,""); }
+    catch(e){ return a.url||"رابط"; }
+  }
+  return a.name||"مرفق";
+}
+function ttAttsHtml(task){
+  var atts=task.attachments||[];
+  if(!atts.length) return "";
+  return '<div class="tt-atts">'+atts.map(function(a){
+    var del='<button class="tt-att-del" type="button" data-tt-att-del data-task="'+
+      esc(task.id)+'" data-att="'+esc(a.id)+
+      '" aria-label="شيل المرفق: '+esc(ttAttName(a))+'" title="شيل المرفق">✕</button>';
+    var inner;
+    if(a.kind==="audio"&&a.data)
+      inner='<div class="tt-audio"><span class="tt-audio-name">'+
+        (a.voice?TT_ICONS.mic:TT_ICONS.audio)+
+        '<span class="tt-att-name" dir="auto">'+esc(ttAttName(a))+"</span></span>"+
+        '<audio controls preload="metadata" src="'+esc(a.data)+
+        '" aria-label="شغّل: '+esc(ttAttName(a))+'"></audio></div>';
+    else if(a.kind==="link"&&a.url)
+      inner='<a class="tt-att-chip" href="'+esc(a.url)+
+        '" target="_blank" rel="noopener noreferrer" title="'+esc(a.url)+'">'+
+        TT_ICONS.link+'<span class="tt-att-name" dir="auto">'+
+        esc(ttAttName(a))+"</span></a>";
+    else if(a.kind==="image"&&a.data)
+      inner='<button class="tt-att-chip" type="button" data-task-detail data-day="'+
+        todayIdx+'" data-task="'+esc(task.id)+'" data-date="'+iso(today)+
+        '" title="'+esc(ttAttName(a))+'"><img src="'+esc(a.data)+'" alt="">'+
+        '<span class="tt-att-name" dir="auto">'+esc(ttAttName(a))+"</span></button>";
+    else if(a.data&&a.kind==="file")
+      inner='<a class="tt-att-chip" href="'+esc(a.data)+'" download="'+
+        esc(a.name||"file")+'" title="نزّل: '+esc(ttAttName(a))+'">'+
+        TT_ICONS.doc+'<span class="tt-att-name" dir="auto">'+
+        esc(ttAttName(a))+"</span></a>";
+    else
+      inner='<button class="tt-att-chip" type="button" data-task-detail data-day="'+
+        todayIdx+'" data-task="'+esc(task.id)+'" data-date="'+iso(today)+
+        '" title="'+esc(ttAttName(a))+'">'+(TT_ICONS[a.kind]||TT_ICONS.clip)+
+        '<span class="tt-att-name" dir="auto">'+esc(ttAttName(a))+"</span></button>";
+    return '<div class="tt-att-row">'+inner+del+"</div>";
+  }).join("")+"</div>";
+}
+function ttCardHtml(t,done){
+  var atts=t.attachments||[];
+  var menuOpen=ttMenuTask===t.id, linkOpen=ttLinkTask===t.id;
+  var opt=function(kind,icon,label,small){
+    return '<button class="tt-opt" type="button" data-tt-opt="'+kind+
+      '" data-task="'+esc(t.id)+'">'+icon+label+"<small>"+small+"</small></button>";
+  };
+  return '<li class="tt-card" data-task-row data-day="'+todayIdx+
+    '" data-task="'+esc(t.id)+'">'+
+    '<div class="tt-top">'+
+    '<button class="tt-rec" type="button" data-tt-rec data-task="'+esc(t.id)+
+      '" aria-label="سجّل صوت لمهمة: '+esc(t.text)+
+      '" title="سجّل صوت يتحفظ في المهمة">'+TT_ICONS.mic+"تسجيل</button>"+
+    '<button class="tt-ai" type="button" data-tt-ai data-task="'+esc(t.id)+
+      '" aria-label="اقتراحات AI على مهمة: '+esc(t.text)+
+      '" title="AI يقرأ المهمة ويديك اقتراحات">'+TT_ICONS.ai+"AI</button>"+
+    "</div>"+
+    '<div class="tt-main">'+
+    '<label><input type="checkbox" data-today-task="'+esc(t.id)+'"'+
+      (done?" checked":"")+' aria-label="'+esc(t.text)+'"></label>'+
+    '<button class="ttext'+(done?" done-text":"")+
+      '" type="button" data-task-detail data-day="'+todayIdx+
+      '" data-task="'+esc(t.id)+'" data-date="'+iso(today)+
+      '" title="افتح ملاحظة ومرفقات المهمة">'+esc(t.text)+
+      linkChipHtml(t.text)+"</button>"+
+    (done?"":linkTaskBtn(todayIdx,t,iso(today)))+
+    "</div>"+
+    ttAttsHtml(t)+
+    (ttRecTask===t.id?'<div class="tt-rec-host" data-tt-rec-host="'+
+      esc(t.id)+'"></div>':"")+
+    '<div class="tt-bottom">'+
+    '<button class="tt-pin" type="button" data-tt-pin data-task="'+esc(t.id)+
+      '" aria-expanded="'+menuOpen+'" aria-label="ضيف ملف أو مستند أو صورة أو رابط لمهمة: '+
+      esc(t.text)+'" title="ضيف ملف أو مستند أو صورة أو رابط">'+
+      TT_ICONS.clip+"إضافة"+
+      (atts.length?'<span class="att-count" aria-hidden="true">'+
+        atts.length+"</span>":"")+"</button>"+
+    "</div>"+
+    '<div class="tt-menu" role="group" aria-label="اختيارات الإضافة للمهمة"'+
+      (menuOpen?"":" hidden")+">"+
+      opt("file",TT_ICONS.file,"ملف","أي ملف")+
+      opt("doc",TT_ICONS.doc,"مستند","PDF وWord")+
+      opt("image",TT_ICONS.image,"صورة","معرض أو كاميرا")+
+      opt("link",TT_ICONS.link,"رابط","درس أو فيديو")+
+    "</div>"+
+    '<div class="tt-link-row"'+(linkOpen?"":" hidden")+">"+
+      '<input type="text" class="tt-link-input" inputmode="url" '+
+      'placeholder="الصق رابط الدرس أو الفيديو هنا" aria-label="رابط المهمة" '+
+      'autocomplete="off" value="'+esc(linkOpen?ttLinkDraft:"")+'">'+
+      '<button class="tt-link-add" type="button" data-tt-link-add data-task="'+
+      esc(t.id)+'">ضيف الرابط</button>'+
+    "</div>"+
+    "</li>";
+}
+function ttCommit(task,msg){
+  task.attachments=cloneAttachments(task.attachments);
+  state.completions.forEach(function(c){
+    if(c.task===task.text) snapshotNoteAtt(c,task);
+  });
+  renderAll();
+  if(msg) toast(msg);
+}
+function ttAddFiles(task,files,forcedKind){
+  var list=Array.prototype.slice.call(files||[]);
+  if(!list.length||!task) return;
+  var added=0, chain=Promise.resolve();
+  list.forEach(function(file){
+    chain=chain.then(function(){
+      if(forcedKind==="image"&&file.type.indexOf("image")!==0){
+        toast("«"+file.name+"» مش صورة — ارفعه من «ملف»");
+        return;
+      }
+      var kind=attKindOf(file,forcedKind);
+      if(file.size>ATT_MAX_BYTES[kind]){
+        toast("«"+file.name+"» كبير ("+fmtSize(file.size)+") — حد التخزين المحلي "+
+          fmtSize(ATT_MAX_BYTES[kind])+". ابعته للبوت واربط كوده من تفاصيل المهمة");
+        return;
+      }
+      var read=kind==="image"?shrinkImage(file):readFileAsDataUrl(file);
+      return read.then(function(data){
+        task.attachments=(task.attachments||[]).concat([{id:nid(),kind:kind,
+          name:file.name,mime:file.type,size:Math.round(data.length*3/4),
+          data:data,marks:[],ab:null,loop:false,speed:1}]);
+        added++;
+      }).catch(function(){ toast("معرفناش نقرا «"+file.name+"»"); });
+    });
+  });
+  chain.then(function(){
+    if(added){
+      ttMenuTask=null; ttLinkTask=null; ttLinkDraft="";
+      ttCommit(task,added===1
+        ? "اتربط المرفق بمهمة «"+task.text+"»"
+        : "اتربط "+added+" مرفقات بمهمة «"+task.text+"»");
+    }
+  });
+}
+/* مدخل ملفات واحد مشترك لكل كروت النهاردة */
+var ttFileInput=document.createElement("input");
+ttFileInput.type="file"; ttFileInput.multiple=true; ttFileInput.hidden=true;
+ttFileInput.setAttribute("aria-hidden","true");
+document.body.appendChild(ttFileInput);
+var ttPending=null;
+ttFileInput.addEventListener("change",function(e){
+  var files=e.target.files, pend=ttPending;
+  e.target.value=""; ttPending=null;
+  if(!pend) return;
+  ttAddFiles(ttTaskById(pend.taskId),files,pend.forced);
+});
+/* مسجّل صوت الكارت: نفس مسجّل ملاحظة المهمة، وبيتحفظ مرفق صوت
+   في المهمة نفسها فيتشغل منها ومن تفاصيلها والسجل */
+var ttRecMount=document.createElement("div");
+ttRecMount.className="voice-rec"; ttRecMount.hidden=true;
+var ttRec=createVoiceRecorder(ttRecMount,{
+  maxSec:300, keepUrl:false,
+  previewTitle:"تسجيلك جاهز",
+  primaryLabel:"ضيف للمهمة",
+  textLabel:"نص التسجيل (اختياري) — للبحث في السجل",
+  textPlaceholder:"اكتب أو عدّل نص اللي قلته…",
+  onState:function(st){
+    document.querySelectorAll("[data-tt-rec]").forEach(function(b){
+      b.disabled=st!=="idle";
+    });
+  },
+  onDone:function(v){
+    var task=ttTaskById(ttRecTask);
+    ttRecTask=null;
+    if(!task){ renderToday(); return; }
+    if(v.blob.size>ATT_MAX_BYTES.audio){
+      toast("التسجيل كبير أوي. سجّل واحد أقصر.");
+      renderToday();
+      return;
+    }
+    readFileAsDataUrl(v.blob).then(function(data){
+      var now=new Date();
+      var att={id:nid(),kind:"audio",voice:true,
+        name:"تسجيل "+fmtDay(now)+" "+hhmmOf(now)+"."+voiceExt(v.mime),
+        mime:v.mime,size:v.blob.size,data:data,marks:[],ab:null,
+        loop:false,speed:1,dur:Math.round(v.dur*10)/10,
+        transcript:v.transcript};
+      attDurations[att.id]=att.dur;
+      task.attachments=(task.attachments||[]).concat([att]);
+      ttCommit(task,"اتسجل الصوت واتحفظ في «"+task.text+"» — شغّله منها على طول");
+    }).catch(function(){
+      toast("معرفناش نحفظ التسجيل — حاول تاني.");
+      renderToday();
+    });
+  }
+});
+/* علامة AI: بتفتح الشات وتبعت عنوان المهمة للموديل على طول
+   يدي اقتراحات عليها، من غير ما الردود المحلية تخطف الرسالة */
+function ttAskAi(task){
+  var text="عندي مهمة النهاردة: «"+task.text+"» — مهارة اليوم: "+
+    state.days[todayIdx].skill+
+    ". اقرأ عنوان المهمة واديني اقتراحات عملية عليها: أبدأ منين، "+
+    "خطوات صغيرة بالترتيب، وازاي أخلّصها النهاردة.";
+  openChatOverlay();
+  dismissChatIntro();
+  /* مفتاح الـAI لو مقفول ما بنفتحوش من ورا المستخدم: بنقوله
+     يفعّله بنفسه من المفتاح اللي فوق في الشات */
+  if(typeof chatFirebaseAiOn==="function"&&!chatFirebaseAiOn()){
+    chatMsg("bebo","الذكاء الاصطناعي مقفول من المفتاح اللي فوق هنا. "+
+      "فعّله ودوس علامة AI على مهمة «"+task.text+
+      "» تاني، وهقرأ عنوانها واديك اقتراحات عليها على طول.");
+    return;
+  }
+  var history=chatAiHistory();
+  chatMsg("me",text);
+  if(navigator.onLine===false){
+    chatAiQueueAdd(text,history);
+    chatMsg("bebo","إنت أوف لاين، فحفظت طلبك على الجهاز "+
+      "وهبعته لرفيقي الذكي لوحده أول ما النت يرجع. مش هيضيع.");
+    return;
+  }
+  chatAiDispatch(text,history,
+    function(){ handleChatLocal(text,false); },null,true);
+}
+function ttMountRec(){
+  if(!ttRecMount||!ttRecTask) return;
+  var host=document.querySelector('[data-tt-rec-host="'+ttRecTask+'"]');
+  if(host&&ttRecMount.parentNode!==host) host.appendChild(ttRecMount);
+}
+document.addEventListener("click",function(e){
+  if(!e.target.closest) return;
+  var ai=e.target.closest("[data-tt-ai]");
+  if(ai){
+    var task=ttTaskById(ai.dataset.task);
+    if(!task) return;
+    ttAskAi(task);
+    return;
+  }
+  var rec=e.target.closest("[data-tt-rec]");
+  if(rec){
+    if(!voiceSupported()){
+      toast("التسجيل مش متاح هنا. جرّب كروم واسمح بالميكروفون.");
+      return;
+    }
+    ttRecTask=rec.dataset.task;
+    renderToday();
+    ttMountRec();
+    ttRec.start();
+    return;
+  }
+  var pin=e.target.closest("[data-tt-pin]");
+  if(pin){
+    var id=pin.dataset.task;
+    ttMenuTask=ttMenuTask===id?null:id;
+    if(ttMenuTask!==id){ ttLinkTask=null; ttLinkDraft=""; }
+    renderToday();
+    return;
+  }
+  var opt=e.target.closest("[data-tt-opt]");
+  if(opt){
+    var kind=opt.dataset.ttOpt, tid=opt.dataset.task;
+    if(kind==="link"){
+      ttLinkTask=ttLinkTask===tid?null:tid;
+      renderToday();
+      if(ttLinkTask){
+        var inp=document.querySelector(".tt-link-row:not([hidden]) .tt-link-input");
+        if(inp) inp.focus();
+      }
+      return;
+    }
+    ttPending={taskId:tid,forced:kind==="doc"?"file":kind==="image"?"image":""};
+    ttFileInput.accept=kind==="image"?"image/*"
+      :kind==="doc"?".pdf,.doc,.docx,.txt,.md,.xls,.xlsx,.ppt,.pptx,.csv,.odt,.rtf"
+      :"";
+    ttFileInput.click();
+    return;
+  }
+  var ladd=e.target.closest("[data-tt-link-add]");
+  if(ladd){
+    var ltask=ttTaskById(ladd.dataset.task);
+    if(!ltask) return;
+    var row=ladd.closest(".tt-link-row");
+    var input=row?row.querySelector(".tt-link-input"):null;
+    var href=normalizeUrl(input?input.value.trim():"");
+    if(!href){
+      toast("الصق رابط صح الأول");
+      if(input) input.focus();
+      return;
+    }
+    var lname="رابط";
+    try{ lname=new URL(href).hostname.replace(/^www\./,""); }catch(err){}
+    ltask.attachments=(ltask.attachments||[]).concat([{id:nid(),kind:"link",
+      name:lname,url:href,mime:"",size:0,data:"",marks:[],ab:null,
+      loop:false,speed:1}]);
+    ttMenuTask=null; ttLinkTask=null; ttLinkDraft="";
+    ttCommit(ltask,"اتربط الرابط بمهمة «"+ltask.text+"»");
+    return;
+  }
+  var del=e.target.closest("[data-tt-att-del]");
+  if(del){
+    var dtask=ttTaskById(del.dataset.task);
+    if(!dtask) return;
+    dtask.attachments=(dtask.attachments||[]).filter(function(a){
+      return a.id!==del.dataset.att;
+    });
+    ttCommit(dtask,"اتشال المرفق من «"+dtask.text+"»");
+  }
+});
+document.addEventListener("input",function(e){
+  if(e.target.classList&&e.target.classList.contains("tt-link-input"))
+    ttLinkDraft=e.target.value;
+});
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Enter") return;
+  if(e.target.classList&&e.target.classList.contains("tt-link-input")){
+    e.preventDefault();
+    var row=e.target.closest(".tt-link-row");
+    var btn=row?row.querySelector("[data-tt-link-add]"):null;
+    if(btn) btn.click();
+  }
+});
+
 /* ================= Tool: notes + text ================= */
 function updateNoteStats(){
   var text=$("noteText").value;
@@ -38859,7 +39270,7 @@ var I18N=[
 ["أنجزت حاجة في اليوم ده","You finished something that day"],["فيه تنبيه","Has a reminder"],
 ["تنبيهات اليوم","Reminders for the day"],
 ["اكتب تنبيه لليوم ده… مثال: أراجع درس اليوم","Write a reminder for this day… e.g. Review today's lesson"],
-["ضيف تنبيه","Add reminder"],["تنبيهات","Reminders"],["مهارة اليوم","skill of the day"],["اختصارات","Shortcuts"],["خصّص ›","Customize ›"],["مفيش اختصارات لسه — دوس هنا وضيف أول اختصار","No shortcuts yet — tap here to add your first one"],["المناسبة القادمة","Upcoming occasion"],["مهام خلصت","tasks done"],
+["ضيف تنبيه","Add reminder"],["تنبيهات","Reminders"],["مهارة اليوم","skill of the day"],["تسجيل","Record"],["إضافة","Add"],["مستند","Document"],["أي ملف","Any file"],["PDF وWord","PDF & Word"],["درس أو فيديو","Lesson or video"],["ضيف الرابط","Add link"],["اختصارات","Shortcuts"],["خصّص ›","Customize ›"],["مفيش اختصارات لسه — دوس هنا وضيف أول اختصار","No shortcuts yet — tap here to add your first one"],["المناسبة القادمة","Upcoming occasion"],["مهام خلصت","tasks done"],
 ["مفيش تنبيهات في اليوم ده.","No reminders on this day."],
 ["اتضاف التنبيه ليوم","Reminder added for"],
 ["+ حدث جديد","+ New event"],["أحداث اليوم","Events for the day"],
