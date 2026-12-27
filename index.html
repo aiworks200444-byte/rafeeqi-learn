@@ -4518,33 +4518,55 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   .alarm-kill:active{transform:scale(.98)}
 
 
-  /* ---------- Shortcut buttons (بره، زي أزرار البوت) ---------- */
+  /* ---------- اختصارات الرئيسية ----------
+     شبكة كروت في مكانها الطبيعي في الرئيسية بس، تحت كارت
+     النهاردة. مفيش نسخة تانية ثابتة فوق الشاشة ولا مستطيلات
+     بتفضل ظاهرة في باقي الأقسام. */
   section.panel{scroll-margin-top:76px}
   .day{scroll-margin-top:84px}
-  /* الاختصارات بس اللي باينة: مفيش مستطيل ولا حاوية تحتها خالص،
-     والأزرار نفسها عائمة وكل زرار بخلفيته وظله */
-  .sc-bar{position:fixed; inset-inline:0; bottom:0; z-index:25; display:none;
-    background:transparent; border:0; box-shadow:none; pointer-events:none;
-    padding:2px 10px calc(2px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .sc-bar.show{display:block}
-  .sc-bar-in{width:100%; max-width:none; margin:0; padding-inline:clamp(2px,2.5vw,30px);
-    display:flex; flex-wrap:wrap; gap:8px; align-items:center}
-  .sc-btn{flex:1 1 auto; min-width:96px; border:1px solid var(--line); background:var(--card);
-    color:var(--ink); border-radius:12px; padding:9px 12px; font-weight:700; font-size:.95rem;
-    box-shadow:0 6px 18px rgba(16,42,34,.16); pointer-events:auto;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .sc-btn:hover{border-color:var(--accent); color:var(--accent-text,var(--accent))}
-  .sc-manage{flex:none; width:42px; height:42px; min-height:42px; border-radius:12px;
-    border:1px solid var(--line); background:var(--card); color:var(--accent-text,var(--accent));
-    box-shadow:0 6px 18px rgba(16,42,34,.16); pointer-events:auto;
-    display:inline-flex; align-items:center; justify-content:center}
-  .sc-manage svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9;
-    stroke-linecap:round}
-  body.has-shortcuts{padding-bottom:calc(var(--sc-bar-h,64px) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  body.has-shortcuts .mini-player{bottom:calc(12px + var(--sc-bar-h,64px) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  body.has-shortcuts .toast{bottom:calc(18px + var(--sc-bar-h,64px) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  body.has-shortcuts.has-mini{padding-bottom:calc(var(--sc-bar-h,64px) + 88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  body.has-shortcuts.has-mini .toast{bottom:calc(88px + var(--sc-bar-h,64px) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .home-shortcuts{margin:20px 0 6px}
+  .home-sc-head{display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin:0 2px 12px}
+  .home-sc-head h2{margin:0; font-size:1.35rem; font-weight:800; line-height:1.3}
+  .home-sc-custom{border:0; background:transparent; min-height:40px;
+    color:var(--accent-text,var(--accent)); font:inherit; font-weight:800;
+    font-size:1rem; padding:6px 2px}
+  .home-sc-custom:hover{text-decoration:underline}
+  .home-sc-custom:focus-visible,.home-sc-tile:focus-visible{
+    outline:3px solid var(--accent); outline-offset:2px}
+  .home-sc-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
+  @media (min-width:701px){
+    .home-sc-grid{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}
+  }
+  .home-sc-tile{display:flex; flex-direction:column; align-items:center;
+    justify-content:flex-start; gap:9px; min-height:118px; min-width:0;
+    padding:14px 6px 12px; border:1px solid var(--line); border-radius:22px;
+    background:var(--card); color:var(--ink); font:inherit; font-weight:800;
+    font-size:.92rem; line-height:1.45; text-align:center;
+    box-shadow:var(--shadow); transition:border-color .18s ease,transform .15s ease}
+  .home-sc-tile:hover{border-color:var(--accent)}
+  .home-sc-tile:active{transform:scale(.97)}
+  .home-sc-tile .sc-ic{width:50px; height:50px; flex:none; border-radius:16px;
+    background:var(--accent-soft); color:var(--accent-text,var(--accent));
+    display:flex; align-items:center; justify-content:center}
+  .home-sc-tile .sc-ic svg{width:26px; height:26px; fill:none;
+    stroke:currentColor; stroke-width:1.9; stroke-linecap:round;
+    stroke-linejoin:round}
+  .home-sc-tile .sc-name{min-width:0; overflow-wrap:anywhere}
+  .home-sc-add{grid-column:1/-1; border:1.5px dashed var(--line);
+    border-radius:22px; background:transparent; color:var(--muted);
+    font:inherit; font-weight:800; min-height:76px; padding:16px}
+  .home-sc-add:hover{border-color:var(--accent);
+    color:var(--accent-text,var(--accent))}
+  @media (max-width:420px){
+    .home-sc-grid{gap:8px}
+    .home-sc-tile{min-height:110px; padding:12px 4px 10px; font-size:.86rem;
+      border-radius:20px}
+    .home-sc-tile .sc-ic{width:46px; height:46px; border-radius:15px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .home-sc-tile{transition:none}
+  }
   .sc-intro{margin:0 0 14px; color:var(--muted)}
   .sc-intro strong{color:var(--ink)}
   .sc-preview{background:var(--accent-soft); border:1px solid var(--line); border-radius:16px;
@@ -4572,7 +4594,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     border:1px solid var(--line); background:var(--card); color:var(--muted); font-size:.95rem}
   .sc-my .sc-mini:hover{color:var(--accent-text,var(--accent)); border-color:var(--accent)}
   .sc-my .sc-mini.del:hover{color:var(--danger); border-color:var(--danger)}
-  @media (max-width:560px){ .sc-my .sc-where{display:none} .sc-btn{min-width:84px} }
+  @media (max-width:560px){ .sc-my .sc-where{display:none} }
   .sc-group{margin-bottom:12px}
   .sc-group h3{margin:0 0 6px; font-size:.95rem; color:var(--accent-text,var(--accent))}
   .sc-cat{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px}
@@ -6111,8 +6133,9 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     display:grid; grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;
     align-items:start; column-gap:6px;
     padding:calc(10px + env(safe-area-inset-top,0px))
-      clamp(12px,2.5vw,36px) 8px; pointer-events:none;
-    background:transparent; border:0; box-shadow:none}
+      clamp(12px,2.5vw,36px) 14px; pointer-events:none;
+    background:linear-gradient(180deg,var(--bg) 0,var(--bg) 76%,transparent 100%);
+    border:0; box-shadow:none}
   /* الفراغين على جناب الاسم: تاريخ اليوم في فراغ والوقت في التاني،
      وخطهم بيكبر مع عرض الفراغ نفسه، وعلى الشاشة الضيقة بيترتبوا
      سطرين في نص الفراغ الصغير بدل ما يزحموا الاسم */
@@ -6318,8 +6341,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   body.has-mini .quran-mini{
     bottom:calc(168px + max(env(safe-area-inset-bottom,0px),
       var(--bottom-padding,0px)))}
-  .sc-bar{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),
-    var(--bottom-padding,0px)))}
   .toast{bottom:calc(104px + max(env(safe-area-inset-bottom,0px),
     var(--bottom-padding,0px)))}
   .cal-add-pin[hidden]{display:none}
@@ -7044,6 +7065,14 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
 
   <header class="today" id="todayBanner"></header>
 
+  <section class="home-shortcuts" aria-label="اختصارات">
+    <div class="home-sc-head">
+      <h2>اختصارات</h2>
+      <button class="home-sc-custom" id="homeScCustom" type="button">خصّص ›</button>
+    </div>
+    <div class="home-sc-grid" id="homeScGrid"><button class="home-sc-add" type="button" data-sc-custom="1">مفيش اختصارات لسه — دوس هنا وضيف أول اختصار</button></div>
+  </section>
+
   <section class="card home-countdowns" aria-label="الأحداث المهمة">
     <div class="cd-head">
       <h2>المناسبة القادمة</h2>
@@ -7273,7 +7302,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     <div class="tool-panel" id="tool-shortcuts">
       <div class="card">
         <div class="tool-panel-head"><h2>البوت والاختصارات</h2><button class="tool-close" type="button" data-close-tool aria-label="اقفل الأداة">✕</button></div>
-        <p class="sc-intro">اربط بوت My companion♥️ بالتطبيق: تنبيهاتك ومهامك توصلك على تيليجرام، واختصاراتك تبقى أزرار تحت رسالة البوت تفتح مكانها هنا على طول.</p>
+        <p class="sc-intro">اربط بوت My companion♥️ بالتطبيق: تنبيهاتك ومهامك توصلك على تيليجرام، واختصاراتك بتظهر في شبكة «اختصارات» في الرئيسية، وتبقى أزرار تحت رسالة البوت تفتح مكانها هنا على طول.</p>
 
         <div class="bot-status" id="botHubStatus"></div>
         <div class="bot-actions">
@@ -8743,9 +8772,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
 <div class="att-lightbox" id="attLightbox" hidden role="dialog" aria-modal="true" aria-label="الصورة المرفقة">
   <button class="att-lightbox-close" id="attLightboxClose" type="button" aria-label="اقفل الصورة">✕</button>
   <img id="attLightboxImg" alt="">
-</div>
-<div class="sc-bar" id="scBar" role="navigation" aria-label="أزرار اختصاراتك">
-  <div class="sc-bar-in" id="scBarIn"></div>
 </div>
 <audio id="musicAudio" preload="auto" playsinline></audio>
 <audio id="focusAudio" preload="auto" playsinline loop></audio>
@@ -29314,11 +29340,11 @@ function handleChatLocal(text,allowDefer){
     if(!scTarget && dayInfo) scTarget="day:"+dayInfo.day;
     if(!scTarget){
       if(allowDefer) return false;
-      chatMsg("bebo","قولّي الاختصار لأيه، زي: ضيف اختصار التركيز. أو اختار من «أزرار الاختصارات».");
+      chatMsg("bebo","قولّي الاختصار لأيه، زي: ضيف اختصار التركيز. أو اختار من «خصّص» فوق اختصارات الرئيسية.");
       return true;
     }
     if(addShortcut(scDefaultLabel(scTarget),scTarget,true))
-      chatMsg("bebo","تمام، ضفت زرار «"+scDefaultLabel(scTarget)+"» لاختصاراتك تحت. وابعتها للبوت من «أزرار الاختصارات» عشان تثبت عنده.");
+      chatMsg("bebo","تمام، ضفت «"+scDefaultLabel(scTarget)+"» لاختصاراتك في الرئيسية. وابعتها للبوت من «البوت والاختصارات» عشان تثبت عنده.");
     else
       chatMsg("bebo","الزرار ده مضاف أصلاً في اختصاراتك، أو وصلت للحد الأقصى.");
     return true;
@@ -31173,7 +31199,8 @@ function switchTab(name){
   /* كل خانة صفحة لوحدها: الرئيسية، والأسبوع، والسجل،
      والتقويم، والأدوات — ولا واحدة بتتزود تحت التانية */
   $("homePage").hidden=name!=="home";
-  if(name==="home") syncAdPosition();
+  if(name==="home"){ syncAdPosition();
+    if(typeof renderShortcuts==="function") renderShortcuts(); }
   if(name!=="home") $("panel-"+name).classList.add("active");
   if(name==="calendar") renderNotifyStatus();
   resetSectionToRoot(name);
@@ -35198,8 +35225,9 @@ trGoogleLink();
 
 
 /* ================= Shortcut buttons + bot commands =================
-   أزرار الاختصارات، بتظهر بره تحت خالص،
-   وبتتبعت لبوت My companion♥️ عشان تثبت كأزرار تحت رسالته على تيليجرام.
+   اختصارات المستخدم بتظهر في شبكة «اختصارات» في الرئيسية بس
+   (مفيش شريط ثابت فوق باقي الأقسام)، وبتتبعت لبوت
+   My companion♥️ عشان تثبت كأزرار تحت رسالته على تيليجرام.
 
    بروتوكول البوت <-> التطبيق (لبرنامج البوت):
    1) اختصارات المستخدم توصله بإحدى طريقتين:
@@ -35400,7 +35428,7 @@ function addShortcut(label,target,quiet){
   label=String(label||scDefaultLabel(target)).trim().slice(0,30) || scDefaultLabel(target);
   state.shortcuts.push({id:nid(),label:label,target:target});
   renderShortcuts();
-  if(!quiet) toast("اتضاف زرار «"+label+"» لاختصاراتك تحت");
+  if(!quiet) toast("اتضاف «"+label+"» لاختصاراتك في الرئيسية");
   return true;
 }
 function removeShortcut(target){
@@ -35489,24 +35517,53 @@ function renderBotHub(){
     "</span></div>";
   if(state.lang==="en"&&typeof translateNode==="function") translateNode(box);
 }
+function scIcon(target){
+  /* أيقونة كل اختصار: الأدوات بتاخد أيقونتها من شبكة الأدوات
+     نفسها، والأقسام والأيام واللينكات ليها أيقوناتها */
+  var paths={
+    "tab:home":'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M9.5 20v-6h5v6"/>',
+    "tab:week":'<rect x="4" y="4" width="16" height="17" rx="3"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/>',
+    "today":'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 16 2 2 4-4"/>',
+    "addtask":'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+    "tab:history":'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+    "tab:calendar":'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15h.01M12 15h.01M16 15h.01"/>',
+    "tab:tools":'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
+    "tab:worship":'<path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/><path d="M17 4l.7 1.8L19.5 6.5l-1.8.7L17 9l-.7-1.8L14.5 6.5l1.8-.7z"/>',
+    "tab:chat":'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/>',
+    "notify":'<path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10.3 19a2 2 0 0 0 3.4 0"/>',
+    "habits":'<path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/>',
+    "bot":'<path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.5-6.7c.8-.3 1.5.2 1.1.7z"/>'
+  };
+  var inner=paths[target]||"";
+  if(!inner && target.indexOf("tool:")===0){
+    var tile=document.querySelector(
+      '#toolLauncher .tool-tile[data-tool="'+target.slice(5)+'"] .tic svg');
+    if(tile) inner=tile.innerHTML;
+  }
+  if(!inner && target.indexOf("day:")===0) inner=paths["tab:calendar"];
+  if(!inner && target.indexOf("url:")===0)
+    inner='<path d="M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>';
+  if(!inner)
+    inner='<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/>';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+inner+"</svg>";
+}
 function renderShortcuts(){
   renderBotHub();
   refreshPinBtns();
-  var bar=$("scBar"); if(!bar) return;
   var list=state.shortcuts||[];
-  /* الشريط اللي بره تحت خالص */
-  bar.classList.toggle("show",list.length>0);
-  document.body.classList.toggle("has-shortcuts",list.length>0);
-  $("scBarIn").innerHTML = list.length
-    ? list.map(function(sc){
-        return '<button class="sc-btn" type="button" data-sc-open="'+esc(sc.target)+'" title="'+esc(sc.label)+'">'+esc(sc.label)+"</button>";
-      }).join("")+
-      '<button class="sc-manage" type="button" id="scManage" aria-label="إدارة أزرار الاختصارات" title="إدارة الاختصارات">'+
-      '<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>'
-    : "";
-  requestAnimationFrame(function(){
-    document.documentElement.style.setProperty("--sc-bar-h",(bar.offsetHeight||0)+"px");
-  });
+  /* شبكة اختصارات الرئيسية بس — مفيش شريط ثابت في باقي الأقسام */
+  var grid=$("homeScGrid");
+  if(grid){
+    grid.innerHTML = list.length
+      ? list.map(function(sc){
+          return '<button class="home-sc-tile" type="button" data-sc-open="'+
+            esc(sc.target)+'" title="'+esc(sc.label)+'">'+
+            '<span class="sc-ic" aria-hidden="true">'+scIcon(sc.target)+"</span>"+
+            '<span class="sc-name">'+esc(sc.label)+"</span></button>";
+        }).join("")
+      : '<button class="home-sc-add" type="button" data-sc-custom="1">'+
+        "مفيش اختصارات لسه — دوس هنا وضيف أول اختصار</button>";
+  }
   /* معاينة رسالة البوت */
   $("scPreviewKeys").innerHTML = list.length
     ? list.map(function(sc){
@@ -35566,13 +35623,14 @@ document.addEventListener("click",function(e){
   }
   if(state.lang==="en") translateNode(document.body);
 });
-$("scBarIn").addEventListener("click",function(e){
-  if(e.target.closest("#scManage")){
-    switchTab("tools");
-    if(openToolName!=="shortcuts") openTool("shortcuts");
-    else scScrollTo($("tool-shortcuts"));
-    return;
-  }
+function openScCustomize(){
+  switchTab("tools");
+  if(openToolName!=="shortcuts") openTool("shortcuts");
+  else scScrollTo($("tool-shortcuts"));
+}
+$("homeScCustom").addEventListener("click",openScCustomize);
+$("homeScGrid").addEventListener("click",function(e){
+  if(e.target.closest("[data-sc-custom]")){ openScCustomize(); return; }
   var b=e.target.closest("[data-sc-open]"); if(b) openShortcut(b.dataset.scOpen);
 });
 $("scPreviewKeys").addEventListener("click",function(e){
@@ -38169,7 +38227,7 @@ var I18N=[
 ["ارفقهم ودوس «إرسال»","Attach them and tap Send"],
 ["حتى والتطبيق مقفول","even while the app is closed"],
 ["يوصلك له بدوسة.","that takes you there in one tap."],
-["زرار ثابت تحت","a fixed button below"],
+["كارت في شبكة اختصارات الرئيسية","a card in the Home shortcuts grid"],
 ["يوم أو أسبوع","a day or a week"],
 ["لتجربته.","to try it."],
 ["اختار","Pick"],
@@ -38297,7 +38355,7 @@ var I18N=[
 ["ابعته للبوت، وبعدين اربط كوده من المشبك «من تيليجرام»","Send it to the bot, then link its code from the paperclip “From Telegram”"],
 ["خلي الإيميل ده عندك. للرجوع من أي جهاز: «أدوات» ← «حفظ على جيميل»،","Keep this email. To restore on any device: Tools → “Save your schedule to Gmail”,"],
 ["انسخ الكود اللي تحت والصقه في «رجّع جدولك من إيميلك» ودوس «استرجع جدولي».","Copy the code below, paste it in “Restore your schedule from email”, and tap “Restore my schedule”."],
-["» لاختصاراتك تحت. وابعتها للبوت من «أزرار الاختصارات» عشان تثبت عنده.","” to your shortcuts below. Send them to the bot from “Shortcut buttons” so they stay there."],
+["» لاختصاراتك في الرئيسية. وابعتها للبوت من «البوت والاختصارات» عشان تثبت عنده.","” to your shortcuts on Home. Send them to the bot from “Bot & shortcuts” so they stay there."],
 ["اتربط المرفق بتيليجرام — دوس «احفظ» عشان يثبت","Attachment linked to Telegram — tap Save to keep it"],
 [". ابعته للبوت والصق كوده هنا أو اربطه من تفاصيل المهمة",". Send it to the bot and paste its code here, or link it from the task details"],
 ["وللتركيز قولّي «ابدأ تركيز 25 دقيقة على أول مهمة».","For focus, say “Start 25 minutes of focus on the first task”."],
@@ -38391,7 +38449,7 @@ var I18N=[
 ["فيه مهمة بنفس الاسم في اليوم ده — غيّر الاسم","A task with this name already exists that day — change the name"],
 ["اكتب المدة بالدقايق (1 لحد 1440)","Enter the duration in minutes (1 to 1440)"],
 ["قولنا نطوّر إيه. اقتراحك بيتبعت للإدارة بس، ومش بيظهر لحد.","Tell us what to improve. Your suggestion goes only to the admin and is shown to no one."],
-["اختار قسم أو أداة أو يوم أو لينك، وهيبقى له زرار ثابت تحت يوصلك له بدوسة.","Pick a section, tool, day, or link and it gets a fixed button below that takes you there in one tap."],
+["اختار قسم أو أداة أو يوم أو لينك، وهيظهر في شبكة اختصارات الرئيسية يوصلك له بدوسة.","Pick a section, tool, day, or link and it appears in the Home shortcuts grid, one tap away."],
 ["اختار وقتك وهدفك، وركّز بعيد عن التشتت لحد ما الوقت يخلص.","Pick your time and goal, and focus away from distractions until time is up."],
 ["التنبيه هيرن زي المنبه والتطبيق مفتوح. والتطبيق مقفول، فعّل تنبيهات البوت من التقويم.","The reminder rings like an alarm while the app is open. While it is closed, turn on bot reminders from the calendar."],
 ["أول مهمة تخلصها النهاردة تبدأ أرقامك وسلسلتك.","The first task you finish today starts your numbers and your streak."],
@@ -38623,7 +38681,7 @@ var I18N=[
 ["أنجزت حاجة في اليوم ده","You finished something that day"],["فيه تنبيه","Has a reminder"],
 ["تنبيهات اليوم","Reminders for the day"],
 ["اكتب تنبيه لليوم ده… مثال: أراجع درس اليوم","Write a reminder for this day… e.g. Review today's lesson"],
-["ضيف تنبيه","Add reminder"],["تنبيهات","Reminders"],["مهارة اليوم","skill of the day"],["اختصارات","Shortcuts"],["المناسبة القادمة","Upcoming occasion"],["مهام خلصت","tasks done"],
+["ضيف تنبيه","Add reminder"],["تنبيهات","Reminders"],["مهارة اليوم","skill of the day"],["اختصارات","Shortcuts"],["خصّص ›","Customize ›"],["مفيش اختصارات لسه — دوس هنا وضيف أول اختصار","No shortcuts yet — tap here to add your first one"],["المناسبة القادمة","Upcoming occasion"],["مهام خلصت","tasks done"],
 ["مفيش تنبيهات في اليوم ده.","No reminders on this day."],
 ["اتضاف التنبيه ليوم","Reminder added for"],
 ["+ حدث جديد","+ New event"],["أحداث اليوم","Events for the day"],
@@ -39192,7 +39250,7 @@ var I18N=[
 ["اقفل","Close"],["النهاردة","Today"],
 ["أزرار اختصارات","Shortcut buttons"],
 ["اختار أي قسم أو أداة أو يوم أو لينك، وهيبقى له","Pick any section, tool, day or link, and it gets a"],
-["زرار اختصار ثابت بره تحت خالص","fixed shortcut button right at the bottom"],
+["اختصار في شبكة الرئيسية","shortcut in the Home grid"],
 ["يوصلك له بدوسة واحدة من أي مكان في الجدول. وابعت اختصاراتك لبوت My companion♥️ عشان","that takes you there in one tap from anywhere. Send your shortcuts to the My companion♥️ bot so they"],
 ["تثبت كأزرار تحت رسالة البوت","stay as buttons under the bot's message"],
 ["على تيليجرام، وكل زرار يفتح مكانه هنا على طول.","on Telegram, each opening its place here right away."],
@@ -39246,7 +39304,7 @@ var I18N=[
 ["اختصاراتك وصلت للحد الأقصى","Your shortcuts reached the maximum"],
 ["زرار) — احذف واحد الأول","buttons) — delete one first"],
 ["اتضاف زرار","Added the button"],
-["لاختصاراتك تحت","to your shortcuts below"],
+["لاختصاراتك في الرئيسية","to your shortcuts on Home"],
 ["اتشال الزرار من اختصاراتك","Button removed from your shortcuts"],
 ["اتحذف الزرار من اختصاراتك","Button deleted from your shortcuts"],
 ["بقى اسم الزرار","The button is now called"],
@@ -40830,6 +40888,7 @@ function unlockSchedule(label,mode,welcomeMsg){
   window.scrollTo({top:0,behavior:"instant"});
   /* شارة التنبيهات في كارت مهارة اليوم بتتغير حسب نوع الدخول */
   renderToday();
+  if(typeof renderShortcuts==="function") renderShortcuts();
   if(state.lang==="en") translateNode(document.body);
   if(!(typeof pendingBotBatches!=="undefined"&&pendingBotBatches.length))
     toast(welcomeMsg||"أهلاً بك، جدولك جاهز");
