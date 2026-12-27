@@ -28553,8 +28553,8 @@ function chatStartFocus(p){
    إكمال/حذف مهمة، مهارة اليوم، التقدم، فتح قسم، كود مرفق، رد
    على سؤال pending). الذكاء يتدخل بس في الكلام الحر أو اللي
    المحلي كان هيرد عليه بسؤال توضيحي/رد عام. مفتاح الـAI
-   الوردي جنب عنوان الشات مفعّل: الطلب يروح n8n مباشرة عبر
-   النفق الأول (مهلة ٦٠ ثانية)، ولو فشل يرجع لطريق البوت
+   الوردي جنب عنوان الشات مفعّل: الطلب يروح n8n مباشرة على
+   الرابط اللي في إعدادات mc_config، ولو فشل يرجع لطريق البوت
    المشفر (الطلب بيتحط مشفر في صف mc1ai:<hash>:<requestId>
    في جدول المزامنة نفسه، والرد بييجي مشفر في mc1air بنفس
    الـrequestId، وبنستناه لحد ٩٠ ثانية)، وFirebase بديل
@@ -30300,11 +30300,65 @@ function chatFirebaseAiTry(text,history,fallback,onDone){
    بنفس القوة) وlocale وsource. كود المزامنة ما بيتبعتش هنا
    خالص. الرد الناجح JSON فيه reply وactions، والأكشنز
    بتتنفذ بنفس chatAiApplyActions بتاعة رد البوت. أي فشل
-   (شبكة/مهلة ٦٠ ثانية/حالة HTTP وحشة/رد فاضي) يرجع لطريق
+   (شبكة/مهلة/حالة HTTP وحشة/رد فاضي) يرجع لطريق
    البوت وبعده Firebase زي ما كان بالظبط. */
-var CHAT_N8N_DIRECT_URL=
-  "https://abstract-negotiations-reunion-instructors.trycloudflare.com/webhook/mc-chat";
-var CHAT_N8N_DIRECT_TIMEOUT_MS=60000;
+/* ===== إعدادات الشات وقت التشغيل =====
+   رابط ويب هوك n8n ومهلة المحاولة المباشرة بقوا من صف إعدادات في
+   Supabase (جدول mc_config، الصف key='chat') بدل ما يكونوا متسجّلين
+   هنا. الصف بيتقرأ بالـpublishable key اللي التطبيق بيستخدمه أصلًا،
+   والـService Worker بيسيب طلبات supabase.co من غير كاش، فتغيير
+   الرابط بيوصل من أول فتحة من غير أي نشر جديد.
+   لو الصف مش موجود أو القراءة فشلت: الرابط بيفضل فاضي، ومرحلة n8n
+   المباشرة بتتخطى، والشات بيكمل على البوت ثم Firebase زي ما كان.
+   القيمة بتتحفظ في localStorage عشان أول رسالة بعد الفتح تبقى عارفة
+   الرابط على طول حتى قبل ما الرد يجي من الشبكة. */
+var CHAT_CFG_URL=MC_SYNC_URL.replace(/\/mc_sync$/,"/mc_config");
+var CHAT_CFG_KEY="rafeeqi_chat_cfg_v1";
+var CHAT_N8N_DIRECT_URL="";
+var CHAT_N8N_DIRECT_TIMEOUT_MS=20000;
+var CHAT_N8N_TIMEOUT_MAX_MS=120000;
+var chatCfgLoaded=false, chatCfgPending=null;
+function chatCfgApply(cfg){
+  if(!cfg||typeof cfg!=="object") return;
+  var url=String(cfg.n8n_direct_url||"").trim();
+  /* https بس: القيمة بتيجي من بره الملف، فمش بناخد أي مخطط تاني */
+  if(url&&!/^https:\/\/[^\s]+$/i.test(url)) url="";
+  CHAT_N8N_DIRECT_URL=url;
+  var t=parseInt(cfg.n8n_direct_timeout_ms,10);
+  if(isFinite(t)&&t>=3000)
+    CHAT_N8N_DIRECT_TIMEOUT_MS=Math.min(t,CHAT_N8N_TIMEOUT_MAX_MS);
+}
+try{
+  var chatCfgRaw=localStorage.getItem(CHAT_CFG_KEY);
+  if(chatCfgRaw) chatCfgApply(JSON.parse(chatCfgRaw));
+}catch(e){ /* إعدادات محفوظة بايظة: نكمل بالافتراضي (من غير n8n) */ }
+function chatCfgLoad(){
+  if(chatCfgLoaded||chatCfgPending) return chatCfgPending;
+  chatCfgLoaded=true;
+  chatCfgPending=fetch(CHAT_CFG_URL+"?key=eq.chat&select=value",
+    {headers:mcHeaders(),cache:"no-store"})
+  .then(function(r){
+    /* ٤٠٤ معناها الجدول/الصف لسه مش موجود: ده «مفيش إعداد» مش خطأ */
+    if(r.status===404) return [];
+    if(!r.ok) throw new Error("cfg-http-"+r.status);
+    return r.json();
+  }).then(function(rows){
+    var value=(Array.isArray(rows)&&rows[0]&&rows[0].value)||null;
+    if(!value||typeof value!=="object") return;
+    chatCfgApply(value);
+    try{ localStorage.setItem(CHAT_CFG_KEY,JSON.stringify(value)); }
+    catch(e){}
+  }).catch(function(err){
+    /* فشل القراءة مش مشكلة للشات: بنكمل من غير المرحلة المباشرة،
+       وبنحاول تاني في أول رسالة جاية. أوفلاين مفيش تقرير. */
+    chatCfgLoaded=false;
+    if(navigator.onLine!==false&&typeof chatFirebaseReport==="function")
+      chatFirebaseReport("n8n-config",
+        chatFirebaseSafeCode(err&&err.message),"");
+  });
+  return chatCfgPending;
+}
+chatCfgLoad();
 function chatN8nDirectPayload(text,history){
   var ctx={};
   try{ ctx=chatAiContext()||{}; }catch(e){ ctx={}; }
@@ -30430,8 +30484,8 @@ function chatN8nDirectTry(text,history,fallback,onDone){
   });
 }
 /* توزيع الرد الذكي حسب مفتاح الـAI اللي جنب عنوان الشات:
-   مفعّل: الطلب يروح n8n مباشرة عبر النفق الأول (مهلة ٦٠
-   ثانية، chatN8nDirectTry)، ولو فشل يرجع لطريق البوت/n8n
+   مفعّل: الطلب يروح n8n مباشرة على الرابط اللي في إعدادات
+   mc_config (chatN8nDirectTry)، ولو فشل يرجع لطريق البوت/n8n
    المشفر وبنستنى رده لحد ٩٠ ثانية (chatAiTry)، وFirebase
    بديل أخير بس لو البوت وقع، أو لو الحساب مش مربوط بمزامنة
    فالبوت مش متاح أصلًا. لو الكل وقع والمفتاح شغال: رسالة
@@ -30480,9 +30534,24 @@ function chatAiDispatch(text,history,onDone,notifyFail){
   /* n8n مباشرة عبر النفق الأول: نجاحه يخلّص على طول، وفشله
      يرجع لطريق البوت ثم Firebase من غير ما onDone يتنادى في
      النص */
-  chatN8nDirectTry(text,history,botThenFirebase,function(ok){
-    if(ok) finish(true);
-  });
+  /* مفيش رابط مضبوط في الإعدادات: مرحلة n8n المباشرة بتتخطى من
+     غير طلب فاشل ومن غير انتظار، والبوت ثم Firebase هما اللي
+     بيشتغلوا بنفس الترتيب. لو القراءة لسه شغالة بنستناها ١٥٠٠ms
+     بالكتير عشان أول رسالة بعد الفتح ما تتخطاهاش بالغلط. */
+  function startDirect(){
+    if(!CHAT_N8N_DIRECT_URL){ botThenFirebase(null); return; }
+    chatN8nDirectTry(text,history,botThenFirebase,function(ok){
+      if(ok) finish(true);
+    });
+  }
+  if(!CHAT_N8N_DIRECT_URL&&chatCfgPending){
+    Promise.race([chatCfgPending,new Promise(function(res){
+      setTimeout(res,1500);
+    })]).then(startDirect);
+    return;
+  }
+  if(!CHAT_N8N_DIRECT_URL) chatCfgLoad();
+  startDirect();
 }
 if($("chatFirebaseAiToggle"))
   $("chatFirebaseAiToggle").addEventListener("click",function(){
