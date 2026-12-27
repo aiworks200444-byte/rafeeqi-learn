@@ -529,29 +529,33 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   #homePage .today-tasks .link-chip{background:var(--accent-soft);
     border-color:var(--accent); color:var(--accent-text,var(--accent))}
   #homePage .today .sub{color:var(--muted); opacity:1}
-  /* كارت مهمة النهاردة: AI فوق يمين، مايك رمادي عادي فوق شمال،
-     ودبوس إضافة تحت بيفتح رفع ملف/مستند/صورة/رابط للمهمة */
+  /* مهمة النهاردة بشكلها الأصلي: سطر المهمة نفسه من غير بوكس
+     حواليه، وكلمة AI بس فوق يمين، والمايك الرمادي العادي علامة
+     بس فوق شمال، ودبوس الإضافة علامة بس تحت شمال بيفتح رفع
+     ملف/مستند/صورة/رابط للمهمة */
   #homePage .today-tasks li.tt-card{display:flex; flex-direction:column;
-    align-items:stretch; gap:7px; background:var(--card);
-    border:1px solid var(--line); border-radius:16px; padding:9px 12px 10px}
+    align-items:stretch; gap:2px; background:transparent;
+    border:0; border-radius:0; padding:0}
+  #homePage .today-tasks li.tt-card+li.tt-card{border-top:1px solid var(--line);
+    padding-top:10px; margin-top:2px}
   .tt-top{display:flex; direction:ltr; align-items:center;
     justify-content:space-between; gap:8px}
-  .tt-rec,.tt-ai{display:inline-flex; align-items:center; gap:6px;
-    min-height:38px; border-radius:999px; padding:5px 13px;
+  .tt-rec,.tt-ai{display:inline-flex; align-items:center; justify-content:center;
+    min-height:38px; border-radius:999px;
     font-weight:800; font-size:.88rem; cursor:pointer}
-  .tt-rec{border:1px solid var(--line); background:var(--card2); color:#6b7280}
+  .tt-rec{width:38px; height:38px; padding:0;
+    border:1px solid var(--line); background:var(--card2); color:#6b7280}
   .tt-rec svg{width:19px; height:19px; fill:none; stroke:#6b7280;
     stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
   :root[data-mode="dark"] .tt-rec{color:#9ca3af}
   :root[data-mode="dark"] .tt-rec svg{stroke:#9ca3af}
   .tt-rec:hover{border-color:#9ca3af}
   .tt-rec:disabled{opacity:.55; cursor:default}
-  .tt-ai{border:1px solid var(--accent); background:var(--accent-soft);
-    color:var(--accent-text,var(--accent))}
-  .tt-ai svg{width:18px; height:18px; fill:none; stroke:currentColor;
-    stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+  .tt-ai{padding:4px 16px; border:1px solid var(--accent);
+    background:var(--accent-soft); color:var(--accent-text,var(--accent))}
   .tt-ai:hover{background:var(--card)}
-  .tt-main{display:flex; align-items:center; gap:8px; min-width:0}
+  .tt-main{display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0}
+  #homePage .tt-main .ttext{flex:1 1 190px}
   #homePage .today-tasks .tt-main label{flex:none; padding:4px 2px}
   .tt-main .link-open{margin-inline-start:auto}
   .tt-atts{display:flex; flex-direction:column; gap:7px}
@@ -575,14 +579,16 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   .tt-audio-name{display:flex; align-items:center; gap:8px; font-weight:700;
     font-size:.9rem; min-width:0}
   .tt-audio audio{width:100%; height:38px}
-  .tt-bottom{display:flex; align-items:center; gap:8px}
-  .tt-pin{display:inline-flex; align-items:center; gap:7px; min-height:40px;
+  .tt-bottom{display:flex; direction:ltr; align-items:center;
+    justify-content:flex-start; gap:8px}
+  .tt-pin{position:relative; display:inline-flex; align-items:center;
+    justify-content:center; width:38px; height:38px; padding:0;
     border:1px dashed var(--accent); background:var(--accent-soft);
-    color:var(--accent-text,var(--accent)); border-radius:999px;
-    padding:6px 15px; font-weight:800; font-size:.9rem; cursor:pointer}
+    color:var(--accent-text,var(--accent)); border-radius:50%; cursor:pointer}
   .tt-pin svg{width:18px; height:18px; fill:none; stroke:currentColor;
     stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
-  .tt-pin .att-count{min-width:20px; height:20px; border-radius:999px;
+  .tt-pin .att-count{position:absolute; top:-6px; right:-6px;
+    min-width:20px; height:20px; border-radius:999px;
     background:var(--warn); color:#fff; font-size:.75rem; font-weight:800;
     display:inline-flex; align-items:center; justify-content:center; padding:0 5px}
   .tt-menu{display:grid; grid-template-columns:repeat(4,1fr); gap:7px}
@@ -35281,16 +35287,16 @@ function tdVoiceBusy(){
   return typeof tdRec!=="undefined"&&!!tdRec&&tdRec.busy();
 }
 
-/* ================= كارت مهمة النهاردة في الرئيسية =================
-   كل مهمة كارت: فوق يمين علامة AI توديك للشات يقرأ عنوان المهمة
-   ويدي اقتراحات عليها، وفوق شمال المايك الرمادي العادي يسجّل صوت
-   يتحفظ في المهمة ويتشغل منها، وتحت دبوس إضافة بيفتح رفع
+/* ================= مهمة النهاردة في الرئيسية =================
+   المهمة بشكلها الأصلي سطر عادي من غير بوكس حواليه: فوق يمين
+   كلمة AI بس توديك للشات يقرأ عنوان المهمة ويدي اقتراحات عليها،
+   وفوق شمال المايك الرمادي العادي علامة بس يسجّل صوت يتحفظ في
+   المهمة ويتشغل منها، وتحت شمال دبوس الإضافة علامة بس بيفتح رفع
    ملف/مستند/صورة/رابط يتربطوا بالمهمة على طول من غير خطوة حفظ. */
 var ttMenuTask=null, ttLinkTask=null, ttLinkDraft="", ttRecTask=null;
 var TT_ICONS={
   clip:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>',
   mic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg>',
-  ai:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg>',
   file:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
   doc:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>',
   image:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>',
@@ -35358,10 +35364,10 @@ function ttCardHtml(t,done){
     '<div class="tt-top">'+
     '<button class="tt-rec" type="button" data-tt-rec data-task="'+esc(t.id)+
       '" aria-label="سجّل صوت لمهمة: '+esc(t.text)+
-      '" title="سجّل صوت يتحفظ في المهمة">'+TT_ICONS.mic+"تسجيل</button>"+
+      '" title="سجّل صوت يتحفظ في المهمة">'+TT_ICONS.mic+"</button>"+
     '<button class="tt-ai" type="button" data-tt-ai data-task="'+esc(t.id)+
       '" aria-label="اقتراحات AI على مهمة: '+esc(t.text)+
-      '" title="AI يقرأ المهمة ويديك اقتراحات">'+TT_ICONS.ai+"AI</button>"+
+      '" title="AI يقرأ المهمة ويديك اقتراحات">'+"AI</button>"+
     "</div>"+
     '<div class="tt-main">'+
     '<label><input type="checkbox" data-today-task="'+esc(t.id)+'"'+
@@ -35380,7 +35386,7 @@ function ttCardHtml(t,done){
     '<button class="tt-pin" type="button" data-tt-pin data-task="'+esc(t.id)+
       '" aria-expanded="'+menuOpen+'" aria-label="ضيف ملف أو مستند أو صورة أو رابط لمهمة: '+
       esc(t.text)+'" title="ضيف ملف أو مستند أو صورة أو رابط">'+
-      TT_ICONS.clip+"إضافة"+
+      TT_ICONS.clip+
       (atts.length?'<span class="att-count" aria-hidden="true">'+
         atts.length+"</span>":"")+"</button>"+
     "</div>"+
