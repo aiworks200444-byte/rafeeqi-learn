@@ -469,7 +469,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
 
   /* ---------- الرئيسية: نفس صورة التصميم ٣ بالظبط ----------
      إعلان فوق، صلاة جاية + تذكير أذكار جنب بعض، كارت مهارة
-     النهاردة ومهامها كبير، مربعات اختصارات مثبتة، عدّاد حدث
+     النهاردة ومهامها كبير، عدّاد حدث
      مهم — وبس، من غير أي أقسام قديمة زيادة. */
   #homePage{max-width:1080px; margin:0 auto}
   #homePage .ad-carousel-home{margin-bottom:10px}
@@ -519,24 +519,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   #homePage .today-tasks .link-chip{background:var(--accent-soft);
     border-color:var(--accent); color:var(--accent-text,var(--accent))}
   #homePage .today .sub{color:var(--muted); opacity:1}
-  /* مربعات الاختصارات المثبتة: ٤ في الصف زي الصورة */
-  #homePage .home-pins{background:transparent; border:0; box-shadow:none;
-    padding:4px 0 0; margin-top:18px}
-  #homePage .home-pins-head h2{font-size:1.25rem}
-  #homePage #homePinsEdit{background:transparent; border:0; box-shadow:none;
-    color:var(--accent-text,var(--accent)); font-weight:800; padding:4px 2px}
-  #homePage .home-pins-grid{grid-template-columns:repeat(4,1fr); gap:10px}
-  #homePage .home-pin{aspect-ratio:1/1; flex-direction:column; text-align:center;
-    font-weight:800; line-height:1.45; padding:12px 6px; border-radius:20px;
-    background:var(--card); border:1px solid var(--line); color:var(--ink);
-    box-shadow:var(--shadow); gap:8px; overflow:hidden}
-  .home-pin .pin-ic{width:52px; height:52px; flex:none; border-radius:16px;
-    background:var(--accent-soft); color:var(--accent-text,var(--accent));
-    display:inline-flex; align-items:center; justify-content:center}
-  .home-pin .pin-ic svg{width:27px; height:27px; fill:none;
-    stroke:currentColor; stroke-width:1.8; stroke-linecap:round;
-    stroke-linejoin:round}
-  .home-pin .pin-lbl{display:block; max-width:100%; overflow-wrap:anywhere}
   /* عدّاد الحدث المهم: كارت وردي وأربع خانات زي الصورة */
   #homePage .home-countdowns{background:linear-gradient(150deg,
     var(--accent-soft),var(--card) 85%); border:1px solid var(--line);
@@ -549,10 +531,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     .home-duo{gap:9px}
     .home-duo-card{padding:13px; border-radius:20px}
     .home-duo-value{font-size:1.3rem}
-    #homePage .home-pins-grid{gap:8px}
-    #homePage .home-pin{border-radius:17px; padding:9px 4px; font-size:.86rem; gap:6px}
-    .home-pin .pin-ic{width:42px; height:42px; border-radius:13px}
-    .home-pin .pin-ic svg{width:23px; height:23px}
     #homePage .today{padding:16px}
     #homePage .home-countdowns{padding:15px}
   }
@@ -1115,7 +1093,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     .ma-note,.wg-note,.td-note-wrap,.task-note-mark,.att-pick-note,
     .hx-scope-note,.login-note,.deep-dnd-note,.deep-note,.vr-note,
     #noteStats,#pwStrength,.tools-empty,
-    .home-pins-empty,.cd-empty,#todayBanner .sub
+    .cd-empty,#todayBanner .sub
   ){display:none !important}
   .empty{color:var(--muted); font-size:.92rem; margin:0}
   .addrow{display:flex; gap:8px}
@@ -4461,8 +4439,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     flex-wrap:wrap; margin-bottom:12px}
   .account-chip{display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; color:var(--muted);
     font-size:.92rem; font-weight:600; min-width:0}
-  .btn.bg-btn{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-text,var(--accent))}
-  .btn.exit-btn{color:var(--danger); border-color:var(--danger)}
   .btn.install-btn{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
   .btn.install-btn[hidden]{display:none}
   .btn.install-btn svg{width:20px; height:20px; fill:currentColor; flex:none}
@@ -4894,21 +4870,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     color:var(--accent-ink); text-decoration:line-through}
   .fm-next{margin:0 0 4px; font-weight:700; color:var(--accent-text,var(--accent))}
   .fm-next:empty{display:none}
-  /* اختصارات مثبتة في الرئيسية بيختارها المستخدم بنفسه */
-  .home-pins{margin-top:16px}
-  .home-pins-head{display:flex; align-items:center; justify-content:space-between;
-    gap:10px; margin-bottom:12px}
-  .home-pins-head h2{margin:0; font-size:1.15rem}
-  .home-pins-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px}
-  .home-pin{display:flex; align-items:center; justify-content:center; gap:8px;
-    background:var(--accent-soft); border:1px solid var(--line); color:var(--accent-text,var(--accent));
-    border-radius:14px; padding:14px 10px; font-weight:700; font-size:.98rem;
-    line-height:1.4; text-align:center; min-height:56px; word-break:break-word}
-  .home-pin:hover{border-color:var(--accent)}
-  .home-pins-empty{margin:0; color:var(--muted)}
-  .home-pin-picker{margin-top:14px; border-top:1px solid var(--line); padding-top:6px}
-  .home-pin-picker[hidden]{display:none}
-  .home-pin-picker .sc-group h3{margin:14px 0 8px; font-size:.98rem; color:var(--muted)}
   /* خيار «أضف للرئيسية» على كل عنصر: بيظهر بس لما المستخدم يفعّله */
   .pin-btn{display:inline-flex; align-items:center; justify-content:center; gap:6px;
     border:1px dashed var(--line); background:transparent; color:var(--muted);
@@ -6542,22 +6503,16 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     flex:none}
   .account-group .explain-toggle-row{background:var(--card);
     border:1px solid var(--line); margin-top:8px}
-  /* حالة الإشعارات سطر حالة حقيقي، بيظهر حتى والشروح مقفولة */
-  .account-notify-status{display:block; color:var(--muted);
-    font-weight:600; font-size:.88rem; line-height:1.55; margin-top:2px}
   .account-notify-device{width:100%; margin-top:9px; padding:12px 14px;
     font-size:1rem; min-height:50px}
   .account-notify-device[hidden]{display:none}
-  /* إشعارات التلفون الحقيقية (Web Push) في الحساب: زر تفعيل واضح،
-     حالة صريحة بالعربي، ومفاتيح لأنواع التنبيه (مهام/أذكار/صلاة) */
+  /* إشعارات التلفون الحقيقية (Web Push) في الحساب: زر تفعيل واضح
+     ومفاتيح لأنواع التنبيه (مهام/أذكار/صلاة) */
   .push-box{margin-top:12px; border-top:1px solid var(--line);
     padding-top:12px}
   .push-box[hidden],.push-enable[hidden],.push-disable[hidden]{display:none}
   .push-title{display:block; font-weight:800; font-size:1rem;
     line-height:1.5}
-  .push-status{margin:6px 2px 0; color:var(--muted); font-weight:600;
-    font-size:.92rem; line-height:1.65; overflow-wrap:anywhere}
-  .push-status:empty{display:none}
   .push-enable{width:100%; margin-top:10px; padding:12px 14px;
     font-size:1rem; min-height:50px; font-weight:800}
   .push-enable[disabled]{opacity:.55; cursor:default}
@@ -6925,7 +6880,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
         role="switch" aria-checked="false" id="accountNotifyToggle"
         aria-label="إشعارات التطبيق">
         <span class="et-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span>
-        <span class="et-text"><strong>إشعارات التطبيق</strong><span class="account-notify-status" id="accountNotifyStatus"></span></span>
+        <span class="et-text"><strong>إشعارات التطبيق</strong></span>
         <span class="explain-switch" aria-hidden="true"></span>
       </button>
       <button class="btn account-notify-device" type="button"
@@ -6934,7 +6889,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
         role="switch" aria-checked="false" id="accountMuteToggle"
         aria-label="كتم صوت التنبيهات">
         <span class="et-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/></svg></span>
-        <span class="et-text"><strong>كتم صوت التنبيهات</strong><small>افتحه والتنبيه هيظهر على الشاشة بس، من غير صوت ولا اهتزاز.</small></span>
+        <span class="et-text"><strong>كتم صوت التنبيهات</strong></span>
         <span class="explain-switch" aria-hidden="true"></span>
       </button>
       <button class="btn" type="button" id="accountSoundStop">🔕 وقّف أي صوت شغال دلوقتي</button>
@@ -6943,7 +6898,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
            بتفضل شغالة زي ما هي) -->
       <div class="push-box" id="pushBox">
         <span class="push-title">إشعارات التلفون</span>
-        <p class="push-status" id="pushStatus" role="status"></p>
         <button class="btn primary push-enable" type="button"
           id="pushEnableBtn">فعّل إشعارات التلفون</button>
         <div class="push-prefs" id="pushPrefs" role="group"
@@ -6980,16 +6934,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
         <span class="et-text"><strong>إظهار الشروح</strong><small>افتحها لعرض شرح قصير تحت كل قسم، واقفلها لإخفائه.</small></span>
         <span class="explain-switch" aria-hidden="true"></span>
       </button>
-    </div>
-
-    <!-- مجموعة التطبيق: ملء الشاشة والخلفية والخروج -->
-    <div class="account-group">
-      <h3>التطبيق</h3>
-      <div class="account-actions">
-        <button class="btn" id="fullscreenBtn" type="button">⛶ ملء الشاشة</button>
-        <button class="btn bg-btn" id="backgroundBtn" type="button">تشغيل في الخلفية</button>
-        <button class="btn exit-btn" id="exitBtn" type="button">خروج من My companion♥️</button>
-      </div>
     </div>
 
     <button class="account-logout" id="accountLogout" type="button">
@@ -7099,16 +7043,6 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
   </div>
 
   <header class="today" id="todayBanner"></header>
-
-  <section class="card home-pins" aria-label="اختصاراتي">
-    <div class="home-pins-head">
-      <h2>اختصارات</h2>
-      <button class="btn small" id="homePinsEdit" type="button" aria-expanded="false" aria-controls="homePinPicker">خصّص ‹</button>
-    </div>
-    <div class="home-pins-grid" id="homePins"></div>
-    <p class="home-pins-empty" id="homePinsEmpty" hidden>مفيش اختصارات لسه. دوس «خصّص» واختار اللي تحبه.</p>
-    <div class="home-pin-picker" id="homePinPicker" hidden></div>
-  </section>
 
   <section class="card home-countdowns" aria-label="الأحداث المهمة">
     <div class="cd-head">
@@ -8995,17 +8929,6 @@ function openFullScreen(fromGesture){
   tgOpenFullPage();
   if(fromGesture) browserFullScreen();
 }
-/* خروج حقيقي من My companion♥️ (غير تسجيل الخروج): بيقفل الأداة من تيليجرام،
-   وحالة التنبيهات المفعّلة بتفضل محفوظة للمرة الجاية. */
-function exitApp(){
-  if(typeof saveNotifyPref==="function") saveNotifyPref();
-  if(TG_APP && TG_APP.close){ try{ TG_APP.close(); return; }catch(e){} }
-  tgPostToTop("web_app_close");
-  try{ window.close(); }catch(e){}
-  setTimeout(function(){
-    toast("اقفله من ✕ اللي فوق. تنبيهاتك محفوظة");
-  },450);
-}
 /* تشغيل في الخلفية: تيليجرام ما بيديش الصفحة زرار تصغير برمجي،
    فبنخرج من ملء الشاشة ونفعّل سحب الشريط اللي فوق لتحت (موبايل)
    أو نظهر أزرار النافذة (كمبيوتر)، والأداة تفضل مفتوحة في الخلفية
@@ -9068,13 +8991,11 @@ function runInBackground(){
   toast(msg);
 }
 function updateFullscreenBtn(){
-  var b=document.getElementById("fullscreenBtn");
-  if(b) b.hidden=isFullScreen();
   document.body.classList.toggle("tg-fullscreen",isFullScreen());
   /* خانة «تشغيل في الخلفية» بتختفي أول ما المستخدم يفعّلها،
      وبترجع تظهر لو هو بنفسه دوس «ملء الشاشة» (openFullScreen
      بيصفّر keepInBackground) عشان يقدر يفعّلها تاني */
-  ["backgroundBtn","musicBgBtn"].forEach(function(id){
+  ["musicBgBtn"].forEach(function(id){
     var el=document.getElementById(id);
     if(el) el.hidden=keepInBackground;
   });
@@ -9095,15 +9016,9 @@ document.addEventListener("visibilitychange",function(){
   if(!document.hidden) tgOpenFullPage();
 });
 (function(){
-  var b=document.getElementById("fullscreenBtn");
-  if(b) b.addEventListener("click",function(){ openFullScreen(true); });
-  ["backgroundBtn","backgroundBtnLogin"].forEach(function(id){
+  ["backgroundBtnLogin"].forEach(function(id){
     var el=document.getElementById(id);
     if(el) el.addEventListener("click",runInBackground);
-  });
-  ["exitBtn","exitBtnLogin"].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el) el.addEventListener("click",exitApp);
   });
   /* أول لمسة أو ضغطة في أي مكان: ملء الشاشة على طول، مرة واحدة بس */
   var tried=false;
@@ -31232,10 +31147,6 @@ function resetSectionToRoot(name){
         ($("histQ")&&$("histQ").value)))
       clearHistFilter();
   }else if(name==="home"){
-    if(typeof homePinsEditing!=="undefined"&&homePinsEditing){
-      homePinsEditing=false;
-      if(typeof renderHomePins==="function") renderHomePins();
-    }
     ["adAdminPanel","adAdminPanelHome"].forEach(function(id){
       var p=$(id); if(p) p.hidden=true;
     });
@@ -32104,11 +32015,8 @@ function renderPushStatus(){
   if(!pushReady) return;
   var box=$("pushBox"); if(!box) return;
   var en=state.lang==="en", local=pushLocal(), code=pushStateCode();
-  var status=$("pushStatus"), enableBtn=$("pushEnableBtn"),
+  var enableBtn=$("pushEnableBtn"),
       disableBtn=$("pushDisableBtn");
-  if(status) status.textContent=pushBusy
-    ?(en?"Turning on phone notifications…":"جاري تفعيل إشعارات التلفون…")
-    :(pushStatusOverride||pushStatusText(code));
   if(enableBtn){
     enableBtn.hidden=code==="subscribed";
     enableBtn.disabled=!!pushBusy;
@@ -35568,59 +35476,6 @@ function refreshPinBtns(){
     b.textContent=on?"✓ مثبت في الرئيسية":"+ أضف للرئيسية";
   });
 }
-function homePinIcon(target,label){
-  var t=(target+" "+label).toLowerCase();
-  var paths={
-    book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
-    moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
-    cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-    heart:'<path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.3 12 21 12 21z" transform="scale(.92) translate(1 0)"/>',
-    bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
-    gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
-    chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/>',
-    star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z"/>',
-    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
-    spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>'
-  };
-  var key="spark";
-  if(/quran|mushaf|مصحف|قرآن|ورد|book|كتاب|مذاكرة|study/.test(t)) key="book";
-  else if(/prayer|worship|صلاة|عبادة|أذكار|adhkar|دعاء|dua/.test(t)) key="moon";
-  else if(/calendar|تقويم|week|أسبوع|history|سجل|day:/.test(t)) key="cal";
-  else if(/health|صحة|دواء|med|قلب/.test(t)) key="heart";
-  else if(/notify|تنبيه|reminder|تذكير/.test(t)) key="bell";
-  else if(/setting|إعداد|tool|أدوات/.test(t)) key="gear";
-  else if(/chat|محادثة|bot|بوت/.test(t)) key="chat";
-  else if(/focus|تركيز|timer|مؤقت|clock/.test(t)) key="clock";
-  else if(/star|مفضلة|هدف|goal/.test(t)) key="star";
-  return '<svg viewBox="0 0 24 24">'+paths[key]+"</svg>";
-}
-var homePinsEditing=false;
-function renderHomePins(){
-  var box=$("homePins"); if(!box) return;
-  var list=state.shortcuts||[];
-  box.innerHTML=list.map(function(sc){
-    return '<button class="home-pin" type="button" data-sc-open="'+esc(sc.target)+
-      '" title="'+esc(sc.label)+'"><span class="pin-ic" aria-hidden="true">'+
-      homePinIcon(sc.target,sc.label)+'</span><span class="pin-lbl">'+
-      esc(sc.label)+"</span></button>";
-  }).join("");
-  $("homePinsEmpty").hidden=list.length>0;
-  var picker=$("homePinPicker");
-  picker.hidden=!homePinsEditing;
-  $("homePinsEdit").setAttribute("aria-expanded",homePinsEditing?"true":"false");
-  $("homePinsEdit").textContent=homePinsEditing?"خلاص، كده تمام":"خصّص ‹";
-  if(!homePinsEditing){ picker.innerHTML=""; return; }
-  picker.innerHTML=scCatalog().map(function(g){
-    return '<div class="sc-group"><h3>'+esc(g.title)+'</h3><div class="sc-cat">'+
-      g.items.map(function(it){
-        var added=list.some(function(sc){return sc.target===it.target;});
-        return '<button class="sc-cat-btn" type="button" data-home-pin-toggle="'+esc(it.target)+
-          '" data-sc-label="'+esc(it.label)+'" aria-pressed="'+(added?"true":"false")+'">'+
-          '<span class="sc-lbl">'+esc(it.label)+'</span>'+
-          '<span class="sc-state">'+(added?"✓ مثبت":"+ ثبّت")+"</span></button>";
-      }).join("")+"</div></div>";
-  }).join("");
-}
 function renderBotHub(){
   var box=$("botHubStatus"); if(!box) return;
   var linked=state.access==="bot"||state.access==="admin";
@@ -35636,7 +35491,6 @@ function renderBotHub(){
 }
 function renderShortcuts(){
   renderBotHub();
-  renderHomePins();
   refreshPinBtns();
   var bar=$("scBar"); if(!bar) return;
   var list=state.shortcuts||[];
@@ -35709,27 +35563,6 @@ document.addEventListener("click",function(e){
   }else{
     var label=b.dataset.pinLabel||scDefaultLabel(target);
     if(addShortcut(label,target,true)) toast("اتثبّت «"+label+"» في الرئيسية");
-  }
-  if(state.lang==="en") translateNode(document.body);
-});
-$("homePins").addEventListener("click",function(e){
-  var b=e.target.closest("[data-sc-open]"); if(b) openShortcut(b.dataset.scOpen);
-});
-$("homePinsEdit").addEventListener("click",function(){
-  homePinsEditing=!homePinsEditing;
-  renderHomePins();
-  if(state.lang==="en") translateNode(document.body);
-});
-$("homePinPicker").addEventListener("click",function(e){
-  var b=e.target.closest("[data-home-pin-toggle]"); if(!b) return;
-  var target=b.dataset.homePinToggle;
-  if(state.shortcuts.some(function(sc){return sc.target===target;})){
-    removeShortcut(target);
-    toast("اتشال من اختصاراتك المثبتة");
-  }else{
-    var label=b.dataset.scLabel;
-    if(target.indexOf("day:")===0||target.indexOf("url:")===0) label=scDefaultLabel(target);
-    addShortcut(label,target);
   }
   if(state.lang==="en") translateNode(document.body);
 });
@@ -38675,7 +38508,6 @@ var I18N=[
 ["تمام، فهمت","Got it"],
 ["إغلاق شرح التثبيت","Close install help"],
 ["أهلاً بعودتك — My companion♥️ مربوط بتيليجرام وجدولك جاهز","Welcome back — My companion♥️ is linked to Telegram and your schedule is ready"],
-["خروج من My companion♥️","Exit My companion♥️"],
 ["إيقاف التنبيهات","Turn off notifications"],
 ["اتوقفت التنبيهات — تقدر تفعّلها تاني من هنا في أي وقت","Notifications are off — you can turn them back on here any time"],
 ["مربوط ببوت My companion♥️","Linked to the My companion♥️ bot"],
@@ -38791,7 +38623,7 @@ var I18N=[
 ["أنجزت حاجة في اليوم ده","You finished something that day"],["فيه تنبيه","Has a reminder"],
 ["تنبيهات اليوم","Reminders for the day"],
 ["اكتب تنبيه لليوم ده… مثال: أراجع درس اليوم","Write a reminder for this day… e.g. Review today's lesson"],
-["ضيف تنبيه","Add reminder"],["تنبيهات","Reminders"],["مهارة اليوم","skill of the day"],["اختصارات","Shortcuts"],["المناسبة القادمة","Upcoming occasion"],["خصّص ‹","Customize ‹"],["مهام خلصت","tasks done"],
+["ضيف تنبيه","Add reminder"],["تنبيهات","Reminders"],["مهارة اليوم","skill of the day"],["اختصارات","Shortcuts"],["المناسبة القادمة","Upcoming occasion"],["مهام خلصت","tasks done"],
 ["مفيش تنبيهات في اليوم ده.","No reminders on this day."],
 ["اتضاف التنبيه ليوم","Reminder added for"],
 ["+ حدث جديد","+ New event"],["أحداث اليوم","Events for the day"],
@@ -38971,8 +38803,7 @@ var I18N=[
 ["اتفعّل «أضف للرئيسية» — هتلاقيه على كل قسم وأداة ويوم","“Add to Home” is on — you will find it on every section, tool, and day"],
 ["اتقفل خيار «أضف للرئيسية» واختفى من كل العناصر","“Add to Home” is off and hidden from every item"],
 ["اتثبّت","Pinned"],["في الرئيسية","on Home"],
-["اختصاراتي","My shortcuts"],["خصّص اختصاراتك","Customize your shortcuts"],
-["خلاص، كده تمام","Done"],["مفيش اختصارات لسه. دوس «خصّص اختصاراتك» واختار اللي تحبه.","No shortcuts yet. Tap “Customize your shortcuts” and pick what you like."],
+["اختصاراتي","My shortcuts"],
 ["✓ مثبت","✓ Pinned"],["+ ثبّت","+ Pin"],["اتشال من اختصاراتك المثبتة","Removed from your pinned shortcuts"],
 ["رجوع للرئيسية","Back to home"],["الرئيسية","Home"],["المهام","Tasks"],["اقفل المحادثة","Close chat"],
 ["يومك والبوت","Your day & the bot"],["المذاكرة والصوت","Study & audio"],
@@ -41938,28 +41769,12 @@ function renderAccountSheet(){
 }
 /* مفتاح الإشعارات في الحساب: دوسة واحدة تفعّل كل إشعارات التطبيق
    على الجهاز (إذن الجهاز + كل أنواع التنبيه + تنبيهات البوت)،
-   ودوسة تانية تقفلها كلها. الحالة المعروضة هي الحالة الحقيقية. */
+   ودوسة تانية تقفلها كلها. */
 function renderAccountNotify(){
   var t=$("accountNotifyToggle"); if(!t) return;
   var en=state.lang==="en", perm=notifyPermission(), on=notifyEnabled();
   t.setAttribute("aria-checked",on?"true":"false");
-  var st=$("accountNotifyStatus"), dev=$("accountNotifyDeviceBtn");
-  if(on&&perm==="granted")
-    st.textContent=en
-      ?"On for this device ✓ — every app notification will reach you on time."
-      :"مفعّلة على الجهاز ✓ — كل تنبيهات التطبيق هتوصلك في وقتها.";
-  else if(on)
-    st.textContent=en
-      ?"On inside the app — turn it on for the device below so it reaches you outside the app too."
-      :"مفعّلة جوه التطبيق — فعّلها على الجهاز من الزرار اللي تحت عشان توصلك بره التطبيق كمان.";
-  else if(perm==="denied")
-    st.textContent=en
-      ?"Blocked on this device — tap the switch and we will open the device settings to turn it on."
-      :"مقفولة من الجهاز — دوس المفتاح وهنفتح لك إعدادات الجهاز تفعّلها منها.";
-  else
-    st.textContent=en
-      ?"Off — tap the switch and every app notification turns on for this device."
-      :"مقفولة — دوس المفتاح وكل إشعارات التطبيق هتتفعّل على الجهاز.";
+  var dev=$("accountNotifyDeviceBtn");
   if(dev) dev.hidden=!(on&&perm!=="granted");
 }
 if($("accountNotifyToggle"))
