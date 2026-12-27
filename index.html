@@ -27905,16 +27905,17 @@ function chatStartFocus(p){
     +"والجلسة هتتسجل في سجلك.");
   startDeepSession();
 }
-/* ================= الرد الذكي: البوت/n8n الأول =================
+/* ================= الرد الذكي: n8n مباشرة الأول =================
    الترتيب: القواعد المحلية المضمونة الأول وتنفذ بسرعة (إضافة/
    إكمال/حذف مهمة، مهارة اليوم، التقدم، فتح قسم، كود مرفق، رد
    على سؤال pending). الذكاء يتدخل بس في الكلام الحر أو اللي
    المحلي كان هيرد عليه بسؤال توضيحي/رد عام. مفتاح الـAI
-   الوردي جنب عنوان الشات مفعّل: الطلب يروح للبوت/n8n الأول
-   مباشرة من غير Firebase قبله (الطلب بيتحط مشفر في صف
-   mc1ai:<hash>:<requestId> في جدول المزامنة نفسه، والرد بييجي
-   مشفر في mc1air بنفس الـrequestId، وبنستناه لحد ٩٠ ثانية)،
-   وFirebase بديل بس لو البوت وقع أو الحساب مش مربوط بمزامنة؛
+   الوردي جنب عنوان الشات مفعّل: الطلب يروح n8n مباشرة عبر
+   النفق الأول (مهلة ٦٠ ثانية)، ولو فشل يرجع لطريق البوت
+   المشفر (الطلب بيتحط مشفر في صف mc1ai:<hash>:<requestId>
+   في جدول المزامنة نفسه، والرد بييجي مشفر في mc1air بنفس
+   الـrequestId، وبنستناه لحد ٩٠ ثانية)، وFirebase بديل
+   أخير بس لو البوت وقع أو الحساب مش مربوط بمزامنة؛
    مقفول: أوامر محلية بس. لو الذكاء كله وقع والمفتاح شغال:
    رسالة صريحة قصيرة إنه مش واصل، وممنوع الرد المحلي (وقائمة
    الأوامر بالذات) يظهر كبديل. التفاصيل تحت عند chatAiDispatch. */
@@ -29087,12 +29088,12 @@ setInterval(chatAiFlushQueue,30000);
 /* ===== مفتاح تفعيل الـAI رقم ١ الوردي جنب عنوان الشات =====
    المستخدم يشغّله أو يقفله واختياره بيتحفظ على الجهاز
    (المفعّل هو الافتراضي). مفعّل: الشات يرد كموديل AI وينفّذ —
-   الكلام الحر بيروح للبوت/n8n الأول مباشرة من غير Firebase
-   قبله، وFirebase AI Logic (Gemini Developer API من المتصفح،
+   الكلام الحر بيروح n8n مباشرة عبر النفق الأول، ولو فشل
+   يرجع لطريق البوت المشفر، وFirebase AI Logic (Gemini Developer API من المتصفح،
    محمي بـApp Check / reCAPTCHA Enterprise بالمفتاح العام تحت،
    وهو مفتاح موقع عام مش سر) بديل بس لو البوت وقع أو الحساب
    مش مربوط بمزامنة فالبوت مش متاح. مقفول: أوامر محلية بس.
-   لو البوت وFirebase وقعوا والمفتاح شغال: رسالة صريحة قصيرة
+   لو المباشر والبوت وFirebase وقعوا والمفتاح شغال: رسالة صريحة قصيرة
    إن الذكاء مش واصل، وممنوع الرد المحلي أو قائمة الأوامر
    يظهروا كبديل.
    المكتبات نسخ compat الكلاسيكية من CDN الرسمي (نفس نسخة
@@ -29220,8 +29221,8 @@ function setChatFirebaseAi(on){
   catch(e){}
   renderChatFirebaseAiToggle();
   if(on){
-    /* مفيش تجهيز Firebase مسبق: الطلب بيروح للبوت/n8n الأول
-       مباشرة، وFirebase بيتحمّل عند الحاجة بس لو البوت وقع */
+    /* مفيش تجهيز Firebase مسبق: الطلب بيروح n8n مباشرة عبر
+       النفق الأول، وFirebase بيتحمّل عند الحاجة بس لو وقع */
     /* أي رسالة اتحفظت وانت أوف لاين تتبعت أول ما تفعّل الـAI */
     if(typeof chatAiFlushQueue==="function") chatAiFlushQueue();
   }
@@ -29641,14 +29642,153 @@ function chatFirebaseAiTry(text,history,fallback,onDone){
   }
   attempt();
 }
+/* ===== n8n مباشر عبر النفق الآمن =====
+   أول محاولة لما مفتاح الذكاء شغال: POST مباشر لويب هوك n8n
+   على اللابتوب عبر نفق Cloudflare، بجسم JSON فيه request_id
+   وuser_ref وtext وhistory وcontext (userName وtoday ومهام
+   المستخدم، ومعاهم نفس سياق البوت الكامل عشان الأكشنز تشتغل
+   بنفس القوة) وlocale وsource. كود المزامنة ما بيتبعتش هنا
+   خالص. الرد الناجح JSON فيه reply وactions، والأكشنز
+   بتتنفذ بنفس chatAiApplyActions بتاعة رد البوت. أي فشل
+   (شبكة/مهلة ٦٠ ثانية/حالة HTTP وحشة/رد فاضي) يرجع لطريق
+   البوت وبعده Firebase زي ما كان بالظبط. */
+var CHAT_N8N_DIRECT_URL=
+  "https://abstract-negotiations-reunion-instructors.trycloudflare.com/webhook/mc-chat";
+var CHAT_N8N_DIRECT_TIMEOUT_MS=60000;
+function chatN8nDirectPayload(text,history){
+  var ctx={};
+  try{ ctx=chatAiContext()||{}; }catch(e){ ctx={}; }
+  var userName=String(ctx.name||
+    (typeof state!=="undefined"&&state.name)||"").trim();
+  var today=ctx.today||"";
+  if(!today){
+    try{ today=iso(new Date()); }
+    catch(e){ today=new Date().toISOString().slice(0,10); }
+  }
+  var tasks=[];
+  (ctx.days||[]).forEach(function(d){
+    (d.tasks||[]).forEach(function(t){
+      tasks.push({day:d.day||"",date:d.date||"",
+        dayIndex:d.dayIndex,skill:d.skill||"",
+        text:t.text||"",time:t.time||"",done:!!t.done,
+        starred:!!t.starred,priority:t.priority||0,
+        durationMin:t.durationMin||null,note:t.note||""});
+    });
+  });
+  var context=Object.assign({},ctx,
+    {userName:userName,today:today,tasks:tasks});
+  return {
+    request_id:Date.now().toString(36)+
+      Math.random().toString(36).slice(2,10),
+    user_ref:userName?("app:"+userName):"app-guest",
+    text:text,
+    history:(history||[]).slice(-20),
+    context:context,
+    locale:"ar-EG",
+    source:"app-direct"
+  };
+}
+/* صيغة الرد المطلوبة {reply,actions}، وبنفك تغليف n8n
+   الشائع ([{...}] أو {json:{...}}) لو الويب هوك رجّعه كده */
+function chatN8nParseResponse(data){
+  var res=data;
+  if(Array.isArray(res)) res=res[0];
+  if(res&&typeof res==="object"){
+    if(res.json&&typeof res.json==="object") res=res.json;
+    else if(res.data&&typeof res.data==="object"&&
+      (res.data.reply||res.data.actions)) res=res.data;
+  }
+  if(!res||typeof res!=="object") return null;
+  var reply=String(res.reply||res.output||res.text||"").trim();
+  var actions=Array.isArray(res.actions)?res.actions:[];
+  if(!reply&&!actions.length) return null;
+  return Object.assign({},res,{reply:reply,actions:actions});
+}
+function chatN8nDirectTry(text,history,fallback,onDone){
+  var typing=chatAiTypingEl(), settled=false;
+  var controller=(typeof AbortController!=="undefined")
+    ? new AbortController() : null;
+  function setTypingText(s){
+    var span=typing.querySelector("span");
+    if(span&&typing.parentNode) span.textContent=s;
+  }
+  var progressTimers=[
+    setTimeout(function(){ setTypingText("لسه بيفكر ويدوّر…"); },15000),
+    setTimeout(function(){
+      setTypingText("قرب يخلص، استنى عليّا شوية…"); },45000)
+  ];
+  var timeoutTimer=null;
+  function cleanup(){
+    progressTimers.forEach(function(t){ clearTimeout(t); });
+    if(timeoutTimer) clearTimeout(timeoutTimer);
+  }
+  function fail(){
+    if(settled) return;
+    settled=true;
+    cleanup();
+    if(fallback) fallback(typing);
+    else{
+      typing.remove();
+      if(onDone) onDone(false);
+    }
+  }
+  function succeed(res){
+    if(settled) return;
+    settled=true;
+    cleanup();
+    typing.remove();
+    var reply=String(res.reply||"").trim();
+    if(reply) chatMsg("bebo",reply.slice(0,12000));
+    chatAiApplyActions(res.actions,text,res);
+    if(onDone) onDone(true);
+  }
+  var timeout=new Promise(function(resolve,reject){
+    timeoutTimer=setTimeout(function(){
+      if(controller) try{ controller.abort(); }catch(e){}
+      reject(new Error("n8n-direct-timeout"));
+    },CHAT_N8N_DIRECT_TIMEOUT_MS);
+  });
+  var request;
+  try{
+    request=fetch(CHAT_N8N_DIRECT_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(chatN8nDirectPayload(text,history)),
+      signal:controller?controller.signal:undefined
+    }).then(function(r){
+      if(!r.ok) throw new Error("n8n-direct-http-"+r.status);
+      return r.text();
+    }).then(function(raw){
+      var data=null;
+      try{ data=JSON.parse(raw); }catch(e){
+        var plain=String(raw||"").trim();
+        if(plain&&plain.charAt(0)!=="<")
+          data={reply:plain,actions:[]};
+      }
+      var res=chatN8nParseResponse(data);
+      if(!res) throw new Error("n8n-direct-empty");
+      return res;
+    });
+  }catch(e){ request=Promise.reject(e); }
+  Promise.race([request,timeout]).then(succeed).catch(function(err){
+    /* سبب فشل المباشر بيتصنّف في Sentry بقيم آمنة بس، من غير
+       نص الرسالة ولا الرد، وبعدين نكمل على البوت/Firebase */
+    if(typeof chatFirebaseReport==="function")
+      chatFirebaseReport("n8n-direct",
+        chatFirebaseSafeCode(err&&err.message),"");
+    fail();
+  });
+}
 /* توزيع الرد الذكي حسب مفتاح الـAI اللي جنب عنوان الشات:
-   مفعّل: الطلب يروح للبوت/n8n الأول مباشرة من غير Firebase
-   قبله، وبنستنى رده لحد ٩٠ ثانية (chatAiTry). Firebase بديل
-   بس لو البوت وقع، أو لو الحساب مش مربوط بمزامنة فالبوت مش
-   متاح أصلًا. لو الكل وقع والمفتاح شغال: رسالة صريحة قصيرة
-   إن الذكاء مش واصل — ممنوع الرد المحلي، وقائمة الأوامر
-   بالذات، يظهر كبديل. مقفول: أوامر محلية بس، من غير أي طلب
-   لأي موديل (واللي بينادي هنا بيكون اتأكد إن المفتاح شغال).
+   مفعّل: الطلب يروح n8n مباشرة عبر النفق الأول (مهلة ٦٠
+   ثانية، chatN8nDirectTry)، ولو فشل يرجع لطريق البوت/n8n
+   المشفر وبنستنى رده لحد ٩٠ ثانية (chatAiTry)، وFirebase
+   بديل أخير بس لو البوت وقع، أو لو الحساب مش مربوط بمزامنة
+   فالبوت مش متاح أصلًا. لو الكل وقع والمفتاح شغال: رسالة
+   صريحة قصيرة إن الذكاء مش واصل — ممنوع الرد المحلي،
+   وقائمة الأوامر بالذات، يظهر كبديل. مقفول: أوامر محلية
+   بس، من غير أي طلب لأي موديل (واللي بينادي هنا بيكون
+   اتأكد إن المفتاح شغال).
    onDone بيتنادى مرة واحدة بس في الآخر بنجاح أو فشل. */
 function chatAiDispatch(text,history,onDone,notifyFail){
   if(!chatFirebaseAiOn()){
@@ -29670,19 +29810,29 @@ function chatAiDispatch(text,history,onDone,notifyFail){
       finish(false);
     },function(ok){ finish(!!ok); });
   }
-  if(chatAiAccountEligible()){
-    /* البوت/n8n الأول: نجاحه يخلّص على طول، وفشله يكمّل على
-       Firebase من غير ما onDone يتنادى في النص (عشان طابور
-       الأوف لاين ما يحسبش المحاولة فشلت وهي لسه شغالة) */
-    chatAiTry(text,history,firebaseFallback,function(ok){
-      if(ok) finish(true);
-    },null,false);
-  }else{
-    /* البوت مش متاح هنا (حساب مش مربوط بمزامنة): نسجّل السبب
-       وFirebase هو مسار الذكاء الوحيد في الحالة دي */
-    chatFirebaseReport("bot-fallback","not-eligible","");
-    firebaseFallback();
+  function botThenFirebase(typing){
+    if(chatAiAccountEligible()){
+      /* طريق البوت المشفر: نجاحه يخلّص على طول، وفشله يكمّل
+         على Firebase من غير ما onDone يتنادى في النص (عشان
+         طابور الأوف لاين ما يحسبش المحاولة فشلت وهي لسه
+         شغالة)، وبيكمل على نفس مؤشر «بيفكر…» بتاع المباشر */
+      chatAiTry(text,history,firebaseFallback,function(ok){
+        if(ok) finish(true);
+      },typing||null,false);
+    }else{
+      /* البوت مش متاح هنا (حساب مش مربوط بمزامنة): نسجّل
+         السبب وFirebase هو البديل في الحالة دي */
+      if(typing) typing.remove();
+      chatFirebaseReport("bot-fallback","not-eligible","");
+      firebaseFallback();
+    }
   }
+  /* n8n مباشرة عبر النفق الأول: نجاحه يخلّص على طول، وفشله
+     يرجع لطريق البوت ثم Firebase من غير ما onDone يتنادى في
+     النص */
+  chatN8nDirectTry(text,history,botThenFirebase,function(ok){
+    if(ok) finish(true);
+  });
 }
 if($("chatFirebaseAiToggle"))
   $("chatFirebaseAiToggle").addEventListener("click",function(){
@@ -29808,8 +29958,9 @@ function handleChat(raw,voice){
   }
   /* مفتاح الـAI اللي جنب عنوان الشات هو الحكم:
      مفعّل: الأوامر المحلية المضمونة تتنفذ فورًا، والكلام الحر
-     يروح للبوت/n8n الأول مباشرة يرد وينفّذ (من غير Firebase
-     قبله، ومن غير رد محلي أو قائمة أوامر كبديل لو وقع)؛
+     يروح n8n مباشرة عبر النفق الأول يرد وينفّذ، ولو فشل
+     يرجع للبوت ثم Firebase (ومن غير رد محلي أو قائمة أوامر
+     كبديل لو الكل وقع)؛
      والنت مقطوع الرسالة بتتحفظ وتتبعت لوحدها أول ما يرجع.
      مقفول: أوامر محلية بس، من غير أي موديل. */
   var aiOn=chatFirebaseAiOn();
@@ -36691,7 +36842,7 @@ function ttAskAi(task){
       "وهبعته لرفيقي الذكي لوحده أول ما النت يرجع. مش هيضيع.");
     return;
   }
-  /* الذكاء شغال: البوت/n8n الأول، ومفيش رد محلي كبديل لو وقع */
+  /* الذكاء شغال: n8n مباشرة الأول، ومفيش رد محلي كبديل لو وقع */
   chatAiDispatch(text,history,null,true);
 }
 function ttMountRec(){
