@@ -293,7 +293,17 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     margin:0; width:100%; min-height:100dvh; background:var(--bg); color:var(--ink);
     font-family:"IBM Plex Sans Arabic",system-ui,sans-serif; line-height:1.65;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overscroll-behavior-x:none;
+    /* السحب الأفقي للإيماءات (تنقل بين الخانات ورجوع من الطرف)،
+       والرأسي يفضل تمرير الصفحة الطبيعي. العناصر اللي بتتمرر
+       أفقيًا بنفسها (كاروسيل الإعلانات) تمريرها جوهها ما بيتأثرش */
+    touch-action:pan-y pinch-zoom;
   }
+  /* مناطق التمرير الرأسي الداخلية نفس الفكرة، عشان إيماء الرجوع
+     من الطرف يوصل منها وما يتلغيش لصالح تمريرها */
+  .quick-add-sheet,.account-card,#panel-chat .card,.chat-log,
+  .task-detail-card,.cal-sheet-card,.cal-picker-card,
+  .att-pick-list,.share-preview{touch-action:pan-y pinch-zoom}
   button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
   button{font-family:inherit; cursor:pointer}
   input,select,textarea{font-family:inherit; color:var(--ink)}
@@ -31216,6 +31226,174 @@ $("panel-chat").addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&$("panel-chat").classList.contains("active")) closeChatOverlay();
 });
+
+/* ================= إيماءات السحب =================
+   سحب أفقي من نص الشاشة ينقّل بين خانات الشريط السفلي
+   (الرئيسية، المهام، العبادة، الأدوات): اسحب يمين للخانة اللي
+   بعدها واسحب شمال للي قبلها، زي تقليب صفحات المصحف.
+   والسحب من طرف الشاشة لجوه يرجّع خطوة واحدة: يقفل نافذة أو
+   صفحة فرعية أو أداة مفتوحة، من غير ما تحتاج زر الرجوع.
+   الحركات الموجودة محمية وبتكمل زي ما هي: سحب المهمة عشان
+   تخلصها، كاروسيل الإعلانات، تقليب المصحف من نصه، السلايدرز،
+   أي تمرير أفقي مقصود جوه عنصر، والتمرير الرأسي. */
+(function(){
+  var TABS=["home","week","worship","tools"];
+  var EDGE=28, MIN_DX=64;
+  var g=null, consumedAt=0;
+  function vis(id){ var el=$(id); return !!(el&&!el.hidden); }
+  function overlayOpen(){
+    return $("panel-chat").classList.contains("active")||
+      vis("quickAddSheet")||vis("accountSheet")||vis("taskDetail")||
+      vis("calSheet")||vis("calPicker")||vis("movePicker")||
+      vis("attLightbox")||vis("guideVideoDialog")||
+      vis("installHelpIOS")||vis("installHelpAndroid");
+  }
+  function worshipSubView(){
+    var ids=["mushafHome","mushafView","mushafIndex","adhkarView",
+      "qiblaView","wirdView","duasView","zakatView","adhanView",
+      "listenView"];
+    for(var i=0;i<ids.length;i++) if(vis(ids[i])) return ids[i];
+    return "";
+  }
+  /* خطوة رجوع واحدة من أعمق حاجة مفتوحة، بنفس اللي زر الإغلاق
+     أو «رجوع» بتاعها بيعمله بالظبط */
+  function goBackStep(){
+    if(vis("attLightbox")){ closeAttLightbox(); return true; }
+    if(vis("tdAttachMenu")){ setAttachMenu(false); return true; }
+    if(vis("calPicker")){ closeCalPicker(); return true; }
+    if(vis("movePicker")){ closeMovePicker(); return true; }
+    if(vis("taskDetail")){ closeTaskDetail(); return true; }
+    if(vis("calSheet")){ closeCalSheet(); return true; }
+    if(vis("quickAddSheet")){
+      if(vis("quickCustomPicker")) $("quickCustomPicker").hidden=true;
+      else $("quickAddSheet").hidden=true;
+      return true;
+    }
+    if(vis("accountSheet")){ closeAccountSheet(); return true; }
+    if(vis("guideVideoDialog")){ guideVideoClose(); return true; }
+    if(vis("installHelpIOS")){ closeInstallHelpIOS(); return true; }
+    if(vis("installHelpAndroid")){ closeInstallHelpAndroid(); return true; }
+    if($("panel-chat").classList.contains("active")){
+      if(vis("chatSearch")) closeChatSearch();
+      else closeChatOverlay();
+      return true;
+    }
+    if(currentPage==="worship"){
+      var sub=worshipSubView();
+      if(sub==="mushafIndex"){
+        if(typeof mushafIndexReturn!=="undefined"&&
+           mushafIndexReturn==="mushafView") openMushaf();
+        else openMushafHome();
+        return true;
+      }
+      if(sub==="mushafView"){ openMushafHome(); return true; }
+      if(sub){ showWorshipView("worshipHome"); return true; }
+      if(vis("adhkarCats")){ setAdhkarCats(false); return true; }
+    }
+    if(currentPage==="tools"&&typeof openToolName!=="undefined"&&
+       openToolName){
+      var wasMcp=openToolName==="mcp";
+      openTool(openToolName,false);
+      if(wasMcp&&typeof mcpPauseVideo==="function") mcpPauseVideo();
+      return true;
+    }
+    if(currentPage==="home"&&
+       (vis("adAdminPanel")||vis("adAdminPanelHome"))){
+      resetSectionToRoot("home"); return true;
+    }
+    if(currentPage==="history"||currentPage==="calendar"){
+      switchTab("home"); return true;
+    }
+    return false;
+  }
+  function hasBackStep(){
+    if(overlayOpen()||vis("tdAttachMenu")) return true;
+    if(currentPage==="worship"&&(worshipSubView()||vis("adhkarCats")))
+      return true;
+    if(currentPage==="tools"&&typeof openToolName!=="undefined"&&
+       openToolName) return true;
+    if(currentPage==="home"&&
+       (vis("adAdminPanel")||vis("adAdminPanelHome"))) return true;
+    return currentPage==="history"||currentPage==="calendar";
+  }
+  /* عناصر سحبها الأفقي بتاعها هي: ما نبدأش إيماءة من فوقها.
+     المصحف استثناء جزئي: تقليبه من النص، فالسحب من الطرف بس
+     هو اللي يرجّع منه. */
+  function excluded(target,fromEdge){
+    if(!target||!target.closest) return true;
+    if(target.closest("input,select,textarea,[contenteditable],"+
+      "video,audio,iframe,canvas,.ad-track,#weekGrid .tk-row,"+
+      ".hist-item-wrap,[data-drag-handle],.bottom-nav,.top-nav,"+
+      "#deepOverlay,#alarmOverlay,#botConfirm,#loginGate,"+
+      "[data-no-swipe]")) return true;
+    if(!fromEdge&&target.closest("#mushafStage")) return true;
+    var el=target;
+    while(el&&el!==document.body){
+      if(el.scrollWidth>el.clientWidth+4){
+        var ox=getComputedStyle(el).overflowX;
+        if(ox==="auto"||ox==="scroll") return true;
+      }
+      el=el.parentElement;
+    }
+    return false;
+  }
+  document.addEventListener("pointerdown",function(e){
+    if(g){ g=null; return; } /* لمسة تانية: دي مش سحبة تنقل */
+    if(e.pointerType!=="touch"&&e.pointerType!=="pen") return;
+    if(!e.isPrimary||e.button>0) return;
+    if(vis("loginGate")) return;
+    var w=window.innerWidth||document.documentElement.clientWidth;
+    var fromEdge=e.clientX<=EDGE||e.clientX>=w-EDGE;
+    if(excluded(e.target,fromEdge)) return;
+    g={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),
+       dead:false};
+  },{passive:true});
+  document.addEventListener("pointermove",function(e){
+    if(!g||e.pointerId!==g.id||g.dead) return;
+    var dx=e.clientX-g.x, dy=e.clientY-g.y;
+    if(Math.abs(dy)>18&&Math.abs(dy)>Math.abs(dx)*1.2)
+      g.dead=true; /* تمرير رأسي: سيبه يكمل */
+  },{passive:true});
+  function endGesture(e,cancelled){
+    if(!g||e.pointerId!==g.id) return;
+    var start=g; g=null;
+    if(cancelled||start.dead) return;
+    if(Date.now()-start.t>1200) return;
+    var dx=e.clientX-start.x, dy=e.clientY-start.y;
+    if(Math.abs(dx)<MIN_DX||Math.abs(dx)<Math.abs(dy)*1.6) return;
+    var w=window.innerWidth||document.documentElement.clientWidth;
+    var fromEdge=(start.x<=EDGE&&dx>0)||(start.x>=w-EDGE&&dx<0);
+    var acted=false;
+    if(fromEdge&&hasBackStep()) acted=goBackStep();
+    else if(!overlayOpen()){
+      var idx=TABS.indexOf(currentPage);
+      if(idx!==-1){
+        var next=idx+(dx>0?1:-1);
+        if(next>=0&&next<TABS.length){
+          switchTab(TABS[next]); acted=true;
+        }
+      }
+    }
+    if(acted){
+      consumedAt=Date.now();
+      e.preventDefault(); e.stopPropagation();
+    }
+  }
+  /* الالتقاط قبل ما السحبة توصل لأي معالج تاني، عشان إيماء
+     الرجوع من طرف المصحف ما يقلّبش صفحة في نفس الوقت */
+  document.addEventListener("pointerup",function(e){
+    endGesture(e,false);
+  },true);
+  document.addEventListener("pointercancel",function(e){
+    endGesture(e,true);
+  },true);
+  /* الدوسة اللي بتتولد بعد السحبة على طول مش مقصودة */
+  document.addEventListener("click",function(e){
+    if(Date.now()-consumedAt<350){
+      e.preventDefault(); e.stopPropagation();
+    }
+  },true);
+})();
 
 /* ================= Backup: Gmail + file ================= */
 var BACKUP_START = "--- كود النسخة الاحتياطية: انسخ من هنا ---";
