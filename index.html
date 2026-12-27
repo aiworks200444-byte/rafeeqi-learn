@@ -7780,7 +7780,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
             <button class="sound-btn" type="button" data-sound="brown" aria-pressed="false">تركيز عميق</button>
           </div>
         </details>
-        <p class="tool-note">شغّل صوت ودوس «تشغيل في الخلفية» عشان يكمل وانت بره التطبيق.</p>
+        <p class="tool-note">الملفات اللي تضيفها بتتحفظ على جهازك وتفضل هنا بعد قفل التطبيق وفتحه، ومش بتتمسح إلا لما تشيلها بنفسك. شغّل صوت ودوس «تشغيل في الخلفية» عشان يكمل وانت بره التطبيق.</p>
       </div>
     </div>
 
@@ -8947,7 +8947,7 @@ document.documentElement.dataset.access="bot";}catch(e){}</script>
     <input type="file" id="tdAttachAudio" accept="audio/*,.mp3,.m4a,.ogg,.wav,.flac" multiple hidden>
     <input type="file" id="tdAttachFile" multiple hidden>
     <div class="td-attachments" id="tdAttachments"></div>
-    <p class="att-note-hint" id="tdAttachHint" hidden>المرفقات بتتحفظ مع المهمة لما تدوس «احفظ». الكبير ابعته للبوت، وخلي النسخة المحلية لحد ما يرد عليك.</p>
+    <p class="att-note-hint" id="tdAttachHint" hidden>أي ملف تضيفه بيتحفظ على جهازك على طول ويفضل بعد قفل التطبيق، ودوس «احفظ» عشان يثبت مع المهمة. الحذف بإيدك بس.</p>
     <div class="td-prio">
       <div class="td-prio-head">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1-5.4-3-5.4 3 1.1-6.1L3.2 9.4l6.1-.8L12 3z"/></svg>
@@ -9462,12 +9462,16 @@ function saveStateNow(){
     localStorage.setItem(key,JSON.stringify(state));
     stateSavedAt=state._savedAt;
     lastSavedContent=content;
+    if(typeof vaultMirrorSoon==="function") vaultMirrorSoon();
     if(typeof scheduleMcSync==="function") scheduleMcSync();
     return true;
   }catch(e){ /* المساحة مليانة غالبًا من مرفقات كبيرة */ }
-  /* احفظ الجدول من غير نسخ المرفقات المحلية الكبيرة — المهام
-     والمهارات والسجل أهم من نسخة المعاينة، والمرفق اللي على
-     تيليجرام بيفتح من كوده زي ما هو */
+  /* النسخة السريعة (localStorage) ما وسعتش الملفات الكبيرة:
+     بنحفظ الجدول فيها من غير نسخ الملفات نفسها، بس الملفات
+     محفوظة كاملة في خزنة الجهاز (IndexedDB) وبترجع لوحدها أول
+     ما التطبيق يفتح — مفيش ملف بيتمسح من نفسه، والحذف بإيد
+     المستخدم بس. بيانات المرفق الوصفية بتفضل في الجدول عشان
+     يرجع لمكانه بالظبط */
   try{
     var copy=JSON.parse(JSON.stringify(state));
     var strip=function(atts){
@@ -9480,10 +9484,17 @@ function saveStateNow(){
     });
     copy.completions.forEach(function(c){ strip(c.attachments); });
     (copy.recurringTasks||[]).forEach(function(r){ strip(r.attachments); });
-    if(copy.toolsData) copy.toolsData.voiceNotes=[];
+    /* التسجيلات الصوتية: بياناتها الوصفية بتفضل في النسخة
+       السريعة وملفاتها في خزنة الجهاز وبترجع عند الفتح —
+       القايمة نفسها ما بتتمسحش أبدًا */
+    if(copy.toolsData&&Array.isArray(copy.toolsData.voiceNotes))
+      copy.toolsData.voiceNotes=copy.toolsData.voiceNotes.map(function(v){
+        var c=Object.assign({},v); c.data=""; return c;
+      });
     localStorage.setItem(key,JSON.stringify(copy));
     stateSavedAt=state._savedAt;
     lastSavedContent=content;
+    if(typeof vaultMirrorSoon==="function") vaultMirrorSoon();
     if(typeof scheduleMcSync==="function") scheduleMcSync();
     return true;
   }catch(e){ return false; }
@@ -9525,6 +9536,408 @@ window.addEventListener("storage",function(e){
     if(typeof flushBotCommands==="function") flushBotCommands();
   }
 });
+
+/* ================= خزنة ملفات المستخدم على الجهاز =================
+   أي ملف المستخدم يضيفه بنفسه بيتحفظ هنا (IndexedDB على جهازه)
+   ويفضل موجود بعد قفل التطبيق وفتحه، مهما كان نوعه أو مكانه:
+   ملفات «موسيقى وصوتيات»، مرفقات المهام من أي مدخل (تفاصيل
+   المهمة، كارت النهاردة، الإضافة السريعة، الشات)، التسجيلات
+   الصوتية ومفكرة الصوت، صورة الحساب وصور الإعلانات.
+   ليه خزنة لوحدها؟ localStorage سقفه صغير (حوالي ٥ ميجا) وملف
+   موسيقى واحد ممكن يعديه، فكان الملف بيضيع أول ما التطبيق يقفل
+   أو المساحة تتملى. IndexedDB مساحته أكبر بكتير وبيحفظ الملف
+   نفسه (Blob) مش نص base64.
+   قاعدة ثابتة: مفيش حذف تلقائي أبدًا — لا عند امتلاء المساحة ولا
+   بعد مدة ولا عند التحديث. الملف بيتمسح من الخزنة بس لما
+   المستخدم نفسه يحذفه من مكانه في التطبيق (✕ جنب الملف، مسح
+   القايمة، حذف المرفق وحفظ، حذف التسجيل، إعادة الإعلانات…).
+   المرفقات بتفضل زي ما هي في بيانات الجدول (data URL) عشان
+   النسخة الاحتياطية والمزامنة ما يتغيروش، والخزنة نسخة الجهاز
+   المضمونة: لو نسخة الجدول السريعة ما وسعتش الملف، بيرجع من
+   الخزنة أول ما التطبيق يفتح. ومسودات المرفقات اللي لسه ما
+   اتحفظتش على مهمة (تفاصيل مهمة مفتوحة، إضافة سريعة، مرفقات
+   شات جاهزة للإرسال) بياناتها الوصفية بتتحفظ هنا برضه، فلو
+   قفلت قبل ما تدوس حفظ/إرسال تلاقيها مكانها لما ترجع. */
+var VAULT_DB="rafeeqi_files_v1";
+var ATT_DRAFTS_KEY="rafeeqi_att_drafts_v1";
+var vaultDbPromise=null, vaultMirrored={}, vaultMirrorTimer=null;
+var vaultRestorePromise=null, vaultWarned=false, vaultQaChatReady=false;
+var vaultChatHold=[];
+function vaultOpen(){
+  if(vaultDbPromise) return vaultDbPromise;
+  vaultDbPromise=new Promise(function(resolve,reject){
+    if(!window.indexedDB){ reject(new Error("no-idb")); return; }
+    var req;
+    try{ req=indexedDB.open(VAULT_DB,1); }
+    catch(e){ reject(e); return; }
+    req.onupgradeneeded=function(){
+      var db=req.result;
+      if(!db.objectStoreNames.contains("meta"))
+        db.createObjectStore("meta",{keyPath:"id"});
+      if(!db.objectStoreNames.contains("blobs"))
+        db.createObjectStore("blobs",{keyPath:"id"});
+    };
+    req.onsuccess=function(){
+      var db=req.result;
+      db.onversionchange=function(){ db.close(); vaultDbPromise=null; };
+      resolve(db);
+    };
+    req.onerror=function(){
+      vaultDbPromise=null; reject(req.error||new Error("idb"));
+    };
+  });
+  /* فشل الفتح ما يبقاش وعد فاشل محفوظ للأبد: المحاولة الجاية
+     (إضافة ملف تاني مثلًا) تجرب من جديد */
+  vaultDbPromise.catch(function(){ vaultDbPromise=null; });
+  return vaultDbPromise;
+}
+function vaultTx(mode,fn){
+  return vaultOpen().then(function(db){
+    return new Promise(function(resolve,reject){
+      var tx=db.transaction(["meta","blobs"],mode), out;
+      tx.oncomplete=function(){ resolve(out); };
+      tx.onerror=function(){ reject(tx.error||new Error("idb-tx")); };
+      tx.onabort=function(){ reject(tx.error||new Error("idb-abort")); };
+      try{ out=fn(tx.objectStore("meta"),tx.objectStore("blobs")); }
+      catch(e){ try{ tx.abort(); }catch(_){} reject(e); }
+    });
+  });
+}
+function vaultPut(id,scope,blob,extra){
+  var meta={id:id,scope:scope,name:(extra&&extra.name)||"",
+    mime:blob.type||(extra&&extra.mime)||"",size:blob.size,
+    addedAt:(extra&&extra.addedAt)||Date.now(),
+    order:(extra&&typeof extra.order==="number")?extra.order:0};
+  return vaultTx("readwrite",function(m,b){
+    m.put(meta); b.put({id:id,blob:blob});
+  }).then(function(){
+    vaultMirrored[id]=blob.size;
+    return meta;
+  });
+}
+function vaultMetaAll(){
+  return vaultTx("readonly",function(m){
+    return new Promise(function(resolve,reject){
+      var req=m.getAll();
+      req.onsuccess=function(){ resolve(req.result||[]); };
+      req.onerror=function(){ reject(req.error); };
+    });
+  }).then(function(p){ return p; });
+}
+function vaultBlob(id){
+  return vaultTx("readonly",function(m,b){
+    return new Promise(function(resolve,reject){
+      var req=b.get(id);
+      req.onsuccess=function(){
+        resolve(req.result?req.result.blob:null);
+      };
+      req.onerror=function(){ reject(req.error); };
+    });
+  }).then(function(p){ return p; });
+}
+function vaultDelete(id){
+  delete vaultMirrored[id];
+  return vaultTx("readwrite",function(m,b){
+    m.delete(id); b.delete(id);
+  }).catch(function(){ /* الحذف لو فشل الملف يفضل مخفي */ });
+}
+function vaultDataUrlToBlob(data){
+  var comma=data.indexOf(",");
+  var head=data.slice(0,comma);
+  var mime=(/^data:([^;,]*)/.exec(head)||[])[1]||"application/octet-stream";
+  var bin=atob(data.slice(comma+1));
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return new Blob([bytes],{type:mime});
+}
+function vaultBlobToDataUrl(blob){
+  return new Promise(function(resolve,reject){
+    var reader=new FileReader();
+    reader.onload=function(){ resolve(reader.result); };
+    reader.onerror=reject;
+    reader.readAsDataURL(blob);
+  });
+}
+function vaultWarnOnce(){
+  if(vaultWarned) return;
+  vaultWarned=true;
+  if(typeof toast==="function")
+    toast("معرفناش نحفظ الملف على الجهاز — ممكن مساحة الجهاز مليانة. الملف شغال دلوقتي بس ممكن ما يفضلش بعد القفل");
+}
+/* كل المرفقات والتسجيلات اللي ليها ملف فعلي في التطبيق دلوقتي */
+function vaultCollectAtts(){
+  var out=[], seen={};
+  function add(list){
+    (list||[]).forEach(function(a){
+      if(a&&a.id&&!seen[a.id]){ seen[a.id]=1; out.push(a); }
+    });
+  }
+  try{
+    (state.days||[]).forEach(function(d){
+      (d.tasks||[]).forEach(function(t){ add(t.attachments); });
+    });
+    (state.completions||[]).forEach(function(c){ add(c.attachments); });
+    (state.recurringTasks||[]).forEach(function(r){ add(r.attachments); });
+    if(state.toolsData) add(state.toolsData.voiceNotes);
+  }catch(e){}
+  if(typeof tdDraftAttachments!=="undefined") add(tdDraftAttachments);
+  if(typeof qaDraft!=="undefined"&&qaDraft) add(qaDraft.atts);
+  if(typeof chatPendingAtts!=="undefined") add(chatPendingAtts);
+  add(vaultChatHold);
+  return out;
+}
+/* نسخ أي ملف لسه ما اتنسخش للخزنة. بيتنادى بعد كل إضافة وحفظ،
+   وبيتخطى اللي اتنسخ قبل كده بنفس الحجم فمش بيكرر شغل على الفاضي */
+function vaultMirror(){
+  var jobs=[];
+  vaultCollectAtts().forEach(function(a){
+    if(a.localDropped) return;
+    if(typeof a.data!=="string"||a.data.indexOf("data:")!==0) return;
+    var approx=Math.round(a.data.length*3/4);
+    if(vaultMirrored[a.id]!==undefined&&
+       Math.abs(vaultMirrored[a.id]-approx)<8) return;
+    jobs.push(vaultPut(a.id,"att",vaultDataUrlToBlob(a.data),
+      {name:a.name||"",mime:a.mime||""}).catch(function(){ vaultWarnOnce(); }));
+  });
+  return Promise.all(jobs);
+}
+function vaultMirrorSoon(){
+  clearTimeout(vaultMirrorTimer);
+  vaultMirrorTimer=setTimeout(function(){ vaultMirror(); },60);
+}
+/* الحذف من الخزنة بس لما المستخدم حذف بنفسه والملف ما بقاش
+   مربوط بأي حاجة في التطبيق (مهمة، سجل، مسودة، قايمة موسيقى).
+   لو لسه مربوط بمكان تاني يفضل زي ما هو — مفيش حذف تلقائي */
+function vaultDeleteIfUnreferenced(ids){
+  var list=(ids||[]).filter(Boolean);
+  if(!list.length) return;
+  var refs={};
+  vaultCollectAtts().forEach(function(a){
+    if(!a.localDropped) refs[a.id]=1;
+  });
+  var drafts=attDraftsLoad();
+  Object.keys(drafts.td||{}).forEach(function(k){
+    (drafts.td[k]||[]).forEach(function(a){ refs[a.id]=1; });
+  });
+  (drafts.qa||[]).forEach(function(a){ refs[a.id]=1; });
+  (drafts.chat||[]).forEach(function(a){ refs[a.id]=1; });
+  if(typeof music!=="undefined"&&music&&music.list)
+    music.list.forEach(function(t){ if(t.fileId) refs[t.fileId]=1; });
+  list.forEach(function(id){ if(!refs[id]) vaultDelete(id); });
+}
+/* ---- مسودات المرفقات: وصف الملف بس، والملف نفسه في الخزنة ---- */
+function attDraftMeta(a){
+  return {id:a.id,kind:a.kind,name:a.name||"مرفق",url:a.url||"",
+    mime:a.mime||"",size:+a.size||0,data:"",tg:a.tg||null,
+    marks:Array.isArray(a.marks)?a.marks.slice():[],
+    ab:a.ab||null,loop:!!a.loop,voice:!!a.voice,
+    dur:+a.dur||0,transcript:a.transcript||"",speed:a.speed||1,
+    localDropped:!!a.localDropped};
+}
+function attDraftsLoad(){
+  try{
+    var d=JSON.parse(localStorage.getItem(ATT_DRAFTS_KEY)||"null");
+    if(d&&typeof d==="object")
+      return {td:(d.td&&typeof d.td==="object")?d.td:{},
+        qa:Array.isArray(d.qa)?d.qa:[],chat:Array.isArray(d.chat)?d.chat:[]};
+  }catch(e){}
+  return {td:{},qa:[],chat:[]};
+}
+function attDraftsSave(d){
+  try{ localStorage.setItem(ATT_DRAFTS_KEY,JSON.stringify(d)); }
+  catch(e){ /* الوصف صغير؛ لو المساحة مليانة الملف نفسه في الخزنة */ }
+}
+function vaultPersistTdDraft(){
+  if(typeof detailRef==="undefined"||!detailRef) return;
+  if(typeof tdDraftAttachments==="undefined") return;
+  var d=attDraftsLoad();
+  var extras=tdDraftAttachments.map(attDraftMeta);
+  if(extras.length) d.td[detailRef.id]=extras;
+  else delete d.td[detailRef.id];
+  attDraftsSave(d);
+  vaultMirrorSoon();
+}
+function vaultClearTdDraft(taskId){
+  var d=attDraftsLoad();
+  if(d.td[taskId]){ delete d.td[taskId]; attDraftsSave(d); }
+}
+function vaultPersistQaDraft(){
+  if(!vaultQaChatReady) return;
+  if(typeof qaDraft==="undefined"||!qaDraft) return;
+  var d=attDraftsLoad();
+  d.qa=(qaDraft.atts||[]).map(attDraftMeta);
+  attDraftsSave(d);
+  vaultMirrorSoon();
+}
+function vaultPersistChatDraft(){
+  if(!vaultQaChatReady) return;
+  var d=attDraftsLoad(), seen={}, list=[];
+  var src=(typeof chatPendingAtts!=="undefined"?chatPendingAtts:[])
+    .concat(vaultChatHold);
+  src.forEach(function(a){
+    if(a&&a.id&&!seen[a.id]){ seen[a.id]=1; list.push(attDraftMeta(a)); }
+  });
+  d.chat=list;
+  attDraftsSave(d);
+  vaultMirrorSoon();
+}
+/* ملء بيانات ملفات ناقصة من الخزنة (نسخة الجدول السريعة ما
+   وسعتهاش). اللي المستخدم مسح نسخته المحلية بنفسه وخلى المرفق
+   على تيليجرام بس (localDropped) ما بيرجعش */
+function vaultFillAtts(list){
+  var missing=(list||[]).filter(function(a){
+    return a&&a.id&&a.kind!=="link"&&!a.localDropped&&
+      !(typeof a.data==="string"&&a.data.indexOf("data:")===0);
+  });
+  if(!missing.length) return Promise.resolve(0);
+  var chain=Promise.resolve(), filled=0;
+  missing.forEach(function(a){
+    chain=chain.then(function(){
+      return vaultBlob(a.id).then(function(blob){
+        if(!blob) return;
+        vaultMirrored[a.id]=blob.size;
+        return vaultBlobToDataUrl(blob).then(function(data){
+          a.data=data; filled++;
+        });
+      }).catch(function(){});
+    });
+  });
+  return chain.then(function(){ return filled; });
+}
+/* استرجاع كل ملفات المستخدم أول ما التطبيق يفتح: الموسيقى ترجع
+   لقايمتها، المرفقات والتسجيلات الناقصة تتملى، مسودات الإضافة
+   السريعة والشات ترجع مكانها، وصورة الحساب والإعلانات لو
+   نسختها السريعة ضاعت. وبعدها أي ملف قديم لسه ما اتنسخش
+   للخزنة بيتنسخ، فاللي كان محفوظ قبل كده يبقى مضمون من هنا ورايح */
+function vaultRestoreAll(){
+  if(vaultRestorePromise) return vaultRestorePromise;
+  /* طلب حفظ دائم من المتصفح عشان ما يمسحش ملفات المستخدم
+     لوحده عند ضغط المساحة */
+  try{
+    if(navigator.storage&&navigator.storage.persist)
+      navigator.storage.persist().catch(function(){});
+  }catch(e){}
+  vaultRestorePromise=vaultMetaAll().then(function(metas){
+    metas.forEach(function(m){ vaultMirrored[m.id]=m.size; });
+    var jobs=[];
+    /* الموسيقى */
+    if(typeof music!=="undefined"&&music&&music.list){
+      var tracks=metas.filter(function(m){ return m.scope==="music"; })
+        .sort(function(a,b){
+          return (a.order-b.order)||(a.addedAt-b.addedAt);
+        });
+      var chain=Promise.resolve(), restored=[];
+      tracks.forEach(function(m){
+        chain=chain.then(function(){
+          if(music.list.some(function(t){ return t.fileId===m.id; }))
+            return;
+          return vaultBlob(m.id).then(function(blob){
+            if(!blob) return;
+            restored.push({name:m.name||"ملف صوتي",
+              url:URL.createObjectURL(blob),fileId:m.id,
+              savedOrder:m.order});
+          }).catch(function(){});
+        });
+      });
+      jobs.push(chain.then(function(){
+        if(restored.length){
+          /* المحفوظة ترجع الأول بترتيبها، واللي ضفته وانت فاتح
+             يفضل بعده، ولو فيه ملف شغال مؤشره بيتحرك معاه */
+          music.list=restored.concat(music.list);
+          if(music.idx>=0) music.idx+=restored.length;
+        }
+        if(typeof renderPlaylist==="function") renderPlaylist();
+      }));
+    }
+    /* المرفقات والتسجيلات */
+    jobs.push(vaultFillAtts(vaultCollectAtts()).then(function(filled){
+      if(filled){
+        if(typeof renderAll==="function") renderAll();
+        if(typeof renderTdAttachments==="function"&&
+           typeof detailRef!=="undefined"&&detailRef)
+          renderTdAttachments();
+        if(typeof renderVoiceNotes==="function") renderVoiceNotes();
+        if(typeof saveToolsData==="function") saveToolsData();
+        if(typeof saveStateNow==="function") saveStateNow();
+      }
+    }));
+    /* مسودات الإضافة السريعة والشات */
+    var drafts=attDraftsLoad();
+    if(typeof qaDraft!=="undefined"&&qaDraft&&drafts.qa.length){
+      drafts.qa.forEach(function(meta){
+        if(!qaDraft.atts.some(function(a){ return a.id===meta.id; }))
+          qaDraft.atts.push(meta);
+      });
+      jobs.push(vaultFillAtts(qaDraft.atts).then(function(){
+        if(typeof renderWeek==="function") renderWeek();
+      }));
+    }
+    if(typeof chatPendingAtts!=="undefined"&&drafts.chat.length){
+      drafts.chat.forEach(function(meta){
+        if(!chatPendingAtts.some(function(a){ return a.id===meta.id; })&&
+           !vaultChatHold.some(function(a){ return a.id===meta.id; }))
+          chatPendingAtts.push(meta);
+      });
+      jobs.push(vaultFillAtts(chatPendingAtts).then(function(){
+        if(typeof renderChatAttTray==="function") renderChatAttTray();
+      }));
+    }
+    /* صورة الحساب والإعلانات */
+    var photoMeta=metas.find(function(m){ return m.id==="account-photo"; });
+    if(photoMeta&&typeof accountPhoto==="function"&&!accountPhoto()){
+      jobs.push(vaultBlob("account-photo").then(function(blob){
+        if(!blob) return;
+        return vaultBlobToDataUrl(blob).then(function(data){
+          try{ localStorage.setItem(ACCOUNT_PHOTO_KEY,data); }catch(e){}
+          if(typeof renderAccountAvatar==="function")
+            renderAccountAvatar();
+        });
+      }).catch(function(){}));
+    }
+    var adsMeta=metas.find(function(m){ return m.id==="ad-slides"; });
+    if(adsMeta&&typeof adSlides!=="undefined"&&
+       !localStorage.getItem(AD_SLIDES_KEY)){
+      jobs.push(vaultBlob("ad-slides").then(function(blob){
+        if(!blob) return;
+        return blob.text().then(function(txt){
+          var arr=JSON.parse(txt);
+          if(Array.isArray(arr)&&arr.length){
+            adSlides=arr;
+            try{ localStorage.setItem(AD_SLIDES_KEY,txt); }catch(e){}
+            if(typeof renderAdSlides==="function") renderAdSlides();
+          }
+        });
+      }).catch(function(){}));
+    }
+    return Promise.all(jobs);
+  }).then(function(){
+    vaultQaChatReady=true;
+    vaultPersistQaDraft();
+    vaultPersistChatDraft();
+    /* ترحيل اللي كان محفوظ قبل الخزنة: مرفقات وتسجيلات وصورة
+       وإعلانات موجودة أصلًا بتتنسخ للخزنة من غير ما المستخدم
+       يعمل حاجة، فتفضل مضمونة بعد كده */
+    var jobs=[vaultMirror()];
+    try{
+      if(typeof accountPhoto==="function"&&accountPhoto()&&
+         vaultMirrored["account-photo"]===undefined)
+        jobs.push(vaultPut("account-photo","photo",
+          vaultDataUrlToBlob(accountPhoto()),{name:"صورة الحساب"})
+          .catch(function(){}));
+      if(typeof adSlides!=="undefined"&&
+         adSlides.some(function(x){ return x.t==="img"; })&&
+         vaultMirrored["ad-slides"]===undefined)
+        jobs.push(vaultPut("ad-slides","ads",
+          new Blob([JSON.stringify(adSlides)],{type:"application/json"}),
+          {name:"صور الإعلانات"}).catch(function(){}));
+    }catch(e){}
+    return Promise.all(jobs);
+  }).catch(function(){
+    vaultQaChatReady=true;
+  });
+  return vaultRestorePromise;
+}
+
 
 /* ================= Dates ================= */
 function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -15153,6 +15566,7 @@ function tkToggleDone(dayIdx,taskId){
   renderAll();
 }
 function renderWeek(){
+  vaultPersistQaDraft();
   if(tasksSelDay<0||tasksSelDay>6) tasksSelDay=todayIdx;
   var sel=tasksSelDay, day=state.days[sel];
   var date=addDays(thisWeekStart,sel), dateIso=iso(date);
@@ -15325,8 +15739,9 @@ function renderWeek(){
   });
   $("weekGrid").querySelectorAll("[data-tk-pending-del]").forEach(function(b){
     b.addEventListener("click",function(){
-      qaDraft.atts.splice(+b.dataset.tkPendingDel,1);
+      var removed=qaDraft.atts.splice(+b.dataset.tkPendingDel,1);
       renderWeek();
+      if(removed[0]) vaultDeleteIfUnreferenced([removed[0].id]);
     });
   });
   $("weekGrid").querySelectorAll("[data-tk-attach]").forEach(function(b){
@@ -15482,8 +15897,11 @@ $("weekGrid").addEventListener("click",function(e){
   }else if(btn.dataset.act==="del-task"){
     var delTask=state.days[day].tasks.find(function(t){return t.id===btn.dataset.task;});
     var delRule=delTask?ruleForTask(delTask):null;
+    var delAttIds2=delTask?(delTask.attachments||[]).map(function(a){return a.id;}):[];
     state.days[day].tasks=state.days[day].tasks.filter(function(t){return t.id!==btn.dataset.task;});
+    if(delTask) vaultClearTdDraft(delTask.id);
     renderAll();
+    vaultDeleteIfUnreferenced(delAttIds2);
     if(delRule) toast("اتحذفت نسخة الأسبوع ده من «"+delTask.text+
       "» — هتظهر لوحدها الأسبوع الجاي. لوقفها دوس «وقّف التكرار»");
   }else if(btn.dataset.act==="suggest"){
@@ -15560,8 +15978,19 @@ function openTaskDetail(day,id,dateIso){
   updateTdRepeatPreview();
   updateTdRemindPreview();
   tdDraftAttachments=cloneAttachments(task.attachments);
+  /* مسودة مرفقات لسه ما اتحفظتش على المهمة دي (ضفت ملف وقفلت
+     قبل ما تدوس «احفظ»): ترجع مكانها، وملفاتها من خزنة الجهاز */
+  var savedDraft=(attDraftsLoad().td||{})[task.id]||[];
+  savedDraft.forEach(function(meta){
+    if(!tdDraftAttachments.some(function(a){ return a.id===meta.id; }))
+      tdDraftAttachments.push(meta);
+  });
   setAttachMenu(false);
   renderTdAttachments();
+  vaultFillAtts(tdDraftAttachments).then(function(filled){
+    if(filled&&detailRef&&detailRef.id===task.id)
+      renderTdAttachments();
+  });
   $("tdDone").checked=isDone(iso(date),task.text);
   var tdDet=linkTargetForText(task.text);
   $("tdLinkOpen").textContent=tdDet
@@ -15703,7 +16132,13 @@ function saveTaskDetail(close){
   task.time=/^\d{2}:\d{2}$/.test($("tdTime").value)?$("tdTime").value:"";
   task.durationMin=durationRead.value;
   task.remindBefore=remindRead.value;
+  var removedAttIds=(task.attachments||[]).filter(function(old){
+    return !tdDraftAttachments.some(function(a){
+      return a.id===old.id&&!a.localDropped;
+    });
+  }).map(function(old){ return old.id; });
   task.attachments=cloneAttachments(tdDraftAttachments);
+  vaultClearTdDraft(task.id);
   var hadRule=!!ruleForTask(task);
   if(repeatOn) syncRuleFromTask(day,task,repeatUntil);
   else if(hadRule) stopRecurring(task.repeatId);
@@ -15720,6 +16155,9 @@ function saveTaskDetail(close){
       return !(c.date===dateIso&&c.task===text);
     });
   renderAll();
+  /* اللي المستخدم شاله بنفسه وحفظ الشيل بيتمسح من خزنة الجهاز
+     لو ما بقاش مربوط بمكان تاني — غير كده مفيش حذف تلقائي */
+  vaultDeleteIfUnreferenced(removedAttIds);
   if(close) closeTaskDetail();
   toast(badge?badgeMsg(badge)
     :repeatOn
@@ -15758,9 +16196,12 @@ $("tdDelete").addEventListener("click",function(){
   var task=detailTask(); if(!task) return;
   var day=detailRef.day;
   var delRule=ruleForTask(task);
+  var delAttIds=(task.attachments||[]).map(function(a){ return a.id; });
   state.days[day].tasks=state.days[day].tasks.filter(function(t){return t.id!==task.id;});
+  vaultClearTdDraft(task.id);
   closeTaskDetail();
   renderAll();
+  vaultDeleteIfUnreferenced(delAttIds);
   toast(delRule
     ? "اتحذفت نسخة الأسبوع ده من «"+task.text+
       "» — هتظهر لوحدها الأسبوع الجاي. لوقفها من كارت «مهام بتتكرر» في المهام"
@@ -29955,6 +30396,7 @@ function chatAttWord(n){
   return countWord(n,"مرفق واحد","مرفقين","مرفقات","مرفق");
 }
 function renderChatAttTray(){
+  vaultPersistChatDraft();
   var tray=$("chatAttTray"), btn=$("chatAttachBtn");
   btn.classList.toggle("has-att",chatPendingAtts.length>0);
   $("chatAttachCount").textContent=chatPendingAtts.length||"";
@@ -29981,7 +30423,9 @@ function renderChatAttTray(){
         '" aria-label="شيل المرفق ده" title="شيل المرفق ده">✕</button></span>';
     }).join("")+'</div>';
   tray.querySelector("[data-ca-clear]").addEventListener("click",function(){
+    var ids=chatPendingAtts.map(function(a){ return a.id; });
     chatPendingAtts=[]; renderChatAttTray();
+    vaultDeleteIfUnreferenced(ids);
     toast("شيلت المرفقات الجاهزة — ما اتبعتش حاجة");
   });
   tray.querySelectorAll("[data-ca-del]").forEach(function(b){
@@ -29990,6 +30434,7 @@ function renderChatAttTray(){
         return a.id!==b.dataset.caDel;
       });
       renderChatAttTray();
+      vaultDeleteIfUnreferenced([b.dataset.caDel]);
     });
   });
   tray.querySelectorAll("[data-ca-zoom]").forEach(function(img){
@@ -30152,6 +30597,8 @@ function chatAttDefaultName(atts,caption,suggested){
 }
 /* الحفظ الفعلي على المهمة + تأكيد بأزرار وتراجع */
 function chatAttachToTask(day,task,atts,caption,addNote,isNew,bubble){
+  vaultChatHold=[];
+  vaultPersistChatDraft();
   var prevNote=String(task.note||"");
   var existing=taskAtts(task);
   var fresh=atts.filter(function(a){
@@ -30218,6 +30665,7 @@ function chatAttachToTask(day,task,atts,caption,addNote,isNew,bubble){
         var s=bubble.querySelector(".chat-att-saved");
         if(s) s.hidden=true;
       }
+      vaultDeleteIfUnreferenced(addedIds);
       renderAll();
     }}
   ]);
@@ -30339,6 +30787,10 @@ function chatAttPicker(atts,caption,bubble){
   });
   div.querySelector("[data-pick-cancel]").addEventListener("click",function(){
     finish();
+    var ids=atts.map(function(a){ return a.id; });
+    vaultChatHold=[];
+    vaultPersistChatDraft();
+    vaultDeleteIfUnreferenced(ids);
     chatMsg("bebo","تمام، ما حفظتش المرفقات على أي مهمة. "+
       "لو عايز تحفظهم بعدين، ابعتهم تاني من المشبك.");
   });
@@ -30391,6 +30843,9 @@ function sendChatAttachments(caption){
   dismissChatIntro();
   var atts=chatPendingAtts;
   chatPendingAtts=[];
+  /* لحد ما تختار المهمة، المرفقات لسه مسودة محفوظة على الجهاز:
+     لو قفلت قبل الاختيار تلاقيها جاهزة للإرسال لما ترجع */
+  vaultChatHold=atts.slice();
   renderChatAttTray();
   $("chatInput").placeholder=
     "قولّي عايز إيه… مثال: بكره عندي مذاكرة الساعة 5، وفكرني قبلها بنص ساعة";
@@ -31791,6 +32246,11 @@ function applyBackup(data){
   updateNoteStats();
   $("backupEmail").value=state.email;
   renderAll();
+  if(typeof vaultFillAtts==="function")
+    vaultFillAtts(vaultCollectAtts()).then(function(filled){
+      if(filled) renderAll();
+      vaultMirrorSoon();
+    });
 }
 $("restoreCodeBtn").addEventListener("click",function(){
   var raw=$("restoreCode").value.trim();
@@ -33467,21 +33927,49 @@ function checkSleep(){
 }
 $("musicAddBtn").addEventListener("click",function(){ $("musicFiles").click(); });
 $("musicFiles").addEventListener("change",function(e){
-  var added=0;
-  Array.prototype.forEach.call(e.target.files,function(f){
-    if(f.type.indexOf("audio")!==0 && !/\.(mp3|m4a|ogg|wav|flac)$/i.test(f.name)) return;
-    music.list.push({name:f.name.replace(/\.[^.]+$/,""),url:URL.createObjectURL(f)});
-    added++;
+  var files=Array.prototype.slice.call(e.target.files||[]).filter(function(f){
+    return f.type.indexOf("audio")===0 ||
+      /\.(mp3|m4a|ogg|wav|flac)$/i.test(f.name);
   });
   e.target.value="";
-  if(!added){ toast("اختار ملفات صوتية"); return; }
-  toast("اتضاف "+added+" ملف");
-  if(music.idx<0) playTrack(0); else renderPlaylist();
+  if(!files.length){ toast("اختار ملفات صوتية"); return; }
+  /* كل ملف بيتحفظ في خزنة الجهاز الأول وبعدين يدخل القايمة،
+     فبيفضل موجود بعد قفل التطبيق وفتحه، ومش بيتمسح إلا لما
+     المستخدم نفسه يشيله بـ✕ أو يمسح القايمة */
+  var added=0, saved=0, chain=Promise.resolve();
+  var baseOrder=music.list.reduce(function(mx,t){
+    return Math.max(mx,(t.savedOrder||0)+1);
+  },Date.now());
+  files.forEach(function(f,i){
+    chain=chain.then(function(){
+      var id=nid(), order=baseOrder+i;
+      var track={name:f.name.replace(/\.[^.]+$/,""),
+        url:URL.createObjectURL(f),fileId:id,savedOrder:order};
+      music.list.push(track);
+      added++;
+      return vaultPut(id,"music",f,{name:track.name,order:order})
+        .then(function(){ saved++; })
+        .catch(function(){ track.unsaved=true; });
+    });
+  });
+  chain.then(function(){
+    if(saved===added)
+      toast(added===1?"اتضاف الملف واتحفظ على جهازك — هيفضل هنا لحد ما تشيله بنفسك"
+        :"اتضاف "+added+" ملفات واتحفظوا على جهازك — هيفضلوا هنا لحد ما تشيلهم بنفسك");
+    else
+      toast("اتضاف "+added+" ملف، بس معرفناش نحفظهم على الجهاز — ممكن المساحة مليانة، فممكن ما يفضلوش بعد القفل");
+    if(music.idx<0) playTrack(0); else renderPlaylist();
+  });
 });
 $("musicClearBtn").addEventListener("click",function(){
   music.wantPlaying=false;
   audioEl.pause(); audioEl.removeAttribute("src"); audioEl.load();
-  music.list.forEach(function(t){ URL.revokeObjectURL(t.url); });
+  music.list.forEach(function(t){
+    URL.revokeObjectURL(t.url);
+    /* مسح القايمة بإيد المستخدم: ملفات الموسيقى المحفوظة
+       بتتمسح من الخزنة، ومرفقات المهام بتفضل على مهامها */
+    if(t.fileId) vaultDelete(t.fileId);
+  });
   music.list=[]; music.idx=-1;
   $("musicSeek").value=0; $("musicCur").textContent="0:00"; $("musicDur").textContent="0:00";
   renderPlaylist(); updateMediaSession();
@@ -33492,6 +33980,7 @@ $("playlist").addEventListener("click",function(e){
   if(del){
     var i=+del.dataset.delIdx, wasPlaying=i===music.idx;
     URL.revokeObjectURL(music.list[i].url);
+    if(music.list[i].fileId) vaultDelete(music.list[i].fileId);
     music.list.splice(i,1);
     if(wasPlaying){
       music.wantPlaying=false;
@@ -34283,6 +34772,10 @@ function cleanAttachments(list){
       return typeof a.url==="string"&&/^https?:\/\/\S+$/i.test(a.url.trim());
     if(attTgLinked({tg:cleanTgAtt(a.tg)})&&
        (typeof a.data!=="string"||!a.data)) return true;
+    /* مرفق بياناته الوصفية بس موجودة وملفه في خزنة الجهاز
+       (النسخة السريعة ما وسعتوش): يفضل مكانه وملفه بيرجع من
+       الخزنة عند الفتح — ما يتمسحش من نفسه أبدًا */
+    if((a.data===""||a.data===undefined)&&a.id&&a.name) return true;
     if(typeof a.data!=="string") return false;
     var m=/^data:([a-z0-9.+-]+)\/([a-z0-9.+-]+);base64,[A-Za-z0-9+/=\s]+$/i
       .exec(a.data);
@@ -34301,6 +34794,7 @@ function cleanAttachments(list){
       ab:(a.ab&&isFinite(a.ab.a)&&isFinite(a.ab.b)&&a.ab.b>a.ab.a)
         ? {a:+a.ab.a,b:+a.ab.b} : null,
       loop:!!a.loop,
+      localDropped:!!a.localDropped,
       voice:!!a.voice,
       dur:isFinite(a.dur)&&a.dur>0?+a.dur:0,
       transcript:String(a.transcript||"").slice(0,4000),
@@ -34449,6 +34943,14 @@ function attTgRowHtml(att){
   return html;
 }
 function attTgOnlyHtml(att){
+  if(!attTgLinked(att)&&!att.localDropped)
+    return '<div class="att-tg-only"><span class="att-kind">'+
+      (att.voice?VOICE_MIC_ICON:ATT_ICONS[att.kind])+"</span>"+
+      '<span class="att-tg-only-txt">الملف محفوظ على جهازك'+
+      (att.size?" · "+fmtSize(att.size):"")+
+      " وبيتجهز من الحفظ — لحظة وهيظهر هنا.</span></div>"+
+      (att.transcript?'<p class="att-transcript" dir="auto"><span>نص الملاحظة الصوتية</span>'+
+        esc(att.transcript)+"</p>":"");
   return '<div class="att-tg-only"><span class="att-kind">'+
     (att.voice?VOICE_MIC_ICON:ATT_ICONS[att.kind])+"</span>"+
     '<span class="att-tg-only-txt">المرفق ده مربوط بكود البوت على تيليجرام'+
@@ -34543,6 +35045,7 @@ function attCardHtml(att){
   '</div>';
 }
 function renderTdAttachments(){
+  vaultPersistTdDraft();
   var box=$("tdAttachments");
   box.innerHTML=tdDraftAttachments.map(attCardHtml).join("");
   var btn=$("tdAttachBtn");
@@ -34733,8 +35236,8 @@ function addAttFiles(files,forcedKind){
     if(added){
       setAttachMenu(false);
       renderTdAttachments();
-      toast(added===1?"اترفق الملف — دوس «احفظ» عشان يثبت مع المهمة"
-        :"اترفق "+added+" ملفات — دوس «احفظ» عشان يثبتوا مع المهمة");
+      toast(added===1?"اترفق الملف واتحفظ على جهازك — دوس «احفظ» عشان يثبت مع المهمة"
+        :"اترفق "+added+" ملفات واتحفظوا على جهازك — دوس «احفظ» عشان يثبتوا مع المهمة");
     }
   });
 }
@@ -34917,7 +35420,7 @@ $("tdAttachments").addEventListener("click",function(e){
       toast("اتأكد إن البوت بعتلك المرفق الأول — النسخة المحلية هتتمسح. دوس تاني للتأكيد");
       return;
     }
-    att.data=""; att._tgConfirm=false;
+    att.data=""; att.localDropped=true; att._tgConfirm=false;
     removeAttTrack(att.id);
     renderTdAttachments();
     toast("اتمسحت النسخة المحلية — دوس «احفظ» عشان يثبت");
@@ -34929,6 +35432,9 @@ $("tdAttachments").addEventListener("click",function(e){
     tdDraftAttachments=tdDraftAttachments.filter(function(a){return a.id!==att.id;});
     removeAttTrack(att.id);
     renderTdAttachments();
+    /* لو المرفق كان لسه مسودة بس، شيله بإيدك يمسحه من الخزنة؛
+       لو محفوظ على المهمة أصلًا يفضل لحد ما تحفظ الشيل */
+    vaultDeleteIfUnreferenced([att.id]);
     toast("اتشال المرفق — دوس «احفظ» عشان يثبت الشيل");
   }else if(act==="open-image"){
     $("attLightboxImg").src=att.data;
@@ -36203,6 +36709,7 @@ document.addEventListener("click",function(e){
       return a.id!==del.dataset.att;
     });
     ttCommit(dtask,"اتشال المرفق من «"+dtask.text+"»");
+    vaultDeleteIfUnreferenced([del.dataset.att]);
   }
 });
 document.addEventListener("input",function(e){
@@ -38036,16 +38543,20 @@ function cleanToolsData(d){
       out.loan[k]=v===null?"":String(v);
     });
   }
+  /* مفيش سقف بيحذف التسجيلات القديمة لوحده: الحذف بإيد
+     المستخدم بس. والتسجيل اللي ملفه في خزنة الجهاز وبياناته
+     الوصفية بس هنا يفضل مكانه وملفه بيرجع عند الفتح */
   if(Array.isArray(d.voiceNotes)) out.voiceNotes=d.voiceNotes.filter(function(v){
-    return v&&typeof v.data==="string"&&
-      /^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=\s]+$/i.test(v.data);
-  }).slice(-100).map(function(v){
+    return v&&((typeof v.data==="string"&&
+      /^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=\s]+$/i.test(v.data))||
+      ((v.data===""||v.data===undefined)&&v.id&&v.title));
+  }).map(function(v){
     return {id:v.id||nid(),date:/^\d{4}-\d{2}-\d{2}$/.test(v.date||"")?v.date:iso(today),
       time:ntTimeOk(v.time)?v.time:"",
       title:String(v.title||"ملاحظة صوتية").slice(0,100),
       transcript:String(v.transcript||"").slice(0,4000),
       dur:Math.max(0,+v.dur||0),mime:String(v.mime||"audio/webm").slice(0,60),
-      size:Math.max(0,+v.size||0),data:v.data};
+      size:Math.max(0,+v.size||0),data:typeof v.data==="string"?v.data:""};
   });
   return out;
 }
@@ -38071,6 +38582,7 @@ function toolsData(){
   return state.toolsData;
 }
 function saveToolsData(){
+  if(typeof vaultMirrorSoon==="function") vaultMirrorSoon();
   var ok=false;
   try{
     localStorage.setItem(NT_KEY,JSON.stringify(state.toolsData));
@@ -39253,7 +39765,8 @@ function renderVoiceNotes(){
       (v.time?" · "+esc(ntFmtTime(v.time)):"")+" · "+fmtDur(v.dur)+
       (v.size?" · "+fmtSize(v.size):"")+"</div>"+
       (v.transcript?'<div dir="auto" style="margin-top:4px">'+esc(v.transcript)+"</div>":"")+
-      '<audio class="nt-audio" controls preload="metadata" src="'+v.data+'"></audio></div>'+
+      (v.data?'<audio class="nt-audio" controls preload="metadata" src="'+v.data+'"></audio>'
+        :'<div class="nt-meta">التسجيل محفوظ على جهازك وبيتجهز من الحفظ…</div>')+'</div>'+
       '<button class="btn small" type="button" data-vn-download="'+esc(v.id)+'">نزّلها</button>'+
       (v.transcript?'<button class="btn small" type="button" data-vn-copy="'+
         esc(v.id)+'">انسخ النص</button>':"")+
@@ -39291,8 +39804,7 @@ $("vnRecord").addEventListener("click",function(){
             dur:Math.round(v.dur*10)/10,mime:v.mime,size:v.blob.size,data:data});
           var saved=saveToolsData();
           renderVoiceNotes();
-          toast(saved?"اتحفظت ملاحظتك الصوتية في المفكرة ✓"
-            :"مساحة الجهاز مليانة — نزّلها أو امسح تسجيلات قديمة");
+          toast("اتحفظت ملاحظتك الصوتية في المفكرة على جهازك ✓");
         }).catch(function(){
           toast("معرفناش نحفظ التسجيل — حاول تاني.");
         });
@@ -39311,6 +39823,7 @@ $("vnList").addEventListener("click",function(e){
   var v=td.voiceNotes.find(function(x){ return x.id===id; });
   if(!v) return;
   if(dl){
+    if(!v.data){ toast("التسجيل لسه بيتجهز من حفظ الجهاز — استنى لحظة"); return; }
     var a=document.createElement("a");
     a.href=v.data;
     a.download=v.title.replace(/[\\/:*?"<>|]/g,"")+"."+voiceExt(v.mime);
@@ -39320,6 +39833,7 @@ $("vnList").addEventListener("click",function(e){
   }else if(del){
     td.voiceNotes=td.voiceNotes.filter(function(x){ return x.id!==id; });
     saveToolsData(); renderVoiceNotes();
+    vaultDeleteIfUnreferenced([id]);
     toast("اتحذفت الملاحظة الصوتية");
   }
 });
@@ -39669,9 +40183,9 @@ var I18N=[
 ["مفيش مهام متكررة لسه. علّم «تتكرر كل أسبوع»","No repeating tasks yet. Tick “Repeats every week”"],
 ["اختار وقت التركيز ودوس «ابدأ»","Pick your focus time and tap Start"],
 ["الملف الكبير (فوق 30 MB) ابعته للبوت، والصق كوده MC-ATT-XXXXXX هنا عشان يتربط بالمهمة. لازم البوت يكون شغال، وما تمسحش النسخة المحلية لحد ما يرد عليك.","Send a large file (over 30 MB) to the bot and paste its MC-ATT-XXXXXX code here to link it to the task. The bot must be running, and do not delete the local copy until it replies."],
-["المرفقات بتتحفظ مع المهمة لما تدوس «احفظ». الكبير ابعته للبوت، وخلي النسخة المحلية لحد ما يرد عليك.","Attachments save with the task when you tap Save. Send large ones to the bot, and keep the local copy until it replies."],
+["أي ملف تضيفه بيتحفظ على جهازك على طول ويفضل بعد قفل التطبيق، ودوس «احفظ» عشان يثبت مع المهمة. الحذف بإيدك بس.","Any file you add is saved on your device right away and stays after closing the app; tap Save to keep it with the task. Only you can delete it."],
 ["دوس المشبك وابعت صورة أو ملف، وهحفظه على مهمة تختارها. الكبير ابعته للبوت والصق كوده هنا.","Tap the paperclip and send an image or file; I will save it on a task you pick. Send large ones to the bot and paste the code here."],
-["شغّل صوت ودوس «تشغيل في الخلفية» عشان يكمل وانت بره التطبيق.","Play audio and tap “Run in background” so it keeps playing outside the app."],
+["الملفات اللي تضيفها بتتحفظ على جهازك وتفضل هنا بعد قفل التطبيق وفتحه، ومش بتتمسح إلا لما تشيلها بنفسك. شغّل صوت ودوس «تشغيل في الخلفية» عشان يكمل وانت بره التطبيق.","Files you add are saved on your device and stay here after closing and reopening the app; they are only deleted when you remove them yourself. Play audio and tap “Run in background” so it keeps playing outside the app."],
 ["ابعت نسخة جدولك على إيميلك .","Send a copy of your schedule to your email."],
 ["إنجاز كل أسبوع وتقييمه. أي مهمة تقدر ترجعها لجدولك بدوسة.","Each week's progress and review. Any task can go back to your schedule with one tap."],
 ["ابعت أسبوعك لصحابك صورة أو رسالة فيها إنجازك ومهاراتك.","Send your week to friends as an image or a message with your progress and skills."],
@@ -42132,8 +42646,12 @@ function loadAdSlides(){
 var adSlides=loadAdSlides();
 var adIndex=0, adAutoTimer=null, adUserTouched=false;
 function saveAdSlides(){
+  /* صور الإعلانات بتتحفظ في خزنة الجهاز كمان فتفضل بعد القفل */
+  vaultPut("ad-slides","ads",
+    new Blob([JSON.stringify(adSlides)],{type:"application/json"}),
+    {name:"صور الإعلانات"}).catch(function(){});
   try{ localStorage.setItem(AD_SLIDES_KEY,JSON.stringify(adSlides)); return true; }
-  catch(e){ toast("مساحة الجهاز مش مكفية لحفظ الإعلان — جرّب صورة أصغر"); return false; }
+  catch(e){ return true; /* الخزنة هي الحفظ المضمون */ }
 }
 function adSlideLabel(x){
   return x.t==="lavera"?"إعلان LAVERA":(x.t==="img"?"صورة إعلان مضافة":"مساحة إعلانية فاضية");
@@ -42259,6 +42777,7 @@ AD_UI.forEach(function(ui){
     if(!IS_ADMIN_LINK) return;
     adSlides=AD_DEFAULT.slice(); adIndex=0;
     try{ localStorage.removeItem(AD_SLIDES_KEY); }catch(e){}
+    vaultDelete("ad-slides");
     renderAdSlides(); adGoTo(0,false); startAdAuto();
     toast("رجعت الإعلانات الافتراضية");
   });
@@ -43117,14 +43636,28 @@ if($("accountPhotoFile")) $("accountPhotoFile").addEventListener("change",functi
       0,0,256,256);
     var src=c.toDataURL("image/webp",.85);
     if(src.indexOf("data:image/webp")!==0) src=c.toDataURL("image/jpeg",.85);
+    var photoSaved=false;
     try{
       localStorage.setItem(ACCOUNT_PHOTO_KEY,src);
+      photoSaved=true;
+    }catch(e){}
+    /* الصورة بتتحفظ في خزنة الجهاز كمان، فتفضل موجودة بعد
+       القفل حتى لو النسخة السريعة ما وسعتهاش */
+    vaultPut("account-photo","photo",vaultDataUrlToBlob(src),
+      {name:"صورة الحساب"}).then(function(){
+      if(!photoSaved){
+        try{ localStorage.setItem(ACCOUNT_PHOTO_KEY,src); }catch(e){}
+        renderAccountAvatar();
+      }
+    }).catch(function(){
+      if(!photoSaved)
+        toast(state.lang==="en"
+          ?"Not enough space on this device for the photo"
+          :"مساحة الجهاز مش مكفية لحفظ الصورة");
+    });
+    if(photoSaved){
       renderAccountAvatar();
       toast(state.lang==="en"?"Your photo is set":"اتحطت صورتك");
-    }catch(e){
-      toast(state.lang==="en"
-        ?"Not enough space on this device for the photo"
-        :"مساحة الجهاز مش مكفية لحفظ الصورة");
     }
   };
   img.onerror=function(){
@@ -43157,6 +43690,9 @@ function renderAll(){ scheduleSaveState(); generateWeeklyTasks(true); renderToda
 applyExplain(explainOn(),false);
 loadPersistedState();
 renderAll();
+/* ملفات المستخدم المحفوظة على الجهاز ترجع مكانها: موسيقى
+   ومرفقات وتسجيلات ومسودات وصورة وإعلانات */
+vaultRestoreAll();
 if(state.lang==="en") applyLang("en");
 drawTimer();
 loadNotifyPref();
