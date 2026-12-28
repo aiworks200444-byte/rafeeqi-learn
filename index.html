@@ -10917,7 +10917,7 @@ function renderMcSync(){
       :"لسه ما اتزامنتش — هتحصل لوحدها بعد أي تغيير.";
 }
 function mcHeaders(extra){
-  var h={"apikey":MC_SYNC_KEY,"Authorization":"Bearer "+MC_SYNC_KEY};
+  var h={"apikey":MC_SYNC_KEY};if(/^eyJ/.test(MC_SYNC_KEY))h["Authorization"]="Bearer "+MC_SYNC_KEY;
   if(extra) Object.keys(extra).forEach(function(k){ h[k]=extra[k]; });
   return h;
 }
