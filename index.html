@@ -30352,7 +30352,7 @@ function chatN8nDirectPayload(text,history){
   return {
     request_id:Date.now().toString(36)+
       Math.random().toString(36).slice(2,10),
-    user_ref:userName?("app:"+userName):"app-guest",
+    user_ref:CHAT_USER_REF||(userName?("app:"+userName):"app-guest"),
     text:text,
     history:(history||[]).slice(-20),
     context:context,
