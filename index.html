@@ -2622,6 +2622,9 @@ function chatEdgeTry(text,history2,fallback,onDone){
   var acc=window.mcAccount,base=chatEdgeBase(),apikey=chatEdgeApikey(),sess=chatEdgeSession(),uid=sess&&sess.user_id?String(sess.user_id):"";
   /* مش مسجّل دخول أو الفنكشن مش متظبط: من غير فقاعة كتابة ولا إبلاغ، نروح على المسارات القديمة */
   if(!acc||typeof acc.token!="function"||!base||!apikey||!uid){fallback?fallback():onDone&&onDone(!1);return}
+  /* كود المزامنة هو هوية الحساب: البوت والتطبيق بيبعتوا نفس الكود، فالـ AI يبقى ذاكرة واحدة.
+     اللي بيتعرض في الشاشة ما بيتغيرش: كل سطح بيعرض رسايله هو بس. */
+  var syncCode="";try{syncCode=typeof mcSyncCode=="function"?String(mcSyncCode()||""):""}catch(e){syncCode=""}
   var typing=chatAiTypingEl(),settled=!1,controller=typeof AbortController!="undefined"?new AbortController:null;
   function setTypingText(s){var span=typing&&typing.querySelector?typing.querySelector("span"):null;span&&typing.parentNode&&(span.textContent=s)}
   var progressTimers=[setTimeout(function(){setTypingText("لسه بيفكر…")},12e3),setTimeout(function(){setTypingText("قرب يخلص، استنى عليّا شوية…")},28e3)],timeoutTimer=null;
@@ -2631,9 +2634,18 @@ function chatEdgeTry(text,history2,fallback,onDone){
   function fail(code){settled||(settled=!0,cleanup(),dropTyping(),typeof chatFirebaseReport=="function"&&chatFirebaseReport("edge",typeof chatFirebaseSafeCode=="function"?chatFirebaseSafeCode(code):String(code||""),""),fallback?fallback():onDone&&onDone(!1))}
   function succeed(res){if(!settled){settled=!0,cleanup(),dropTyping();var reply=String(res&&res.reply||"").trim(),actions=res&&Array.isArray(res.actions)?res.actions:[];reply&&chatMsg("bebo",reply.slice(0,12e3)),chatAiApplyActions(actions,text,res),onDone&&onDone(!0)}}
   var timeout=new Promise(function(resolve,reject){timeoutTimer=setTimeout(function(){if(controller)try{controller.abort()}catch(e){}reject(new Error("edge-timeout"))},CHAT_EDGE_TIMEOUT_MS)});
+  function chatEdgePost(tok,body){
+    var hdrs={apikey:apikey,Authorization:"Bearer "+tok,"Content-Type":"application/json"};
+    if(syncCode)hdrs["x-sync-code"]=syncCode;
+    return fetch(base+CHAT_EDGE_FN,{method:"POST",headers:hdrs,body:JSON.stringify(body),signal:controller?controller.signal:void 0});
+  }
   var request=acc.token().then(function(tok){
     var body={message:String(text||""),conversation_id:chatEdgeConvGet(uid)||null,locale:chatEdgeLocale()};
-    return fetch(base+CHAT_EDGE_FN,{method:"POST",headers:{apikey:apikey,Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify(body),signal:controller?controller.signal:void 0});
+    return chatEdgePost(tok,body).then(function(r){
+      /* الكود لسه ما اترفعش للسحابة: نرفعه مرة ونعيد المحاولة بدل ما نفقد الذاكرة */
+      if(r.status===403)return new Promise(function(res){try{typeof mcSyncNow=="function"&&mcSyncNow(!1)}catch(e){}setTimeout(res,2500)}).then(function(){return chatEdgePost(tok,body)});
+      return r;
+    });
   }).then(function(r){
     if(!r.ok)throw new Error("edge-http-"+r.status);
     return r.text();
