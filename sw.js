@@ -188,18 +188,11 @@ self.addEventListener("message", function (event) {
    أكتر من ٤ ثواني تفتح النسخة المحفوظة على طول. لو النت وصل بعد
    ما فتحنا المحفوظة وجاب نسخة أحدث، بنحفظها ونبلّغ الصفحة عشان
    تتحدث لوحدها من غير ما المستخدم يقفل ويفتح ولا يعيد التثبيت. */
-/* التنقّل: الصفحة المحفوظة تتفتح فورًا من غير أي انتظار للنت
-   (أول ما التطبيق يفتح على الموبايل يبان على طول)، وفي نفس الوقت
-   بنجيب أحدث نسخة من النت في الخلفية ونحفظها، فالتحديث اللي بعده
-   يبقى موجود. لو مفيش نسخة محفوظة بنروح للنت زي الأول، ولو النت
-   وقع خلاص بنرجع للمحفوظ أو للنسخة الأوفلاين. */
 function navigation(req, event) {
   return caches.open(CACHE).then(function (cache) {
-    return cache.match(BASE + "index.html").then(function (hit) {
-      return hit || cache.match(BASE);
-    }).then(function (hit) {
-      var network = fetch(req, { cache: "no-cache" }).then(function (res) {
-        if (!cacheable(res)) return res;
+    var servedFromCache = false;
+    var network = fetch(req, { cache: "no-cache" }).then(function (res) {
+      if (cacheable(res)) {
         var fresh = fingerprint(res);
         return cache.match(BASE + "index.html").then(function (old) {
           var changed = !old || fingerprint(old) !== fresh;
@@ -207,19 +200,30 @@ function navigation(req, event) {
             cache.put(BASE + "index.html", res.clone()),
             cache.put(BASE, res.clone())
           ]).then(function () {
-            if (hit && changed) {
+            if (servedFromCache && changed) {
               return notifyClients({ type: "rafeeqi-update-ready" });
             }
           });
         }).then(function () { return res; });
-      });
-      /* التحديث في الخلفية يكمل حتى لو الصفحة فتحت من الكاش */
-      if (event && event.waitUntil) event.waitUntil(network.catch(function () { return null; }));
-      if (hit) return hit;
-      return network.catch(function () {
-        return cache.match(req, { ignoreSearch: true });
-      });
+      }
+      return res;
     });
+    /* التحديث في الخلفية يكمل حتى لو الصفحة فتحت من الكاش */
+    if (event && event.waitUntil) event.waitUntil(network.catch(function () { return null; }));
+    var timeout = new Promise(function (resolve) {
+      setTimeout(function () { resolve(null); }, 4000);
+    });
+    return Promise.race([network.catch(function () { return null; }), timeout])
+      .then(function (res) {
+        if (res) return res;
+        servedFromCache = true;
+        return cache.match(BASE + "index.html")
+          .then(function (hit) { return hit || cache.match(BASE); })
+          .then(function (hit) {
+            return hit || cache.match(req, { ignoreSearch: true });
+          })
+          .then(function (hit) { return hit || network; });
+      });
   });
 }
 
@@ -253,7 +257,7 @@ self.addEventListener("fetch", function (event) {
 });
 
 /* Web Push: إشعارات التلفون الحقيقية حتى والتطبيق مقفول.
-   البوت يبعت payload JSON {title, body, target, tag} مشفرًا بمعيار
+   البوت يبعت payload JSON {title, body, target, tag, icon?} — icon صورة المرسل لو موجودة (أندرويد/متصفح؛ آيفون بياخد أيقونة التطبيق المثبّت) مشفرًا بمعيار
    Web Push، والمتصفح يفك تشفيره ويسلمه هنا. الضغط يفتح القسم الصح
    عن طريق ?go= اللي التطبيق بيقرأه أصلًا. */
 self.addEventListener("push", function (event) {
@@ -267,7 +271,7 @@ self.addEventListener("push", function (event) {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || "",
-      icon: APP_ICON,
+      icon: (typeof data.icon === "string" && /^(data:image\/|https:\/\/)/.test(data.icon)) ? data.icon : APP_ICON,
       badge: APP_ICON,
       tag: data.tag || ("rafeeqi-" + target),
       renotify: true,
