@@ -33,5 +33,46 @@
   "scope": "./",
   "short_name": "My companion",
   "start_url": "./?source=installed-app",
-  "theme_color": "#f28ba8"
+  "theme_color": "#f28ba8",
+  "shortcuts": [
+    {
+      "name": "مهمة جديدة",
+      "short_name": "مهمة جديدة",
+      "description": "ضيف مهمة جديدة لليوم",
+      "url": "./?go=new-task",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "رفقة",
+      "short_name": "رفقة",
+      "description": "افتح رفقة وشات التيمات",
+      "url": "./?go=rifqa",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "AI chat",
+      "short_name": "AI chat",
+      "description": "افتح شات الذكاء الاصطناعي",
+      "url": "./?go=chat",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }
