@@ -6651,5 +6651,47 @@ window.Rifqa={state:function(){return S;},render:render,share:shareSheet,syncNow
   },{passive:true});
 })();
 </script>
+<style id="mushaf-fullscreen-cream">
+#mushafView{position:fixed;inset:0;z-index:400;background:#f6eed8;overflow:hidden}
+#mushafView[hidden]{display:none!important}
+#mushafView .mushaf-stage{position:absolute;inset:0;background:#f6eed8}
+#mushafView .mushaf-page{width:100%;height:100%;max-width:none;margin:0;aspect-ratio:auto;background:#f6eed8;border:0;border-radius:0;box-shadow:none;display:flex;align-items:center;justify-content:center}
+#mushafView .mushaf-page img{width:100%;height:100%;object-fit:contain;transform:none;mix-blend-mode:multiply;background:#f6eed8}
+#mushafView .worship-bar{position:absolute;top:0;left:0;right:0;z-index:5;margin:0;padding:calc(10px + env(safe-area-inset-top)) 12px 26px;background:linear-gradient(180deg,rgba(246,238,216,.96),rgba(246,238,216,0));transition:opacity .25s}
+#mushafView .mushaf-info{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;margin:0;padding:5px 14px;border-radius:999px;background:rgba(255,251,238,.88);color:#5b4a2a;white-space:nowrap;transition:opacity .25s}
+#mushafView .mushaf-nav{position:absolute;left:0;right:0;bottom:0;z-index:5;margin:0;padding:26px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(246,238,216,.96),rgba(246,238,216,0));transition:opacity .25s}
+#mushafView.mushaf-controls-hidden .worship-bar,#mushafView.mushaf-controls-hidden .mushaf-info,#mushafView.mushaf-controls-hidden .mushaf-nav{opacity:0;pointer-events:none}
+#mushafView .mushaf-loading{background:#fffbee;color:#5b4a2a;border-color:#e3d3ab}
+</style>
+<script>
+(function(){
+ var view=document.getElementById("mushafView"),stage=document.getElementById("mushafStage");
+ if(!view||!stage)return;
+ var timer=null,downX=null,downY=null;
+ function show(){view.classList.remove("mushaf-controls-hidden");clearTimeout(timer);timer=setTimeout(function(){view.classList.add("mushaf-controls-hidden")},2600)}
+ function toggle(){view.classList.contains("mushaf-controls-hidden")?show():(clearTimeout(timer),view.classList.add("mushaf-controls-hidden"))}
+ stage.addEventListener("pointerdown",function(e){downX=e.clientX;downY=e.clientY});
+ stage.addEventListener("pointermove",function(e){
+   if(downX===null)return;
+   var dy=e.clientY-downY,dx=Math.abs(e.clientX-downX);
+   if(dy>0&&dx<70)stage.style.transform="translateY("+Math.min(dy,180)+"px)";
+ });
+ stage.addEventListener("pointerup",function(e){
+   if(downX===null)return;
+   var dx=e.clientX-downX,dy=e.clientY-downY;downX=downY=null;
+   stage.style.transform="";
+   if(dy>90&&Math.abs(dx)<70){ /* سحب لتحت: خروج من القارئ لعبادة */
+     if(typeof openMushafHome==="function")openMushafHome();
+     else{var b=document.getElementById("mushafBack");b&&b.click()}
+     return;
+   }
+   if(Math.abs(dx)<12&&Math.abs(dy)<12&&e.target.id!=="mushafLoading")toggle();else show();
+ });
+ stage.addEventListener("pointercancel",function(){downX=downY=null;stage.style.transform=""});
+ view.querySelectorAll("button").forEach(function(b){b.addEventListener("click",show)});
+ new MutationObserver(function(){if(!view.hidden)show()}).observe(view,{attributes:true,attributeFilter:["hidden"]});
+ if(!view.hidden)show();
+})();
+</script>
 </body>
 </html>
