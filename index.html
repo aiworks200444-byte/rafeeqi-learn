@@ -5608,6 +5608,9 @@ body.rq-open .bottom-nav,body.rq-open .top-nav{visibility:hidden}
 .rq-sec{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}
 .rq-sec h3{margin:0;font-size:1.15rem;font-weight:900}
 .rq-sec button{border:0;background:transparent;color:var(--accent-text,var(--accent));font:inherit;font-weight:800;cursor:pointer}
+.rq-plus-btn{width:40px;height:40px;flex:0 0 40px;border-radius:50%!important;background:var(--accent)!important;color:#fff!important;font-size:1.45rem!important;line-height:1;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.18);padding:0}
+.rq-plus-btn:active{transform:scale(.94)}
+.rq-filters .rq-plus-btn{margin-inline-start:auto}
 .rq-team{cursor:pointer}
 .rq-row{display:flex;align-items:center;gap:12px;min-width:0}
 .rq-grow{flex:1;min-width:0}
@@ -5790,18 +5793,19 @@ function nearTask(){var now=Date.now(),best=null;S.tasks.forEach(function(t){if(
 function teamCard(t){var open=openTasks(t.id).length;return '<article class="rq-card rq-team" style="border-top:5px solid '+teamTheme(t)+'" data-rq-open-team="'+t.id+'"><div class="rq-row">'+ava(t.name,false)+'<div class="rq-grow"><div class="rq-title">'+esc(t.nick||t.name)+(t.nick?' <span class="rq-sub">('+esc(t.name)+')</span>':"")+(t.pinned?' <span class="rq-chip">📌 مثبّت</span>':"")+'</div><div class="rq-sub">'+memberCount(t)+" أعضاء"+(memberCount(t)<3?" · محتاج عضو كمان على الأقل عشان يبقى 3":"")+'</div></div><button class="rq-mini '+(t.muted?"on":"")+'" type="button" data-rq-mute="'+t.id+'" aria-label="كتم إشعارات التيم">'+(t.muted?"🔕":"🔔")+'</button></div><div class="rq-avatars">'+t.members.slice(0,5).map(function(m){return ava(m.name,m.id==="me"||m.id==="ai",m.id==="ai",m.id==="me");}).join("")+(t.members.length>5?'<span class="rq-ava soft">+'+(t.members.length-5)+"</span>":"")+'</div><div class="rq-meta"><span class="rq-chip">مهام مفتوحة: '+open+"</span>"+(t.adminsOnly?'<span class="rq-chip warn">المشرفين بس</span>':"")+(meOnVacation(t)?'<span class="rq-chip warn">🏖️ أنت في إجازة لحد '+fmtDateAr(myMember(t).vacationUntil)+'</span>':"")+(liveSessions().some(function(x){return x.teamId===t.id;})?'<span class="rq-chip">● جلسة شغالة دلوقتي</span>':"")+'</div>'+(t.lastActivity?'<div class="rq-last">'+esc(t.lastActivity)+"</div>":"")+'<div class="rq-actions" style="grid-template-columns:repeat(4,1fr);margin-top:10px"><button class="rq-btn ghost small" type="button" data-rq-plus="room:'+t.id+'">🏠 الغرفة</button><button class="rq-btn ghost small" type="button" data-rq-plus="tree:'+t.id+'">🌳 الشجرة</button><button class="rq-btn ghost small" type="button" data-rq-plus="badges:'+t.id+'">🏅 أوسمة</button><button class="rq-btn ghost small" type="button" data-rq-plus="memories:'+t.id+'">📸 ذكريات</button></div>'+"</article>";}
 function privRow(p){var last=p.messages[p.messages.length-1];return '<article class="rq-card rq-team" data-rq-open-priv="'+p.id+'"><div class="rq-row">'+ava(p.name,false)+'<div class="rq-grow"><div class="rq-title">'+esc(p.name)+' 🔒</div><div class="rq-sub">'+(last?esc(last.text||(last.kind==="image"?"صورة":"رسالة صوتية")):"لسه مفيش رسائل")+'</div></div>'+(p.unread?'<span class="rq-badge">'+p.unread+"</span>":"")+(last?'<span class="rq-sub">'+fmtTime(last.at)+"</span>":"")+"</div></article>";}
 function taskRow(t,showTeam){var tm=t.teamId?team(t.teamId):null,pv=t.privateId?priv(t.privateId):null;var typeLbl=t.type==="team"?"للتيم كله":t.type==="assign"?"مسندة لـ"+esc(t.assigneeName||"شخص"):"مهمة مشتركة";return '<article class="rq-card rq-task '+(t.done?"done":"")+'" data-task-id="'+t.id+'"><div class="rq-row"><button class="rq-check '+(t.done?"done":"")+'" type="button" data-rq-task-done="'+t.id+'" aria-label="علّم المهمة">'+(t.done?"✓":"")+'</button><div class="rq-grow" data-rq-task-open="'+t.id+'" style="cursor:pointer"><div class="rq-title">'+(t.star?"★ ":"")+esc(t.title)+'</div><div class="rq-sub">'+typeLbl+(showTeam&&tm?" · "+esc(tm.name):"")+(pv?" · برايفت "+esc(pv.name):"")+(t.date?" · "+esc(t.date):"")+(t.time?" "+esc(t.time):"")+(t.repeat==="weekly"?" · كل أسبوع":"")+'</div></div><button class="rq-mini '+(t.star?"on":"")+'" type="button" data-rq-task-star="'+t.id+'" aria-label="أولوية">★</button></div>'+(t.doneBy&&t.doneBy.length?'<div class="rq-last">خلّصها: '+esc(t.doneBy.join("، "))+"</div>":"")+"</article>";}
-function homeHtml(){var q=S.search.trim();var teams=S.teams.filter(function(t){return !q||t.name.includes(q);}).slice().sort(function(a,b){return (b.pinned-a.pinned)||(b.lastAt||0)-(a.lastAt||0);});
-var privs=S.privates.filter(function(p){return !q||p.name.includes(q);});
+function homeHtml(){var q=S.search.trim();var byPinnedRecent=function(a,b){return ((b.pinned?1:0)-(a.pinned?1:0))||((b.lastAt||b.created||0)-(a.lastAt||a.created||0));};
+var teams=S.teams.filter(function(t){return !q||t.name.includes(q);}).slice().sort(byPinnedRecent);if(!q)teams=teams.slice(0,3);
+var privs=S.privates.filter(function(p){return !q||p.name.includes(q);}).slice().sort(byPinnedRecent);if(!q)privs=privs.slice(0,3);
 var near=nearTask();var today=todayIso();var todayTasks=S.tasks.filter(function(t){return t.date===today;});
-var h=head("رفقة")+honest()+'<input class="rq-search" id="rqSearch" type="search" placeholder="دوّر على تيم أو صاحب" value="'+esc(S.search)+'"><div class="rq-actions"><button class="rq-btn" type="button" data-rq="create-team">+ إنشاء تيم</button><button class="rq-btn ghost" type="button" data-rq="join">انضم بكود ▦</button></div>';
+var h=head("رفقة")+honest()+'<input class="rq-search" id="rqSearch" type="search" placeholder="دوّر على تيم أو صاحب" value="'+esc(S.search)+'">';
 if(S.pending.length)h+='<div class="rq-card rq-approve"><div class="rq-row"><div class="rq-grow"><div class="rq-title">طلبات مستنية موافقتك: '+S.pending.length+'</div><div class="rq-sub">فيه ناس عايزة تنضم لتيماتك</div></div><button class="rq-btn small" type="button" data-rq="approvals">مراجعة</button></div></div>';
 h+=checkinHtml()+presenceHtml()+plusHomeHtml();
 try{if(window.state&&window.state.email&&typeof ADMIN_EMAIL!=="undefined"&&window.state.email===ADMIN_EMAIL)h+='<div class="rq-card"><div class="rq-row"><div class="rq-grow"><div class="rq-title">إحصائيات الأدمن 🔒</div><div class="rq-sub">بتظهر ليك بس</div></div><button class="rq-btn small" type="button" data-rq-adminstats="1">عرض</button></div><div id="rqAdminStats"></div></div>';}catch(e){}
 if(near)h+='<div class="rq-alert">⏰ مهمة مشتركة قربت: '+esc(near.t.title)+(near.t.time?" · "+esc(near.t.time):"")+"</div>";
 h+='<div class="rq-sec"><h3>تيماتي</h3></div>';
-h+=teams.length?teams.map(teamCard).join(""):'<div class="rq-card rq-empty"><b>لسه مفيش تيمات</b>اعمل أول تيم مع صحابك، أو انضم بكود.</div>';
-h+='<div class="rq-sec"><h3>برايفت</h3><button type="button" data-rq="create-priv">+ برايفت جديد</button></div>';
-h+=privs.length?privs.map(privRow).join(""):'<div class="rq-card rq-empty"><b>لسه مفيش برايفت</b>ابدأ محادثة خاصة مع صاحب.</div>';
+h+=teams.length?teams.map(teamCard).join(""):'<div class="rq-card rq-empty"><b>لسه مفيش تيمات</b>اعمل أول تيم من علامة + في خانة الشات.</div>';
+h+='<div class="rq-sec"><h3>برايفت</h3></div>';
+h+=privs.length?privs.map(privRow).join(""):'<div class="rq-card rq-empty"><b>لسه مفيش برايفت</b>ابدأ محادثة خاصة من علامة + في خانة الشات.</div>';
 h+='<div class="rq-sec"><h3>مهام النهاردة المشتركة</h3><button type="button" data-rq-tab="tasks">عرض الكل</button></div>';
 h+=todayTasks.length?todayTasks.map(function(t){return taskRow(t,true);}).join(""):'<div class="rq-card rq-empty">مفيش مهام مشتركة النهاردة.</div>';
 return h;}
@@ -5813,14 +5817,20 @@ S.teams.concat(S.privates).forEach(function(o){var kind=o.members&&S.teams.index
 S.tasks.forEach(function(t){if(t.title&&t.title.includes(q))out.push({at:t.created||0,html:'<button type="button" class="rq-card rq-result" data-rq-jump="task:'+t.id+'"><div class="rq-title">📋 '+esc(t.title)+'</div><div class="rq-sub">'+(t.done?"خلصت":"لسه")+(t.date?" · "+esc(t.date):"")+"</div></button>"});});
 out.sort(function(a,b){return b.at-a.at;});
 return '<div class="rq-sec"><h3>نتائج البحث في الرسائل والمهام</h3></div>'+(out.length?out.slice(0,30).map(function(x){return x.html;}).join(""):'<div class="rq-card rq-empty">مفيش نتائج لـ«'+esc(q)+'».</div>');}
-function chatListHtml(){var items=[];S.teams.forEach(function(t){items.push({kind:"team",o:t,at:t.lastAt||t.created||0});});S.privates.forEach(function(p){items.push({kind:"priv",o:p,at:p.lastAt||p.created||0});});
-items=items.filter(function(x){return S.chatFilter==="all"||(S.chatFilter==="teams"&&x.kind==="team")||(S.chatFilter==="priv"&&x.kind==="priv");});
-if(S.chatSearch)items=items.filter(function(x){return x.o.name.includes(S.chatSearch.trim());});
-var searchHtml=S.chatSearch?rqSearchResults(S.chatSearch):"";
-items.sort(function(a,b){return (b.o.pinned-a.o.pinned)||b.at-a.at;});
+function chatListHtml(){var q=S.chatSearch?S.chatSearch.trim():"";
+var byPinnedRecent=function(a,b){return ((b.pinned?1:0)-(a.pinned?1:0))||((b.lastAt||b.created||0)-(a.lastAt||a.created||0));};
+var teams=S.teams.filter(function(t){return !q||t.name.includes(q);}).slice().sort(byPinnedRecent);
+var privs=S.privates.filter(function(p){return !q||p.name.includes(q);}).slice().sort(byPinnedRecent);
+var searchHtml=q?rqSearchResults(q):"";
 var h=head("الشات")+'<input class="rq-search" id="rqChatSearch" type="search" placeholder="دوّر في الرسائل والمهام والمحادثات" value="'+esc(S.chatSearch)+'"><div class="rq-filters">'+[["all","الكل"],["teams","تيمات"],["priv","برايفت"]].map(function(f){return '<button type="button" data-rq-chat-filter="'+f[0]+'" class="'+(S.chatFilter===f[0]?"on":"")+'">'+f[1]+"</button>";}).join("")+"</div>";
-if(!items.length)return h+searchHtml+'<div class="rq-card rq-empty"><b>لسه مفيش محادثات</b>اعمل تيم أو برايفت من الرئيسية.</div>';
-return h+searchHtml+items.map(function(x){var o=x.o,last=o.messages[o.messages.length-1];return '<article class="rq-card rq-team" '+(x.kind==="team"?'data-rq-open-team="'+o.id+'"':'data-rq-open-priv="'+o.id+'"')+'><div class="rq-row">'+ava(o.name,x.kind==="team")+'<div class="rq-grow"><div class="rq-title">'+(o.pinned?"📌 ":"")+esc(o.name)+(x.kind==="priv"?" 🔒":"")+'</div><div class="rq-sub">'+(last?esc((last.name?last.name+": ":"")+(last.text||(last.kind==="image"?"صورة":"رسالة صوتية"))):"لسه مفيش رسائل")+'</div></div>'+(o.unread?'<span class="rq-badge">'+o.unread+"</span>":"")+(last?'<span class="rq-sub">'+fmtTime(last.at)+"</span>":"")+'<button class="rq-mini '+(o.pinned?"on":"")+'" type="button" data-rq-pin="'+x.kind+":"+o.id+'" aria-label="تثبيت">📌</button></div></article>';}).join("");}
+var row=function(kind,o){var last=o.messages[o.messages.length-1];return '<article class="rq-card rq-team" '+(kind==="team"?'data-rq-open-team="'+o.id+'"':'data-rq-open-priv="'+o.id+'"')+'><div class="rq-row">'+ava(o.name,kind==="team")+'<div class="rq-grow"><div class="rq-title">'+(o.pinned?"📌 ":"")+esc(o.name)+(kind==="priv"?" 🔒":"")+'</div><div class="rq-sub">'+(last?esc((last.name?last.name+": ":"")+(last.text||(last.kind==="image"?"صورة":"رسالة صوتية"))):"لسه مفيش رسائل")+'</div></div>'+(o.unread?'<span class="rq-badge">'+o.unread+"</span>":"")+(last?'<span class="rq-sub">'+fmtTime(last.at)+"</span>":"")+'<button class="rq-mini '+(o.pinned?"on":"")+'" type="button" data-rq-pin="'+kind+":"+o.id+'" aria-label="'+(o.pinned?"إلغاء التثبيت":"تثبيت في الأول")+'" title="'+(o.pinned?"إلغاء التثبيت":"تثبيت في الأول")+'">📌</button></div></article>';};
+if(S.chatFilter==="all"||S.chatFilter==="teams"){
+ h+='<div class="rq-sec"><h3>التيمات</h3><button class="rq-plus-btn" type="button" data-rq="create-team" aria-label="إنشاء أو إضافة تيم" title="إنشاء أو إضافة تيم">+</button></div>';
+ h+=teams.length?teams.map(function(t){return row("team",t);}).join(""):'<div class="rq-card rq-empty"><b>لسه مفيش تيمات</b>دوس + واعمل أول تيم مع صحابك.</div>';}
+if(S.chatFilter==="all"||S.chatFilter==="priv"){
+ h+='<div class="rq-sec"><h3>البرايفت</h3><button class="rq-plus-btn" type="button" data-rq="create-priv" aria-label="برايفت جديد" title="برايفت جديد">+</button></div>';
+ h+=privs.length?privs.map(function(p){return row("priv",p);}).join(""):'<div class="rq-card rq-empty"><b>لسه مفيش برايفت</b>دوس + وابدأ محادثة خاصة مع صاحب.</div>';}
+return h+searchHtml;}
 function msgHtml(m,isTeam){var body="";if(m.kind==="image"&&m.data)body='<img src="'+m.data+'" alt="صورة مرسلة">';else if(m.kind==="audio"&&m.data)body='<audio controls src="'+m.data+'"></audio>';else if(m.att&&!m.data)body='<span class="rq-att-loading">⏳ جاري تحميل المرفق…</span>';else if(m.kind==="file"&&m.data)body='<a class="rq-filemsg" href="'+m.data+'" download="'+esc(m.fileName||"ملف")+'">📎 '+esc(m.fileName||"ملف")+'</a>';else if(m.kind==="task")body="📋 مهمة: "+esc(m.text);else body=esc(m.text).replace(/\n/g,"<br>");
 var rx=["❤️","👏","👍"].map(function(e){var list=(m.reactions||[]).filter(function(r){return r.emoji===e;});var mine=list.some(function(r){return r.userKey==="me"||(typeof RQ_SYNC!=="undefined"&&r.userKey===RQ_SYNC.me);});return '<button type="button" class="'+(mine?"on":"")+'" data-rq-react="'+m.id+"|"+e+'" aria-label="تفاعل '+e+'">'+e+(list.length?" "+list.length:"")+"</button>";}).join("");
 return '<div class="rq-msg '+(m.from==="me"?"me":"")+(m.celebration?" celebration":"")+'" data-msg-id="'+m.id+'">'+(isTeam&&m.from!=="me"?'<div class="who">'+esc(m.name||"")+(m.temp?'<span class="rq-temp">رد مؤقت</span>':"")+"</div>":"")+(m.from==="me"?'<div class="who">'+ava("أنت",false,false,true)+"<span>أنت</span></div>":"")+body+(m.summary?' <button class="rq-mini" type="button" data-rq-speak="'+m.id+'" aria-label="اسمع الملخص">🔊</button>':"")+"<time>"+fmtTime(m.at)+'</time><div class="rq-react">'+rx+"</div></div>";}
@@ -5871,8 +5881,8 @@ if(typeof window.scheduleSaveState==="function")window.scheduleSaveState();else 
 function addTaskToThread(t){var o=t.teamId?team(t.teamId):t.privateId?priv(t.privateId):null;if(!o)return;o.messages.push({id:uid(),from:"me",name:"أنت",kind:"task",text:t.title,taskId:t.id,at:Date.now()});o.lastAt=Date.now();if(o.lastActivity!==undefined)activity(o,"أنت ضفت مهمة: "+t.title);}
 function createRifqaTask(o){var t=Object.assign({id:uid(),title:"",teamId:"",privateId:"",type:"team",assignee:"",assigneeName:"",date:todayIso(),time:"",remind:"",repeat:"none",star:false,done:false,doneBy:[],comments:[],link:"",proof:"",created:Date.now(),sourceTaskId:""},o);
 S.tasks.push(t);calSync(t);addTaskToThread(t);save();return t;}
-function createTeamSheet(){sheet('<h3>إنشاء تيم</h3><form id="rqCreateTeam"><label class="rq-field">اسم التيم<input name="name" required maxlength="60" placeholder="صحابي"></label><p class="rq-note">التيم من 3 لـ15 فرد. هتبدأ أنت ورفيقي، وتدعو صحابك بالكود أو اللينك. الدعوة بتوصله على جهازه ويستنى موافقتك.</p><button class="rq-btn" style="width:100%">اعمل التيم</button></form>');}
-function joinSheet(){sheet('<h3>انضم بكود</h3><form id="rqJoin"><label class="rq-field">اسمك<input name="name" required maxlength="40" placeholder="اسمك الأول"></label><label class="rq-field">كود الدعوة<input name="code" required placeholder="RIFQA-XXXX-XXXX" style="direction:ltr;text-align:center"></label><p class="rq-note">طلبك هيستنى موافقة اللي كوّن التيم.</p><button class="rq-btn" style="width:100%">ابعت طلب الانضمام</button></form>');}
+function createTeamSheet(){sheet('<h3>إنشاء تيم</h3><form id="rqCreateTeam"><label class="rq-field">اسم التيم<input name="name" required maxlength="60" placeholder="صحابي"></label><p class="rq-note">التيم من 3 لـ15 فرد. هتبدأ أنت ورفيقي، وتدعو صحابك بالكود أو اللينك. الدعوة بتوصله على جهازه ويستنى موافقتك.</p><button class="rq-btn" style="width:100%">اعمل التيم</button></form><button class="rq-btn ghost" type="button" data-rq="join" style="width:100%;margin-top:10px">عندك كود؟ انضم بكود ▦</button>');}
+function joinSheet(){sheet('<h3>انضم بكود</h3><form id="rqJoin"><label class="rq-field">اسمك<input name="name" required maxlength="40" placeholder="اسمك الأول"></label><label class="rq-field">كود الدعوة<input name="code" required placeholder="RIFQA-XXXX-XXXX أو ME-XXXX-XXXX" style="direction:ltr;text-align:center"></label><p class="rq-note">كود تيم: طلبك يستنى موافقة اللي كوّنه. كود شخصي ME-: البرايفت يتربط بينكم على طول.</p><button class="rq-btn" style="width:100%">ابعت طلب الانضمام</button></form>');}
 function inviteSheet(t){var link=location.origin+location.pathname+"#rifqa="+t.code;
 sheet('<h3>أضف حد لـ'+esc(t.name)+'</h3><p class="rq-sub">'+memberCount(t)+' من 15 عضو</p><div class="rq-code">'+esc(t.code)+'</div><div class="rq-qr" id="rqQr"></div><label class="rq-field">لينك الدعوة<input id="rqInviteLink" readonly value="'+esc(link)+'" style="direction:ltr"></label><p class="rq-note">صاحبك يفتح اللينك فيتبعت طلب انضمامه على طول، ويستنى موافقتك.</p><div class="rq-actions"><button class="rq-btn" type="button" data-rq-copy="'+esc(t.code)+'">انسخ الكود</button><button class="rq-btn ghost" type="button" data-rq-copy="'+esc(link)+'">انسخ اللينك</button></div>'+(memberCount(t)>=15?'<p class="rq-note">التيم مليان (15)</p>':""));
 try{if(window.QRCode)new window.QRCode($("rqQr"),{text:link,width:150,height:150});else $("rqQr").innerHTML='<span class="rq-sub">QR هيظهر لما مكتبته تحمل</span>';}catch(e){}}
@@ -5890,7 +5900,17 @@ sheet('<h3>'+(t.star?"★ ":"")+esc(t.title)+'</h3><p class="rq-sub">'+(tm?esc(t
 '<div class="rq-sec"><h3>التعليقات</h3></div>'+(t.comments.length?t.comments.map(function(c){return '<div class="rq-card"><div class="rq-row" style="gap:8px">'+(c.name==="أنت"?ava(c.name,false,false,true):"")+'<b>'+esc(c.name)+'</b></div>'+'<div>'+esc(c.text)+'</div><span class="rq-sub">'+fmtTime(c.at)+"</span></div>";}).join(""):'<div class="rq-empty">لسه مفيش تعليقات.</div>')+
 '<form id="rqComment" data-id="'+t.id+'"><label class="rq-field">ضيف تعليق<input name="text" required maxlength="500" placeholder="اكتب تعليق على المهمة…"></label><button class="rq-btn small">علّق</button></form>'+
 '<form id="rqProof" data-id="'+t.id+'" style="margin-top:14px"><label class="rq-field">إثبات إنجاز<input name="proof" maxlength="500" placeholder="عملت إيه؟ أو الصق رابط شغلك"></label><button class="rq-btn small ghost">احفظ الإثبات</button></form>');}
-function createPrivSheet(){sheet('<h3>برايفت جديد</h3><form id="rqCreatePriv"><label class="rq-field">اسم صاحبك<input name="name" required maxlength="40" placeholder="اسم الصاحب"></label><p class="rq-note">هيديك كود دعوة تبعته لصاحبك، وأول ما يدخله البرايفت يتربط بينكم.</p><button class="rq-btn" style="width:100%">ابدأ البرايفت</button></form>');}
+function rqMyInviteHtml(c){var link=location.origin+location.pathname+"#rifqa="+c;
+return '<div class="rq-code">'+esc(c)+'</div><label class="rq-field">لينك دعوتك الشخصي<input readonly value="'+esc(link)+'" style="direction:ltr"></label><div class="rq-actions"><button class="rq-btn" type="button" data-rq-copy="'+esc(c)+'">انسخ الكود</button><button class="rq-btn ghost" type="button" data-rq-copy="'+esc(link)+'">انسخ اللينك</button></div>';}
+function createPrivSheet(){var my=S.myInviteCode||"";
+sheet('<h3>برايفت جديد</h3>'
++'<p class="rq-note"><b>كود دعوتك الشخصي</b> — ثابت ليك على طول. ابعته لأي حد، أول ما يدخّله أو يفتح رابطه يبدأ برايفت معاك على طول.</p>'
++'<div id="rqMyInvite">'+(my?rqMyInviteHtml(my):'<div class="rq-code">…</div><p class="rq-note">بنجهّز كودك الشخصي…</p>')+'</div>'
++'<form id="rqCreatePriv" style="margin-top:16px"><label class="rq-field">أو ابدأ برايفت مع صاحب بالاسم<input name="name" required maxlength="40" placeholder="اسم الصاحب"></label><p class="rq-note">هيديك كود دعوة لمرة واحدة تبعته لصاحبك، وأول ما يدخله البرايفت يتربط بينكم.</p><button class="rq-btn" style="width:100%">ابدأ البرايفت</button></form>'
++'<button class="rq-btn ghost" type="button" data-rq="join" style="width:100%;margin-top:10px">عندك كود صاحبك؟ انضم بكود ▦</button>');
+if(!my&&typeof rqCall==="function"){rqCall({action:"invite.mine"}).then(function(j){
+ if(j&&j.code){S.myInviteCode=j.code;save();var b=$("rqMyInvite");if(b)b.innerHTML=rqMyInviteHtml(j.code);}
+}).catch(function(){var b=$("rqMyInvite");if(b)b.innerHTML='<p class="rq-note">كودك الشخصي هيظهر أول ما الربط بالسيرفر يشتغل — سجّل دخولك أو فعّل كود المزامنة وحاول تاني.</p>';});}}
 function createSessionSheet(){if(!S.teams.length&&!S.privates.length){sheet('<h3>جلسة جديدة</h3><div class="rq-empty"><b>اعمل تيم أو برايفت الأول</b>الجلسة بتكون مع تيم أو صاحب في برايفت.</div><button class="rq-btn" type="button" data-rq="create-team" style="width:100%">إنشاء تيم</button>');return;}
 sheet('<h3>جلسة جديدة</h3><form id="rqCreateSession"><label class="rq-field">مع مين<select name="target">'+S.teams.map(function(t){return '<option value="team:'+t.id+'">تيم: '+esc(t.name)+"</option>";}).join("")+S.privates.map(function(p){return '<option value="priv:'+p.id+'">برايفت: '+esc(p.name)+"</option>";}).join("")+'</select></label><label class="rq-field">اسم الجلسة<input name="name" required maxlength="80" placeholder="مراجعة الفصل الثالث"></label><div class="rq-field">مدة التركيز<div class="rq-seg" id="rqDurSeg">'+[25,45,60].map(function(d){return '<button type="button" data-rq-dur="'+d+'" class="'+(d===45?"on":"")+'">'+d+" دقيقة</button>";}).join("")+'</div></div><div class="rq-grid2"><label class="rq-field">اليوم<input type="date" name="date" value="'+todayIso()+'"></label><label class="rq-field">الوقت<input type="time" name="time"></label></div><p class="rq-note">لو سبت الوقت فاضي الجلسة تبدأ دلوقتي. حضور صحابك الفعلي لسه مش مربوط بسيرفر.</p><button class="rq-btn" style="width:100%">ابدأ الجلسة</button></form>');}
 function shareSheet(title,time,source){if(!S.teams.length&&!S.privates.length){sheet('<h3>شارك مع رفقة</h3><div class="rq-empty"><b>اعمل تيم أو برايفت الأول</b>عشان تقدر تشارك المهمة معاهم في رفقة.</div><button class="rq-btn" type="button" data-rq="create-team" style="width:100%">إنشاء تيم</button>');return;}
@@ -5911,7 +5931,11 @@ if(d.rqTab){S.tab=d.rqTab;if(S.tab!=="chat")S.thread=null;save();render();return
 if(d.rqOpenTeam&&!e.target.closest("button")){openThread("team",d.rqOpenTeam);return;}
 if(d.rqOpenPriv&&!e.target.closest("button")){openThread("priv",d.rqOpenPriv);return;}
 if(d.rqMute){var t=team(d.rqMute);if(t){t.muted=!t.muted;rqQueue({type:"prefs",scopeId:t.id,pinned:!!t.pinned,muted:!!t.muted});save();render();toast(t.muted?"اتكتمت إشعارات التيم":"رجعت إشعارات التيم");}return;}
-if(d.rqPin){var parts=d.rqPin.split(":"),o=parts[0]==="team"?team(parts[1]):priv(parts[1]);if(o){o.pinned=!o.pinned;save();closeSheet();render();}return;}
+if(d.rqPin){var parts=d.rqPin.split(":"),o=parts[0]==="team"?team(parts[1]):priv(parts[1]);
+if(o){var turningOn=!o.pinned;
+ (parts[0]==="team"?S.teams:S.privates).forEach(function(x){if(x!==o&&x.pinned){x.pinned=false;rqQueue({type:"prefs",scopeId:x.id,pinned:false,muted:!!x.muted});}});
+ o.pinned=turningOn;rqQueue({type:"prefs",scopeId:o.id,pinned:!!o.pinned,muted:!!o.muted});
+ save();closeSheet();render();toast(o.pinned?"📌 اتثبّت في الأول — في الشات والرئيسية":"اتشال التثبيت");}return;}
 if(d.rqChatFilter){S.chatFilter=d.rqChatFilter;save();render();return;}
 if(d.rqTaskFilter){S.taskFilter=d.rqTaskFilter;save();render();return;}
 if(d.rqTaskDone){var tk=S.tasks.find(function(x){return x.id===d.rqTaskDone;});if(tk){tk.done=!tk.done;tk.doneAt=tk.done?Date.now():null;tk.doneBy=tk.done?["أنت"]:[];calSync(tk);if(tk.done&&tk.teamId)celebrate(team(tk.teamId),tk);else if(tk.done)memEvent("task_done","اتخلصت مهمة «"+tk.title+"»");save();closeSheet();render();}return;}
@@ -6003,7 +6027,7 @@ if(f.id==="rqJoin"){var c=String(fd.get("code")).trim().toUpperCase(),nm=String(
   if(j.privateId){openThread("priv",j.privateId);toast("اتربط البرايفت ✓");}
   else if(j.already){toast("أنت عضو في التيم ده أصلًا ✓");}
   else toast("اتبعت طلب الانضمام، مستني موافقة صاحب التيم");
- }).catch(function(err){toast("مش قادر يوصل للسيرفر: "+String(err&&err.message||err)+" — اتأكد من النت وحاول تاني");});
+ }).catch(function(err){var em=String(err&&err.message||err);toast(em==="own_code"?"ده كود دعوتك انت — ابعته لصاحبك هو يدخّله":em==="code_not_found"?"الكود ده مش موجود — راجعه وحاول تاني":"مش قادر يوصل للسيرفر: "+em+" — اتأكد من النت وحاول تاني");});
  return;}
 if(f.id==="rqCreatePriv"){var p={id:uid(),name:String(fd.get("name")).trim(),code:code(),messages:[],unread:0,pinned:false,muted:false,created:Date.now(),lastAt:Date.now()};S.privates.push(p);save();closeSheet();openThread("priv",p.id);toast("كود دعوة البرايفت: "+p.code+" — ابعته لصاحبك");return;}
 if(f.id==="rqRename"){var tr=team(f.dataset.id);if(tr){tr.name=String(fd.get("name")).trim()||tr.name;save();settingsSheet(tr);render();}return;}
@@ -6392,7 +6416,7 @@ function rqFetchAttachments(){
  });});
  return chain;}
 function rqMerge(j){
- if(!j||!j.me)return;RQ_SYNC.me=j.me;
+ if(!j||!j.me)return;RQ_SYNC.me=j.me;if(j.myInviteCode)S.myInviteCode=j.myInviteCode;
  var prefs={};(j.prefs||[]).forEach(function(p){prefs[p.scope_id]=p;});
  var presence={};(j.presence||[]).forEach(function(p){presence[p.user_key]=p;});
  var fresh=function(ts){return ts&&(Date.now()-new Date(ts).getTime()<90000);};
@@ -6520,7 +6544,8 @@ function rqTryPendingJoin(){if(!RQ_PENDING_JOIN)return;
  try{localStorage.removeItem("rq_pending_join");history.replaceState(null,"",location.pathname);}catch(e){}
  rqJoinByCode(codeVal,rqMyName()).then(function(j){
   S.tab="home";save();render();
-  toast(j&&j.pending?"اتبعت طلب الانضمام — استنى موافقة صاحب التيم ✓":j&&j.ok?"انضميت ✓":"الكود مش موجود أو التيم مليان");
+  if(j&&j.privateId){openThread("priv",j.privateId);toast("اتربط البرايفت ✓");}
+  else toast(j&&j.pending?"اتبعت طلب الانضمام — استنى موافقة صاحب التيم ✓":j&&j.ok?"انضميت ✓":"الكود مش موجود أو التيم مليان");
  }).catch(function(){RQ_PENDING_JOIN=codeVal;try{localStorage.setItem("rq_pending_join",codeVal);}catch(e){}
   toast("مش قادر أبعت طلب الانضمام دلوقتي، هيتبعت أول ما الربط يرجع");});}
 setTimeout(rqTryPendingJoin,2500);
