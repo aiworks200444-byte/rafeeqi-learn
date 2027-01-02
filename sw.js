@@ -260,6 +260,33 @@ self.addEventListener("fetch", function (event) {
    البوت يبعت payload JSON {title, body, target, tag, icon?} — icon صورة المرسل لو موجودة (أندرويد/متصفح؛ آيفون بياخد أيقونة التطبيق المثبّت) مشفرًا بمعيار
    Web Push، والمتصفح يفك تشفيره ويسلمه هنا. الضغط يفتح القسم الصح
    عن طريق ?go= اللي التطبيق بيقرأه أصلًا. */
+/* شارة الأيقونة مع إشعارات البوت: لو الحمولة فيها عدد (badgeCount/unread)
+   نستخدمه زي ما هو (0 يمسح)، ولو مفيش عدد — البوت الحالي ما بيبعتش عدد —
+   نحط علامة بس من غير رقم مخترع. الصفحة نفسها بتصحح الرقم من إشعارات
+   رفقة غير المقروءة أول ما تتفتح/تتزامن، والضغط على الإشعار يمسحها. */
+function applyPushBadge(data) {
+  try {
+    var raw = data && (data.badgeCount != null ? data.badgeCount : data.unread);
+    var p = null;
+    if (raw != null && isFinite(Number(raw))) {
+      var n = Math.max(0, Number(raw));
+      p = n > 0 ? (navigator.setAppBadge && navigator.setAppBadge(n))
+        : (navigator.clearAppBadge ? navigator.clearAppBadge()
+          : (navigator.setAppBadge && navigator.setAppBadge(0)));
+    } else if (navigator.setAppBadge) {
+      p = navigator.setAppBadge();
+    }
+    return Promise.resolve(p).catch(function () {});
+  } catch (e) { return Promise.resolve(); }
+}
+function clearPushBadge() {
+  try {
+    var p = navigator.clearAppBadge ? navigator.clearAppBadge()
+      : (navigator.setAppBadge && navigator.setAppBadge(0));
+    return Promise.resolve(p).catch(function () {});
+  } catch (e) { return Promise.resolve(); }
+}
+
 self.addEventListener("push", function (event) {
   var data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) {
@@ -268,7 +295,7 @@ self.addEventListener("push", function (event) {
   var title = data.title || "My companion♥️";
   var target = data.target || "home";
   var url = BASE + "?go=" + encodeURIComponent(target);
-  event.waitUntil(
+  event.waitUntil(Promise.all([applyPushBadge(data),
     self.registration.showNotification(title, {
       body: data.body || "",
       icon: (typeof data.icon === "string" && /^(data:image\/|https:\/\/)/.test(data.icon)) ? data.icon : APP_ICON,
@@ -280,12 +307,13 @@ self.addEventListener("push", function (event) {
       dir: "rtl",
       lang: "ar",
       data: { url: url, target: target }
-    })
+    })])
   );
 });
 
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
+  event.waitUntil(clearPushBadge());
   var url = (event.notification.data && event.notification.data.url) || BASE;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true })
