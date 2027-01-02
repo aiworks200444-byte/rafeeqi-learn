@@ -275,6 +275,8 @@ self.addEventListener("push", function (event) {
       badge: APP_ICON,
       tag: data.tag || ("rafeeqi-" + target),
       renotify: true,
+      requireInteraction: !!data.call,
+      vibrate: data.call ? [300, 150, 300, 150, 300] : [80, 40, 80],
       dir: "rtl",
       lang: "ar",
       data: { url: url, target: target }
